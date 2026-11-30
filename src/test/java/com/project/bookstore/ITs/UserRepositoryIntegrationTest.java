@@ -1,4 +1,4 @@
-package com.project.bookstore.UTs.userUT;
+package com.project.bookstore.ITs;
 
 import com.project.bookstore.BaseTest;
 import com.project.bookstore.model.User;
@@ -6,7 +6,19 @@ import com.project.bookstore.repository.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
-public class UserUnitTest extends BaseTest {
+/**
+ * CRUD coverage for {@link UserRepository} against the real database.
+ * <p>
+ * An integration test despite its former name: it extends {@link BaseTest}, so it
+ * boots the Spring context and the MySQL container rather than mocking anything.
+ * Lives alongside {@link UserRegistrationIntegrationTest}, the project's other
+ * user-facing integration test.
+ * <p>
+ * Both tests restore what they touch — the register case deletes its user and asserts
+ * the count returns to where it started, and the update case writes the seeded name
+ * back — so they stay order-independent against the shared container.
+ */
+public class UserRepositoryIntegrationTest extends BaseTest {
     @Autowired
     private UserRepository userRepository;
 

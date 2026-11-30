@@ -76,7 +76,7 @@ public class BookDetailsViewController {
         model.addAttribute("averageRating", feedbackRepository.getAverageRating(id));
         model.addAttribute("feedbacks", feedbackRepository.getFeedbacksByBook(id));
         model.addAttribute("numberOfRatings", feedbackRepository.getNumberOfRatings(id));
-        model.addAttribute("percentageRead", (int) currentPagesRead * 100L / book.getPages());
+        model.addAttribute("percentageRead", percentageRead(currentPagesRead, book.getPages()));
 
         if (bookService.findBookById(id).getGenresInBooks().stream().findFirst().isPresent()) {
             model.addAttribute("relatedBooks", bookRepository.relatedBooksBasedOnGender(id, bookService.findBookById(id).getGenresInBooks()
@@ -123,7 +123,6 @@ public class BookDetailsViewController {
         throw new ResourceNotFoundException("Book id not set", Book.class.getSimpleName());
     }
 
-
     @ModelAttribute("bookProgress")
     public BookProgress pages() {
         return new BookProgress();
@@ -139,6 +138,11 @@ public class BookDetailsViewController {
             }
         }
         return "redirect:/bookdetails/" + currentBook.get().getId();
+    }
+
+    private long percentageRead(long pagesRead, Long totalPages) {
+        if(totalPages == null || totalPages <= 0) return 0;
+        return pagesRead * 100 / totalPages;
     }
 
     private com.project.bookstore.model.User getUser() {
