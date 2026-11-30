@@ -1,4 +1,4 @@
-package com.project.bookstore.UTs;
+package com.project.bookstore.UTs.userUT;
 
 import com.project.bookstore.exception.DuplicateEmailException;
 import com.project.bookstore.model.Role;

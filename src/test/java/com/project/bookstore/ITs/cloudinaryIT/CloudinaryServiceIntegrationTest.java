@@ -1,4 +1,4 @@
-package com.project.bookstore.ITs;
+package com.project.bookstore.ITs.cloudinaryIT;
 
 import com.cloudinary.Cloudinary;
 import com.cloudinary.Uploader;

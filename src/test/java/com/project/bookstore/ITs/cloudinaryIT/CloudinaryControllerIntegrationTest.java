@@ -1,4 +1,4 @@
-package com.project.bookstore.ITs;
+package com.project.bookstore.ITs.cloudinaryIT;
 
 import com.project.bookstore.rest.controller.BookController;
 import com.project.bookstore.rest.mvc.ModelAttributesController;

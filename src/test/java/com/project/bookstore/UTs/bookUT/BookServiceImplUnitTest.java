@@ -1,4 +1,4 @@
-package com.project.bookstore.UTs;
+package com.project.bookstore.UTs.bookUT;
 
 import com.project.bookstore.model.Author;
 import com.project.bookstore.model.Book;
