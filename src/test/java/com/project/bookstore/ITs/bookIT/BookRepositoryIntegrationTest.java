@@ -1,4 +1,4 @@
-package com.project.bookstore.UTs.bookUT;
+package com.project.bookstore.ITs.bookIT;
 
 import com.project.bookstore.BaseTest;
 import com.project.bookstore.model.Book;
@@ -6,7 +6,17 @@ import com.project.bookstore.repository.BookRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
-public class BookUnitTest extends BaseTest {
+/**
+ * CRUD coverage for {@link BookRepository} against the real database.
+ * <p>
+ * An integration test despite its former name: it extends {@link BaseTest}, so it
+ * boots the Spring context and the MySQL container rather than mocking anything.
+ * <p>
+ * Both tests restore what they touch — the insert case deletes its book and asserts
+ * the count returns to where it started, and the update case writes the seeded title
+ * back — so they stay order-independent against the shared container.
+ */
+public class BookRepositoryIntegrationTest extends BaseTest {
     @Autowired
     private BookRepository bookRepository;
 

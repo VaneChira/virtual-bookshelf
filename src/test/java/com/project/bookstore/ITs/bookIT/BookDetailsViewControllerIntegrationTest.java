@@ -8,7 +8,6 @@ import com.project.bookstore.model.BookStateEnum;
 import com.project.bookstore.repository.BookProgressRepository;
 import com.project.bookstore.repository.BookRepository;
 import com.project.bookstore.repository.UserRepository;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -107,20 +106,22 @@ public class BookDetailsViewControllerIntegrationTest extends BaseTest {
     }
 
     /**
-     * KNOWN BUG, kept disabled so it does not break the build — remove the
-     * {@code @Disabled} once BookDetailsViewController#bookDetails guards the division.
+     * Regression test for the percentageRead division: a book with pages = 0 (or NULL)
+     * has to render at 0%, not take the page down.
      * <p>
-     * percentageRead is computed as {@code (int) currentPagesRead * 100L / book.getPages()}
-     * with no guard, so a book with pages = 0 throws ArithmeticException and a book with
-     * NULL pages throws NullPointerException — the details page 500s instead of
-     * rendering. No seeded book hits it (480/636/416 pages), which is why it has gone
-     * unnoticed; Book.pages is a nullable column, so a 0 or NULL slipping in through an
-     * import or a bad admin edit is enough to take the page down.
+     * This was a real, confirmed bug. The percentage was computed as
+     * {@code (int) currentPagesRead * 100L / book.getPages()} with no guard, so such a
+     * book threw ArithmeticException (0 pages) or NullPointerException (NULL pages) and
+     * the details page 500ed. It went unnoticed because no seeded book hits it — all
+     * three have real page counts (480/636/416) — while Book.pages is a nullable
+     * column, so a 0 or NULL arriving through an import or a bad admin edit was enough
+     * to take the page down. BookDetailsViewController#percentageRead now guards both
+     * cases and returns 0.
      * <p>
-     * The fix is a guard returning 0 when pages is null or <= 0.
+     * The three tests above cover the normal path, which this one must not change: they
+     * pin 0% for a NULL pages-read row and 28% for 120 of 416 pages.
      */
     @Test
-    @Disabled("Known bug: percentageRead divides by book.getPages() with no zero/null guard")
     @WithMockUser(username = READER_EMAIL)
     void when_bookHasZeroPages_then_detailsPageStillRenders() throws Exception {
         final var pagelessBook = new Book();
