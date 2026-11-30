@@ -40,6 +40,7 @@ public class BookDetailsViewController {
     @Autowired
     BookProgressService bookProgressService;
 
+    // bean must be stateless, this has to go
     Optional<Book> currentBook = Optional.empty();
 
 
@@ -58,37 +59,16 @@ public class BookDetailsViewController {
             optionalFeedback.ifPresent(feedback -> model.addAttribute("existingComment", feedback.getComment()));
         }
 
-        boolean isCurrentlyReading = false;
-        boolean isCurrentlyReadingOrRead = false;
         final var bookProgressKey = new BookProgressKey(userId, book.getId());
+        final var bookProgress = bookProgressRepository.findById(bookProgressKey);
+        final var storedState = bookProgress.map(BookProgress::getBookState);
+        final var bookState = storedState.map(BookStateEnum::fromInt).orElse(BookStateEnum.NONE);
+        final long currentPagesRead = bookProgress.map(BookProgress::getProgressPage).orElse(0L);
 
-
-        var bookProgressState = "Set Progress";
-        var bookHasState = false;
-        var currentPagesRead = 0L;
-        if (bookProgressRepository.findById(bookProgressKey).isPresent()) {
-            final var bookProgress = bookProgressRepository.findById(bookProgressKey).get();
-            if (bookProgress.getProgressPage() != null)
-                currentPagesRead = bookProgress.getProgressPage();
-            if (bookProgress.getBookState() != null) {
-                bookHasState = true;
-                switch (bookProgressRepository.findById(bookProgressKey).get().getBookState()) {
-                    case 1 -> bookProgressState = "Wishlist";
-                    case 2 -> {
-                        bookProgressState = "Currently reading";
-                        isCurrentlyReading = true;
-                        isCurrentlyReadingOrRead = true;
-                    }
-                    case 3 -> {
-                        bookProgressState = "Read";
-                        isCurrentlyReadingOrRead = true;
-                    }
-                    default -> bookProgressState = "Set Progress";
-                }
-            }
-        }
-        model.addAttribute("bookStateExists", bookHasState);
-        model.addAttribute("progress", bookProgressState);
+        model.addAttribute("bookStateExists", storedState.isPresent());
+        model.addAttribute("progress", bookState.getLabel());
+        model.addAttribute("isCurrentlyReading", bookState == BookStateEnum.CURRENTLY_READING);
+        model.addAttribute("isCurrentlyReadingOrRead", bookState.isReadingOrRead());
         model.addAttribute("commentExists", feedbackRepository.existsById(feedbackKey));
         model.addAttribute("book", book);
         model.addAttribute("authors", book.getAuthorInBooks());
@@ -96,8 +76,6 @@ public class BookDetailsViewController {
         model.addAttribute("averageRating", feedbackRepository.getAverageRating(id));
         model.addAttribute("feedbacks", feedbackRepository.getFeedbacksByBook(id));
         model.addAttribute("numberOfRatings", feedbackRepository.getNumberOfRatings(id));
-        model.addAttribute("isCurrentlyReading", isCurrentlyReading);
-        model.addAttribute("isCurrentlyReadingOrRead", isCurrentlyReadingOrRead);
         model.addAttribute("percentageRead", (int) currentPagesRead * 100L / book.getPages());
 
         if (bookService.findBookById(id).getGenresInBooks().stream().findFirst().isPresent()) {

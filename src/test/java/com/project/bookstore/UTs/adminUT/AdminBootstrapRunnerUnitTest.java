@@ -1,4 +1,4 @@
-package com.project.bookstore.UTs;
+package com.project.bookstore.UTs.adminUT;
 
 import com.project.bookstore.model.Role;
 import com.project.bookstore.model.User;

@@ -1,4 +1,4 @@
-package com.project.bookstore.ITs;
+package com.project.bookstore.UTs.bookUT;
 
 import com.project.bookstore.BaseTest;
 import com.project.bookstore.model.Book;

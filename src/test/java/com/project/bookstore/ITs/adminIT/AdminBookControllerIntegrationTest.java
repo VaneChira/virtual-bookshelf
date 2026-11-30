@@ -1,4 +1,4 @@
-package com.project.bookstore.ITs;
+package com.project.bookstore.ITs.adminIT;
 
 import com.project.bookstore.model.Author;
 import com.project.bookstore.model.Book;
