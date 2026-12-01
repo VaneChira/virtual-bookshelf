@@ -67,7 +67,7 @@ public class BookServiceImpl implements BookService {
 
     @Override
     public Set<Book> findSuggestions(String keyword) {
-        if(keyword == null || keyword.isBlank()) {
+        if (keyword == null || keyword.isBlank()) {
             return Set.of();
         }
         final var suggestions = new HashSet<Book>();
@@ -110,7 +110,7 @@ public class BookServiceImpl implements BookService {
         existing.setLanguage(book.getLanguage());
         existing.setAuthorInBooks(book.getAuthorInBooks());
         existing.setGenresInBooks(book.getGenresInBooks());
-        if(book.getImageUrl() != null) {
+        if (book.getImageUrl() != null) {
             existing.setImageUrl(book.getImageUrl());
         }
         return bookRepository.save(existing);

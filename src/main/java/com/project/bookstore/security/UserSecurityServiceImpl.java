@@ -13,7 +13,6 @@ import org.springframework.stereotype.Service;
 import com.project.bookstore.exception.DuplicateEmailException;
 
 import java.util.Collection;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 import static java.util.List.of;
@@ -33,7 +32,7 @@ public class UserSecurityServiceImpl implements UserSecurityService {
 
     @Override
     public User save(UserRegistrationFormEntity userRegistrationFormEntity) {
-        if(userRepository.findByEmail(userRegistrationFormEntity.getEmail()) != null) {
+        if (userRepository.findByEmail(userRegistrationFormEntity.getEmail()) != null) {
             throw new DuplicateEmailException(userRegistrationFormEntity.getEmail());
         }
         final var user = new User();

@@ -17,14 +17,14 @@ public class BooksByGenreViewController {
     public String bookDetails(@PathVariable("id") Long id, Model model) {
         final var optionalGenre = genreRepository.findById(id);
 
-        if (optionalGenre.isPresent()){
+        if (optionalGenre.isPresent()) {
             Genre genre = optionalGenre.get();
             model.addAttribute("books", genre.getBooksForGenre());
             model.addAttribute("genre", genre.getType());
             model.addAttribute("genreDescription", genre.getDescription());
             return "books-by-genre";
         }
-        else{
+        else {
             return "redirect:/";
         }
     }

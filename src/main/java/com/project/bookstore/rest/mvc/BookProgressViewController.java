@@ -87,7 +87,7 @@ public class BookProgressViewController {
     @PostMapping("/reset-progress")
     public String resetProgress(@ModelAttribute("book") Book book) {
         final var bookProgressOpt = bookProgressRepository.findById(new BookProgressKey(getLoggedUser().getId(), book.getId()));
-        if (bookProgressOpt.isPresent()){
+        if (bookProgressOpt.isPresent()) {
             final var bookProgress = bookProgressOpt.get();
             bookProgress.setBookState(null);
             bookProgress.setProgressPage(null);

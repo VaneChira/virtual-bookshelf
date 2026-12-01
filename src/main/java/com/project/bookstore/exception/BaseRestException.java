@@ -2,7 +2,7 @@ package com.project.bookstore.exception;
 
 import org.springframework.http.HttpStatus;
 
-public abstract class BaseRestException extends RuntimeException{
+public abstract class BaseRestException extends RuntimeException {
 
     public BaseRestException(String message) {
         super(message);

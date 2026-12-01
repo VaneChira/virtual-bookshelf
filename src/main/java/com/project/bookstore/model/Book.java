@@ -20,37 +20,37 @@ import java.util.Set;
 public class Book {
 
     @Id
-    @GeneratedValue(strategy= GenerationType.IDENTITY)
-    @Column(name="id")
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
     private Long id;
 
     @NotBlank
-    @Column(name="book_title")
+    @Column(name = "book_title")
     private String bookTitle;
 
     @ManyToMany
     @JoinTable(
-            name="books_author",
+            name = "books_author",
             joinColumns = @JoinColumn(name = "book_id"),
-            inverseJoinColumns = @JoinColumn(name="author_id"))
+            inverseJoinColumns = @JoinColumn(name = "author_id"))
     @JsonIgnoreProperties("booksForAuthors")
     @OrderBy("name")
     Set<Author> authorInBooks;
 
     @NotBlank
-    @Column(name="description")
+    @Column(name = "description")
     private String description;
 
     @ManyToMany
     @JoinTable(
-            name="genres_in_books",
+            name = "genres_in_books",
             joinColumns = @JoinColumn(name = "book_id"),
-            inverseJoinColumns = @JoinColumn(name="genre_id"))
+            inverseJoinColumns = @JoinColumn(name = "genre_id"))
     @JsonIgnoreProperties("booksForGenre")
     @OrderBy("type")
     Set<Genre> genresInBooks;
 
-    @Column(name="image_url")
+    @Column(name = "image_url")
     private String imageUrl;
 
     @NotNull

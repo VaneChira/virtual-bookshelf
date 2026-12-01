@@ -28,23 +28,23 @@ public class BookController {
     }
 
     @GetMapping("/getAllBooks")
-    public List<Book> getBooks(){
+    public List<Book> getBooks() {
         return bookService.findAll();
     }
 
     @GetMapping("/suggestions")
-    public Set<Book> suggestions(@RequestParam String keyword){
+    public Set<Book> suggestions(@RequestParam String keyword) {
         return bookService.findSuggestions(keyword);
     }
 
     @GetMapping("/getBookById/{id}")
-    public Book getBookById(@PathVariable Long id){
+    public Book getBookById(@PathVariable Long id) {
         return bookService.findBookById(id);
     }
 
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/addBook")
-    public Book addBook(@Valid @RequestBody Book book){
+    public Book addBook(@Valid @RequestBody Book book) {
         bookService.saveBook(book);
         return book;
     }
@@ -63,13 +63,13 @@ public class BookController {
 
     @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/updateBook/{id}")
-    public Book updateBook(@RequestBody Book book, @PathVariable Long id){
+    public Book updateBook(@RequestBody Book book, @PathVariable Long id) {
         return bookService.updateBook(book, id);
     }
 
     @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/deleteBookById/{id}")
-    public void deleteBookById(@PathVariable Long id){
+    public void deleteBookById(@PathVariable Long id) {
         bookService.deleteBookById(id);
     }
 }
