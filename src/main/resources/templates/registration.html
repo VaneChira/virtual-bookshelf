@@ -3,10 +3,12 @@
       xmlns="http://www.w3.org/1999/html">
 <head>
     <meta charset="ISO-8859-1">
-    <title>Registration</title>
+    <title>Register · Virtual Bookshelf</title>
     <link href='https://fonts.googleapis.com/css?family=Roboto:400,100,300,700' rel='stylesheet' type='text/css'>
     <link rel="stylesheet" type="text/css" href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css">
     <link rel="stylesheet" type="text/css" th:href="@{/css/style.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/theme.css}">
+    <link rel="icon" type="image/svg+xml" th:href="@{/img/logo.svg}">
 
 </head>
 <body>
@@ -67,10 +69,11 @@
             </form>
         </div>
         <div class="col-md-8 col-lg-7 col-xl-6">
-            <img alt="Phone image" class="img-fluid"
-                 src="https://mdbootstrap.com/img/Photos/new-templates/bootstrap-login-form/draw2.png">
+            <img alt="A stack of books and a cup on a shelf" class="img-fluid auth-illustration"
+                 th:src="@{/img/reading-nook.svg}">
         </div>
     </div>
 </div>
+<div th:replace="/fragments/footer.html :: footer"></div>
 </body>
 </html>

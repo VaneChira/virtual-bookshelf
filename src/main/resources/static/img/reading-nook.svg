@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="460" viewBox="0 0 600 460" role="img" aria-label="A stack of books, an open book, a cup and a plant on a shelf">
+  <!-- Login / registration illustration in the Warm Library palette -->
+  <circle cx="300" cy="215" r="200" fill="#ECE5D9"/>
+  <!-- shelf -->
+  <rect x="70" y="372" width="460" height="16" rx="3" fill="#8C6A5D"/>
+  <rect x="90" y="388" width="14" height="40" fill="#6B5B4E"/>
+  <rect x="496" y="388" width="14" height="40" fill="#6B5B4E"/>
+
+  <!-- upright books, left -->
+  <rect x="112" y="200" width="34" height="172" rx="3" fill="#7A4B53"/>
+  <rect x="112" y="228" width="34" height="4" fill="#A3875A"/>
+  <rect x="112" y="336" width="34" height="4" fill="#A3875A"/>
+  <rect x="150" y="226" width="28" height="146" rx="3" fill="#5F6F65"/>
+  <rect x="182" y="186" width="38" height="186" rx="3" fill="#A3875A"/>
+  <rect x="190" y="210" width="22" height="30" rx="2" fill="#F4EFE7" opacity="0.55"/>
+  <path d="M226 372l26-158 32 6-26 158z" fill="#6E6580"/>
+
+  <!-- stack of books lying down -->
+  <rect x="300" y="340" width="150" height="32" rx="3" fill="#4F5D6B"/>
+  <rect x="300" y="352" width="150" height="4" fill="#D9CBB4"/>
+  <rect x="312" y="310" width="128" height="30" rx="3" fill="#8C6A5D"/>
+  <rect x="306" y="282" width="140" height="28" rx="3" fill="#7A4B53"/>
+  <rect x="306" y="292" width="140" height="4" fill="#A3875A"/>
+
+  <!-- open book on the stack -->
+  <path d="M376 282c-22-14-52-18-78-12v-6c26-8 58-2 78 12z" fill="#D9CBB4"/>
+  <path d="M376 282c22-14 52-18 78-12v-6c-26-8-58-2-78 12z" fill="#D9CBB4"/>
+  <path d="M376 276c-20-14-48-20-74-14l-4 6c26-6 56 0 78 14z" fill="#FBF8F3"/>
+  <path d="M376 276c20-14 48-20 74-14l4 6c-26-6-56 0-78 14z" fill="#FBF8F3"/>
+  <path d="M376 248v34" stroke="#C9BBA4" stroke-width="2"/>
+  <path d="M320 256c-14 0-24 2-24 2v-20s10-2 24-2c26 0 44 10 56 18v20c-12-8-30-18-56-18z" fill="#FBF8F3"/>
+  <path d="M432 256c14 0 24 2 24 2v-20s-10-2-24-2c-26 0-44 10-56 18v20c12-8 30-18 56-18z" fill="#FBF8F3"/>
+  <g stroke="#D9CBB4" stroke-width="2" stroke-linecap="round">
+    <path d="M310 246c18-2 36 2 54 10"/>
+    <path d="M310 254c18-2 34 2 50 9"/>
+    <path d="M392 256c18-8 36-12 54-10"/>
+    <path d="M396 263c16-7 32-11 50-9"/>
+  </g>
+
+  <!-- cup -->
+  <rect x="466" y="322" width="42" height="50" rx="6" fill="#FBF8F3"/>
+  <path d="M508 332c14 0 14 26 0 26" fill="none" stroke="#FBF8F3" stroke-width="6"/>
+  <rect x="466" y="332" width="42" height="6" fill="#A3875A" opacity="0.6"/>
+  <g fill="none" stroke="#C9BBA4" stroke-width="3" stroke-linecap="round">
+    <path d="M478 312c-6-8 6-12 0-20"/>
+    <path d="M494 312c-6-8 6-12 0-20"/>
+  </g>
+
+  <!-- plant -->
+  <path d="M470 186h44l-6 40h-32z" fill="#8C6A5D"/>
+  <g fill="#5F6F65">
+    <path d="M492 186c-4-30-24-44-40-42 2 18 18 38 40 42z"/>
+    <path d="M492 186c4-34 22-52 42-52-2 22-18 46-42 52z"/>
+    <path d="M492 186c0-24 6-42 0-60-10 18-10 40 0 60z" fill="#7D8A6E"/>
+  </g>
+  <rect x="440" y="226" width="104" height="10" rx="2" fill="#8C6A5D"/>
+</svg>

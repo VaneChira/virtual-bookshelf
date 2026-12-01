@@ -3,6 +3,7 @@ package com.project.bookstore.controller.view;
 import com.project.bookstore.repository.BookProgressRepository;
 import com.project.bookstore.repository.BookRepository;
 import com.project.bookstore.repository.UserRepository;
+import com.project.bookstore.service.BookProgressService;
 import com.project.bookstore.service.BookService;
 import com.project.bookstore.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -35,6 +36,9 @@ public class HomeViewController {
     BookProgressRepository bookProgressRepository;
 
     @Autowired
+    BookProgressService bookProgressService;
+
+    @Autowired
     UserRepository userRepository;
 
     @Autowired
@@ -50,6 +54,7 @@ public class HomeViewController {
         model.addAttribute("numberOfCurrentlyReadingBooks", bookProgressRepository.getNumberOfCurrentlyReadingBooks(userId));
         model.addAttribute("numberOfReadBooks", bookProgressRepository.getNumberOfReadBooks(userId));
         model.addAttribute("readingbooks", bookRepository.findAllCurrentlyReadingByUser(userId));
+        model.addAttribute("readingProgress", bookProgressService.percentReadOfCurrentlyReadingBooks(userId));
         model.addAttribute("recommendationBooks", bookService.getStatelessBooksByUserId(userId));
         model.addAttribute("topUsersByBooksRead", userService.getTopUsers().entrySet()
                 .stream().sorted(Collections.reverseOrder(Map.Entry.comparingByValue()))

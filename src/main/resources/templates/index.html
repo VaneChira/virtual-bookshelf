@@ -2,7 +2,7 @@
 <html xmlns:th="http://www.thymeleaf.org"
       xmlns="http://www.w3.org/1999/html">
 <head>
-    <title>Home</title>
+    <title>Home · Virtual Bookshelf</title>
 
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
@@ -10,6 +10,8 @@
     <link rel="stylesheet" type="text/css"
           href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css">
     <link rel="stylesheet" type="text/css" th:href="@{/css/style.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/theme.css}">
+    <link rel="icon" type="image/svg+xml" th:href="@{/img/logo.svg}">
 
 </head>
 <body>
@@ -28,16 +30,17 @@
             <hr>
             <h6>Bookshelves</h6>
             <div class="userShelvesBookCounts">
-                <li><a th:href="@{/wishlist}" style="color:black"
-                       th:text="@{'Wishlist (' + ${numberOfWishlistBooks} + ')'}"></a></li>
-                <li><a th:href="@{/mybooks}" style="color:black"
-                       th:text="@{'Currently Reading (' + ${numberOfCurrentlyReadingBooks} + ')'}"></a></li>
-                <li><a th:href="@{/mybooks}" style="color:black" th:text="@{'Read (' + ${numberOfReadBooks} + ')'}"></a>
-                </li>
+                <li><a th:href="@{/wishlist}">Wishlist</a>
+                    <span class="shelf-count" th:text="${numberOfWishlistBooks}"></span></li>
+                <li><a th:href="@{/mybooks}">Currently Reading</a>
+                    <span class="shelf-count" th:text="${numberOfCurrentlyReadingBooks}"></span></li>
+                <li><a th:href="@{/mybooks}">Read</a>
+                    <span class="shelf-count" th:text="${numberOfReadBooks}"></span></li>
             </div>
 
             <hr>
             <h6>Currently reading</h6>
+            <p class="shelf-empty" th:if="${readingbooks.empty}">Nothing on the go yet. Pick a book from Explore.</p>
             <div class="readingShelfDisplay row" th:each="book,iterStat: ${readingbooks}" th:if="${iterStat.index} < 4">
                 <div class="col-md-5">
                     <a th:href="@{'/bookdetails/' + ${book.id}}">
@@ -45,28 +48,36 @@
                              th:src="${book.imageUrl}"/> </a></div>
                 <div class="col-md-7">
                     <div class="bookBox">
-                        <a style="color:black" th:href="@{'/bookdetails/' + ${book.id}}"
+                        <a th:href="@{'/bookdetails/' + ${book.id}}"
                            th:text="${book.bookTitle}"></a>
                     </div>
                     <div class="bookAuthor">
                         <span>by </span><span th:each="a, iterStat : ${book.authorInBooks}"
                                               th:text="!${iterStat.last} ? ${a} + ', ': ${a}"></span>
                     </div>
+                    <!-- how far through the book the user is (readingProgress: book id -> percent) -->
+                    <div class="mini-progress" th:with="pct=${readingProgress.get(book.id)} ?: 0">
+                        <div class="mini-progress-track">
+                            <div class="mini-progress-fill" th:style="'width:' + ${pct} + '%'"></div>
+                        </div>
+                        <span class="mini-progress-label" th:text="${pct} + '%'"></span>
+                    </div>
                 </div>
             </div>
             <div>
-                <a style="color:black" th:href="@{/mybooks}"> View all books</a>
+                <a class="view-all" th:href="@{/mybooks}">View all books</a>
             </div>
 
             <hr>
             <h6>Wishlist</h6>
+            <p class="shelf-empty" th:if="${wishlistBooks.empty}">No books saved for later yet.</p>
 
             <div class="shelfDisplay" th:each="book,iterStat: ${wishlistBooks}" th:if="${iterStat.index} < 6">
                 <a th:href="@{'/bookdetails/' + ${book.id}}"> <img class="img-fluid rounded" height="130px"
                                                                    th:src="${book.imageUrl}" width="90px"/> </a>
             </div>
             <div>
-                <a th:href="@{/wishlist}" style="color:black"> View all books</a>
+                <a class="view-all" th:href="@{/wishlist}">View all books</a>
             </div>
 
 
@@ -74,7 +85,7 @@
 
 
         <!-- col 2 -->
-        <div class="col-sm-6" style="background-color:#E8E8E8"><h6>Explore</h6>
+        <div class="col-sm-6 explore-panel"><h6>Explore</h6>
             <hr>
             <div id="carousel-example-1z" class="carousel slide carousel-fade" data-ride="carousel">
 
@@ -152,7 +163,7 @@
                         <li>
                             <img alt="Generic placeholder image"
                                  class="img-topUser"
-                                 src="https://external-content.duckduckgo.com/iu/?u=http%3A%2F%2Ficons.iconarchive.com%2Ficons%2Fhamzasaleem%2Fstock-style-3%2F512%2FiBooks-S3-icon.png&f=1&nofb=1"
+                                 th:src="@{/img/avatar.svg}"
                                  width="62">
                             <a th:href="@{'/user/' + ${entry.key.id}}"><span th:text="${entry.key.name}"></span> </a>
                             <span
@@ -166,7 +177,7 @@
 </div>
 
 
-<div class="container-search" th:if="${keyword}" th:unless="${books.empty}">
+<div class="container container-search" th:if="${keyword}" th:unless="${books.empty}">
     <h3>Results</h3>
 
     <div class="row">
@@ -188,12 +199,18 @@
                         <a th:unless="${isAdmin}" th:href="@{'/bookdetails/' + ${book.id}}"> <img class="img-fluid rounded" height="250px"
                                                                            th:src="${book.imageUrl}"
                                                                            width="180px"/> </a>
-                        <img th:if="${isAdmin}" class="img-fluid rounded" height="250px" th:src="${book.imageUrl}" width="180px"/>
+                        <a th:if="${isAdmin}" th:href="@{'/admin/books/' + ${book.id} + '/edit'}"> <img class="img-fluid rounded" height="250px"
+                                                                           th:src="${book.imageUrl}" width="180px"/> </a>
                     </td>
-                    <td th:text="${book.bookTitle}"/>
+                    <td class="wishlist-title" th:text="${book.bookTitle}"/>
                     <td><span class="small text-muted text-uppercase mb-2" th:each="a, iterStat : ${book.authorInBooks}"
                               th:text="!${iterStat.last} ? ${a} + ', ': ${a}"></span></td>
-                    <td th:text="${book.description}"/>
+                    <!-- same short description as the wishlist (theme.css .wishlist-desc) -->
+                    <td>
+                        <div class="wishlist-desc" th:text="${book.description}"></div>
+                        <a class="wishlist-more" th:unless="${isAdmin}" th:href="@{'/bookdetails/' + ${book.id}}">Read more</a>
+                        <a class="wishlist-more" th:if="${isAdmin}" th:href="@{'/admin/books/' + ${book.id} + '/edit'}">Edit book</a>
+                    </td>
                     <td th:text="${book.pages}"/>
                 </tr>
                 </tbody>
@@ -205,9 +222,11 @@
 </div>
 
 
-<div th:if="${books.empty}">
+<!-- only after a search: keyword is null on a plain visit to the home page -->
+<div class="container search-empty" th:if="${keyword != null and books.empty}">
     <h5 th:if="${#strings.isEmpty(keyword)}">No results found. Please search by title or author.</h5>
     <h5 th:unless="${#strings.isEmpty(keyword)}">No results found for "<span th:text="${keyword}"/>". </h5>
 </div>
+<div th:replace="/fragments/footer.html :: footer"></div>
 </body>
 </html>

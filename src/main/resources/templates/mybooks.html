@@ -3,12 +3,14 @@
       xmlns="http://www.w3.org/1999/html">
 <head>
     <meta charset="ISO-8859-1">
-    <title>My books</title>
+    <title>My books · Virtual Bookshelf</title>
 
     <link href='https://fonts.googleapis.com/css?family=Roboto:400,100,300,700' rel='stylesheet' type='text/css'>
     <link rel="stylesheet" type="text/css"
           href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css">
     <link rel="stylesheet" type="text/css" th:href="@{/css/style.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/theme.css}">
+    <link rel="icon" type="image/svg+xml" th:href="@{/img/logo.svg}">
 
 
 </head>
@@ -21,7 +23,7 @@
 
 <div class="frame">
     <div class="nav" id="advancedTab" role="tablist">
-        <a href="#allbooks" id="allbooks-tab" data-toggle="tab" role="tab" aria-controls="allbooks"
+        <a href="#allbooks" id="allbooks-tab" class="active" data-toggle="tab" role="tab" aria-controls="allbooks"
            aria-selected="true">
             <button class="custom-btn btn-1">All books</button>
         </a>
@@ -42,14 +44,26 @@
     <div class="tab-content" id="advancedTabContent">
         <div class="tab-pane fade show active" id="allbooks" role="tabpanel" aria-labelledby="allbooks-tab">
             <div class="container">
-                <div class="row-books" th:each="book: ${allbooks}" th:unless="${allbooks.empty}">
+                <div class="row-books shelf-book" th:each="book: ${allbooks}">
                     <a th:href="@{'/bookdetails/' + ${book.id}}" data-toggle="lightbox" data-gallery="gallery"
                        class="col-md-4">
                         <img th:src="${book.imageUrl}" height="200px" width="130px" class="img-fluid rounded">
                     </a>
+                    <a class="shelf-book-title" th:href="@{'/bookdetails/' + ${book.id}}" th:text="${book.bookTitle}"></a>
+                    <!-- only books being read have a percentage (readingProgress: book id -> percent) -->
+                    <div class="mini-progress" th:if="${readingProgress.containsKey(book.id)}"
+                         th:with="pct=${readingProgress.get(book.id)}">
+                        <div class="mini-progress-track">
+                            <div class="mini-progress-fill" th:style="'width:' + ${pct} + '%'"></div>
+                        </div>
+                        <span class="mini-progress-label" th:text="${pct} + '%'"></span>
+                    </div>
                 </div>
-                <div th:if="${allbooks.empty}">
-                    <h5>No read or currently reading books to display</h5>
+                <div class="vb-empty" th:if="${allbooks.empty}">
+                    <span class="vb-empty-icon fa fa-book" aria-hidden="true"></span>
+                    <p class="vb-empty-title">No books on your shelf yet</p>
+                    <p class="vb-empty-text">Books you are reading or have finished will show up here.</p>
+                    <a class="btn btn-primary" th:href="@{/}">Explore books</a>
                 </div>
             </div>
 
@@ -57,33 +71,58 @@
 
         <div class="tab-pane fade" id="readbooks" role="tabpanel" aria-labelledby="readbooks-tab">
             <div class="container">
-                <div class="row-books" th:each="book: ${readbooks}" th:unless="${readbooks.empty}">
+                <div class="row-books shelf-book" th:each="book: ${readbooks}">
                     <a th:href="@{'/bookdetails/' + ${book.id}}" data-toggle="lightbox" data-gallery="gallery"
                        class="col-md-4">
                         <img th:src="${book.imageUrl}" height="200px" width="130px" class="img-fluid rounded">
                     </a>
+                    <a class="shelf-book-title" th:href="@{'/bookdetails/' + ${book.id}}" th:text="${book.bookTitle}"></a>
+                    <!-- only books being read have a percentage (readingProgress: book id -> percent) -->
+                    <div class="mini-progress" th:if="${readingProgress.containsKey(book.id)}"
+                         th:with="pct=${readingProgress.get(book.id)}">
+                        <div class="mini-progress-track">
+                            <div class="mini-progress-fill" th:style="'width:' + ${pct} + '%'"></div>
+                        </div>
+                        <span class="mini-progress-label" th:text="${pct} + '%'"></span>
+                    </div>
                 </div>
-                <div th:if="${readbooks.empty}">
-                    <h5>You haven't read any books yet</h5>
+                <div class="vb-empty" th:if="${readbooks.empty}">
+                    <span class="vb-empty-icon fa fa-check" aria-hidden="true"></span>
+                    <p class="vb-empty-title">You haven't finished a book yet</p>
+                    <p class="vb-empty-text">When you mark a book as Read, it will show up here.</p>
+                    <a class="btn btn-primary" th:href="@{/}">Explore books</a>
                 </div>
             </div>
 
         </div>
         <div class="tab-pane fade" id="readingbooks" role="tabpanel" aria-labelledby="readingbooks-tab">
             <div class="container">
-                <div class="row-books" th:each="book: ${readingbooks}" th:unless="${readingbooks.empty}">
+                <div class="row-books shelf-book" th:each="book: ${readingbooks}">
                     <a th:href="@{'/bookdetails/' + ${book.id}}" data-toggle="lightbox" data-gallery="gallery"
                        class="col-md-4">
                         <img th:src="${book.imageUrl}" height="200px" width="130px" class="img-fluid rounded">
                     </a>
+                    <a class="shelf-book-title" th:href="@{'/bookdetails/' + ${book.id}}" th:text="${book.bookTitle}"></a>
+                    <!-- only books being read have a percentage (readingProgress: book id -> percent) -->
+                    <div class="mini-progress" th:if="${readingProgress.containsKey(book.id)}"
+                         th:with="pct=${readingProgress.get(book.id)}">
+                        <div class="mini-progress-track">
+                            <div class="mini-progress-fill" th:style="'width:' + ${pct} + '%'"></div>
+                        </div>
+                        <span class="mini-progress-label" th:text="${pct} + '%'"></span>
+                    </div>
                 </div>
-                <div th:if="${readingbooks.empty}">
-                    <h5>You are not currently reading any books</h5>
+                <div class="vb-empty" th:if="${readingbooks.empty}">
+                    <span class="vb-empty-icon fa fa-bookmark" aria-hidden="true"></span>
+                    <p class="vb-empty-title">You're not reading anything right now</p>
+                    <p class="vb-empty-text">Mark a book as Currently reading to follow your progress here.</p>
+                    <a class="btn btn-primary" th:href="@{/}">Explore books</a>
                 </div>
             </div>
         </div>
     </div>
 </div>
 
+<div th:replace="/fragments/footer.html :: footer"></div>
 </body>
 </html>

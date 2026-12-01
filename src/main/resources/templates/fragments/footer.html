@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity3" xmlns="http://www.w3.org/1999/html">
+
+<body>
+
+<!-- Shared footer, styled in css/theme.css (.vb-footer) -->
+<footer th:fragment="footer" class="vb-footer">
+    <div class="vb-footer-inner">
+        <div>
+            <span class="vb-footer-brand">Virtual Bookshelf</span>
+            <p class="vb-footer-tagline">Your shelves, your stories. Keep track of what you read, what you are
+                reading, and what comes next.</p>
+        </div>
+
+        <!-- readers -->
+        <div sec:authorize="isAuthenticated()" th:unless="${isAdmin}">
+            <span class="vb-footer-heading">Your shelves</span>
+            <ul>
+                <li><a th:href="@{/}">Home</a></li>
+                <li><a th:href="@{/mybooks}">My Books</a></li>
+                <li><a th:href="@{/wishlist}">Wishlist</a></li>
+                <li><a th:href="@{'/user/' + ${loggedUserId}}">My Profile</a></li>
+            </ul>
+        </div>
+        <div sec:authorize="isAuthenticated()" th:unless="${isAdmin}">
+            <span class="vb-footer-heading">Genres</span>
+            <ul>
+                <li th:each="genre, iterStat : ${usedGenres}" th:if="${iterStat.index} < 5">
+                    <a th:href="@{'/books-by-genre/' + ${genre.id}}" th:text="${genre.type}"></a>
+                </li>
+            </ul>
+        </div>
+
+        <div sec:authorize="isAuthenticated()" th:unless="${isAdmin}">
+            <span class="vb-footer-heading">Your reading</span>
+            <span class="vb-footer-stat" th:text="${readBooksCount == 1} ? '1 book' : ${readBooksCount} + ' books'">0 books</span>
+            <span class="vb-footer-stat-note">read so far. Keep going!</span>
+        </div>
+
+        <!-- admin -->
+        <div sec:authorize="isAuthenticated()" th:if="${isAdmin}">
+            <span class="vb-footer-heading">Admin</span>
+            <ul>
+                <li><a th:href="@{/admin}">Dashboard</a></li>
+            </ul>
+        </div>
+
+        <!-- logged out -->
+        <div sec:authorize="!isAuthenticated()">
+            <span class="vb-footer-heading">Join in</span>
+            <ul>
+                <li><a th:href="@{/login}">Login</a></li>
+                <li><a th:href="@{/registration}">Register</a></li>
+            </ul>
+        </div>
+    </div>
+    <div class="vb-footer-bottom">
+        <span>&copy; <span th:text="${#dates.year(#dates.createNow())}">2026</span> Virtual Bookshelf</span>
+        <a href="#" class="vb-back-to-top">Back to top<span class="fa fa-chevron-up" aria-hidden="true"></span></a>
+    </div>
+</footer>
+
+</body>
+
+</html>

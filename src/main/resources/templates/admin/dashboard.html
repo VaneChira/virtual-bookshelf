@@ -3,33 +3,35 @@
       xmlns="http://www.w3.org/1999/html">
 <head>
     <meta charset="ISO-8859-1">
-    <title>Admin's Dashboard</title>
+    <title>Admin dashboard · Virtual Bookshelf</title>
     <link href='https://fonts.googleapis.com/css?family=Roboto:400,100,300,700' rel='stylesheet' type='text/css'>
     <link rel="stylesheet" type="text/css" href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css">
     <link rel="stylesheet" type="text/css" th:href="@{/css/style.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/theme.css}">
+    <link rel="icon" type="image/svg+xml" th:href="@{/img/logo.svg}">
     <style>
-        /* Theme accent color (#f1bc31), scoped to this page only — Bootstrap's default
+        /* Theme accent color (var(--vb-accent)), scoped to this page only — Bootstrap's default
            blue is used by .btn-primary/.pagination elsewhere too (e.g. bookdetails.html's
            "Update review" button), so these overrides target only this page's elements. */
         #addBookBtn {
-            background-color: #f1bc31;
-            border-color: #f1bc31;
+            background-color: var(--vb-accent);
+            border-color: var(--vb-accent);
             color: #fff;
         }
         #addBookBtn:hover {
-            background-color: #d9a520;
-            border-color: #d9a520;
+            background-color: var(--vb-accent-dark);
+            border-color: var(--vb-accent-dark);
             color: #fff;
         }
         .pagination .page-link {
-            color: #f1bc31;
+            color: var(--vb-accent);
         }
         .pagination .page-link:hover {
-            color: #d9a520;
+            color: var(--vb-accent-dark);
         }
         .pagination .page-item.active .page-link {
-            background-color: #f1bc31;
-            border-color: #f1bc31;
+            background-color: var(--vb-accent);
+            border-color: var(--vb-accent);
             color: #fff;
         }
         /* The preview modal reuses bookdetails.html's markup, whose cover image is
@@ -52,7 +54,7 @@
             margin: 6px auto 0;
             width: 0;
             height: 3px;
-            background-color: #f1bc31;
+            background-color: var(--vb-accent);
             animation: dashboardTitleUnderline 0.5s ease-out 0.5s forwards;
         }
         @keyframes dashboardTitleFadeIn {
@@ -246,5 +248,6 @@
 <script th:src="@{/js/book-description-toggle.js}"></script>
 <script th:src="@{/js/book-preview.js}"></script>
 
+<div th:replace="/fragments/footer.html :: footer"></div>
 </body>
 </html>

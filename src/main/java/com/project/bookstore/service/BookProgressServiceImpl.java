@@ -13,6 +13,8 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 public class BookProgressServiceImpl implements BookProgressService {
@@ -75,5 +77,25 @@ public class BookProgressServiceImpl implements BookProgressService {
             return bookProgressRepository.save(bookPagesProgress);
         }
         return null;
+    }
+
+    @Override
+    public Map<Long, Long> percentReadOfCurrentlyReadingBooks(Long userId) {
+        final var readingCode = BookStateEnum.fromEnumToInt(BookStateEnum.CURRENTLY_READING);
+        return bookProgressRepository.findAllByUserIdAndBookState(userId, readingCode).stream()
+                .collect(Collectors.toMap(
+                        progress -> progress.getBook().getId(),
+                        progress -> percentageRead(progress.getProgressPage(), progress.getBook().getPages())));
+    }
+
+    /**
+     * Whole percentage of the book read, kept between 0 and 100. No pages read yet (null)
+     * or a book without a page count gives 0.
+     */
+    static long percentageRead(Long pagesRead, Long totalPages) {
+        if (pagesRead == null || totalPages == null || totalPages <= 0) {
+            return 0;
+        }
+        return Math.max(0, Math.min(100, pagesRead * 100 / totalPages));
     }
 }

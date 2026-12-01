@@ -5,12 +5,13 @@
 <body>
 
 <div th:fragment="header">
+    <!-- Apply the saved colour theme before the page paints, so dark mode does not flash light first -->
+    <script>try { if (localStorage.getItem('vb-theme') === 'dusk') document.documentElement.setAttribute('data-theme', 'dusk'); } catch (e) {}</script>
     <nav class="navbar navbar-expand-lg navbar-dark ftco_navbar bg-dark ftco-navbar-light" id="ftco-navbar">
         <div class="container">
-            <img class="img-nav"
-                 src="https://external-content.duckduckgo.com/iu/?u=https%3A%2F%2Fs-media-cache-ak0.pinimg.com%2Foriginals%2F6a%2F93%2F2c%2F6a932ce2d58dc66ecd6a74a843495e80.jpg&f=1&nofb=1">
+            <img class="img-nav" th:src="@{/img/logo.svg}" alt="Virtual Bookshelf">
 
-            <a class="navbar-brand" th:href="${isAdmin} ? @{/admin} : @{/}">Welcome <span th:text="${currentUserName}?:'reader'"></span></a>
+            <a class="navbar-brand" th:href="${isAdmin} ? @{/admin} : @{/}">Welcome, <span th:text="${currentUserName}?:'reader'"></span></a>
             <div sec:authorize="isAuthenticated()" class="search-wrapper order-sm-start order-lg-last">
                 <form th:action="@{/}" class="searchform">
                     <div class="form-group d-flex">
@@ -20,7 +21,10 @@
                         </button>
                     </div>
                 </form>
-                <ul id="searchSuggestions" class="search-suggestions"></ul>
+                <!-- where a picked suggestion goes (js/search-suggestions.js swaps BOOK_ID for the book id):
+                     admins go straight to the edit form, readers to the book page -->
+                <ul id="searchSuggestions" class="search-suggestions"
+                    th:attr="data-book-url=${isAdmin} ? @{/admin/books/BOOK_ID/edit} : @{/bookdetails/BOOK_ID}"></ul>
             </div>
             <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#ftco-nav"
                     aria-controls="ftco-nav" aria-expanded="false" aria-label="Toggle navigation">
@@ -46,12 +50,18 @@
                                    class="dropdown-item" th:text="${genre.type}"></a>
                         </div>
                     </li>
+                    <!-- light / dark mode switch (js/theme-toggle.js) -->
+                    <li class="nav-item">
+                        <button type="button" id="themeToggle" class="nav-link theme-toggle" aria-label="Switch to dark mode" title="Switch to dark mode">
+                            <span class="fa fa-moon-o" aria-hidden="true"></span>
+                        </button>
+                    </li>
                     <li sec:authorize="isAuthenticated()" class="nav-item dropdown">
                         <div class="image_outer_container">
                             <div class="green_icon"></div>
                             <div class="image_inner_container">
                                 <a href="#" id="imageDropdown" data-toggle="dropdown" class="nav-link">
-                                    <img src="https://external-content.duckduckgo.com/iu/?u=https%3A%2F%2Fp7.hiclipart.com%2Fpreview%2F142%2F76%2F939%2Fsymbol-yellow-orange-logo-ibooks.jpg&f=1&nofb=1">
+                                    <img th:src="@{/img/avatar.svg}" alt="Account menu">
                                 </a>
                                 <ul class="dropdown-menu" role="menu" aria-labelledby="imageDropdown">
                                     <li class="dropdown-item" th:unless="${isAdmin}"><a class="dropdown-item"
@@ -71,6 +81,7 @@
     <script th:src="@{/js/bootstrap.min.js}"></script>
     <script th:src="@{/js/main.js}"></script>
     <script th:src="@{/js/search-suggestions.js}"></script>
+    <script th:src="@{/js/theme-toggle.js}"></script>
 </div>
 
 
