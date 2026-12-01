@@ -2,7 +2,7 @@
 <html xmlns:th="http://www.thymeleaf.org"
       xmlns="http://www.w3.org/1999/html">
 <head>
-    <title>Home</title>
+    <title>Home · Virtual Bookshelf</title>
 
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
@@ -11,6 +11,7 @@
           href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css">
     <link rel="stylesheet" type="text/css" th:href="@{/css/style.css}">
     <link rel="stylesheet" type="text/css" th:href="@{/css/theme.css}">
+    <link rel="icon" type="image/svg+xml" th:href="@{/img/logo.svg}">
 
 </head>
 <body>
@@ -39,6 +40,7 @@
 
             <hr>
             <h6>Currently reading</h6>
+            <p class="shelf-empty" th:if="${readingbooks.empty}">Nothing on the go yet. Pick a book from Explore.</p>
             <div class="readingShelfDisplay row" th:each="book,iterStat: ${readingbooks}" th:if="${iterStat.index} < 4">
                 <div class="col-md-5">
                     <a th:href="@{'/bookdetails/' + ${book.id}}">
@@ -53,6 +55,13 @@
                         <span>by </span><span th:each="a, iterStat : ${book.authorInBooks}"
                                               th:text="!${iterStat.last} ? ${a} + ', ': ${a}"></span>
                     </div>
+                    <!-- how far through the book the user is (readingProgress: book id -> percent) -->
+                    <div class="mini-progress" th:with="pct=${readingProgress.get(book.id)} ?: 0">
+                        <div class="mini-progress-track">
+                            <div class="mini-progress-fill" th:style="'width:' + ${pct} + '%'"></div>
+                        </div>
+                        <span class="mini-progress-label" th:text="${pct} + '%'"></span>
+                    </div>
                 </div>
             </div>
             <div>
@@ -61,6 +70,7 @@
 
             <hr>
             <h6>Wishlist</h6>
+            <p class="shelf-empty" th:if="${wishlistBooks.empty}">No books saved for later yet.</p>
 
             <div class="shelfDisplay" th:each="book,iterStat: ${wishlistBooks}" th:if="${iterStat.index} < 6">
                 <a th:href="@{'/bookdetails/' + ${book.id}}"> <img class="img-fluid rounded" height="130px"
@@ -167,7 +177,7 @@
 </div>
 
 
-<div class="container-search" th:if="${keyword}" th:unless="${books.empty}">
+<div class="container container-search" th:if="${keyword}" th:unless="${books.empty}">
     <h3>Results</h3>
 
     <div class="row">
@@ -191,10 +201,14 @@
                                                                            width="180px"/> </a>
                         <img th:if="${isAdmin}" class="img-fluid rounded" height="250px" th:src="${book.imageUrl}" width="180px"/>
                     </td>
-                    <td th:text="${book.bookTitle}"/>
+                    <td class="wishlist-title" th:text="${book.bookTitle}"/>
                     <td><span class="small text-muted text-uppercase mb-2" th:each="a, iterStat : ${book.authorInBooks}"
                               th:text="!${iterStat.last} ? ${a} + ', ': ${a}"></span></td>
-                    <td th:text="${book.description}"/>
+                    <!-- same short description as the wishlist (theme.css .wishlist-desc) -->
+                    <td>
+                        <div class="wishlist-desc" th:text="${book.description}"></div>
+                        <a class="wishlist-more" th:unless="${isAdmin}" th:href="@{'/bookdetails/' + ${book.id}}">Read more</a>
+                    </td>
                     <td th:text="${book.pages}"/>
                 </tr>
                 </tbody>

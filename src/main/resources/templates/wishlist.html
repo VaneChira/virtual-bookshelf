@@ -3,13 +3,14 @@
       xmlns="http://www.w3.org/1999/html">
 <head>
     <meta charset="ISO-8859-1">
-    <title>Wishlist</title>
+    <title>Wishlist · Virtual Bookshelf</title>
 
     <link href='https://fonts.googleapis.com/css?family=Roboto:400,100,300,700' rel='stylesheet' type='text/css'>
     <link rel="stylesheet" type="text/css"
           href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css">
     <link rel="stylesheet" type="text/css" th:href="@{/css/style.css}">
     <link rel="stylesheet" type="text/css" th:href="@{/css/theme.css}">
+    <link rel="icon" type="image/svg+xml" th:href="@{/img/logo.svg}">
 </head>
 <body>
 <div th:insert="/fragments/header.html :: header"></div>
@@ -66,13 +67,11 @@
     </div>
 </div>
 
-<div th:if="${books.empty}">
-    <h5>No wishlist books added.</h5>
-    <hr>
-    <h5> Looking for a book?</h5>
-    <ul class ="nav" id="loadBooks "type="circle">
-        <li><a th:href="@{/}"> Explore</a> and add a book to wishlist.</li>
-    </ul>
+<div class="vb-empty" th:if="${books.empty}">
+    <span class="vb-empty-icon fa fa-heart-o" aria-hidden="true"></span>
+    <p class="vb-empty-title">Your wishlist is empty</p>
+    <p class="vb-empty-text">Books you want to read later will show up here. Add one from any book's page.</p>
+    <a class="btn btn-primary" th:href="@{/}">Explore books</a>
 </div>
 </main>
 <div th:replace="/fragments/footer.html :: footer"></div>

@@ -32,6 +32,12 @@
             </ul>
         </div>
 
+        <div sec:authorize="isAuthenticated()" th:unless="${isAdmin}">
+            <span class="vb-footer-heading">Your reading</span>
+            <span class="vb-footer-stat" th:text="${readBooksCount == 1} ? '1 book' : ${readBooksCount} + ' books'">0 books</span>
+            <span class="vb-footer-stat-note">read so far. Keep going!</span>
+        </div>
+
         <!-- admin -->
         <div sec:authorize="isAuthenticated()" th:if="${isAdmin}">
             <span class="vb-footer-heading">Admin</span>

@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/html"
       xmlns:th="http://www.thymeleaf.org">
 <head>
-    <title th:text="${user.name} + ' ' + '`s Profile'"></title>
+    <title th:text="${user.name} + '\'s profile · Virtual Bookshelf'"></title>
 
     <meta charset="utf-8">
     <link href='https://fonts.googleapis.com/css?family=Roboto:400,100,300,700' rel='stylesheet' type='text/css'>
@@ -10,6 +10,7 @@
           type="text/css">
     <link rel="stylesheet" th:href="@{/css/style.css}" type="text/css">
     <link rel="stylesheet" type="text/css" th:href="@{/css/theme.css}">
+    <link rel="icon" type="image/svg+xml" th:href="@{/img/logo.svg}">
     <style>
         body {
                 min-height: 100vh;
@@ -94,9 +95,11 @@
                     </a>
                 </div>
             </div>
-            <div th:if="${readBooks.empty} or ${currentlyReadingBooks.empty}">
-                <hr>
-                <h5 style="margin-left: 12px"> No activity to show for <span th:text="${user.name} + '.'"></span></h5>
+            <!-- only when there is nothing at all to show (was "or", which showed it next to existing books) -->
+            <div class="vb-empty vb-empty-compact" th:if="${readBooks.empty} and ${currentlyReadingBooks.empty}">
+                <span class="vb-empty-icon fa fa-book" aria-hidden="true"></span>
+                <p class="vb-empty-title">No reading activity yet</p>
+                <p class="vb-empty-text"><span th:text="${user.name}"></span> hasn't started or finished any books.</p>
             </div>
         </div>
     </div>
