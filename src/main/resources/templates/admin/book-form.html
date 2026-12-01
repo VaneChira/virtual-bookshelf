@@ -7,6 +7,7 @@
     <link href='https://fonts.googleapis.com/css?family=Roboto:400,100,300,700' rel='stylesheet' type='text/css'>
     <link rel="stylesheet" type="text/css" href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css">
     <link rel="stylesheet" type="text/css" th:href="@{/css/style.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/theme.css}">
     <style>
         /* style.css sets .form-control { height: 46px !important; } globally, which
            overrides normal specificity — these need !important too to win over it. */
@@ -119,5 +120,6 @@
     });
 </script>
 
+<div th:replace="/fragments/footer.html :: footer"></div>
 </body>
 </html>

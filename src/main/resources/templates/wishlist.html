@@ -9,12 +9,14 @@
     <link rel="stylesheet" type="text/css"
           href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css">
     <link rel="stylesheet" type="text/css" th:href="@{/css/style.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/theme.css}">
 </head>
 <body>
 <div th:insert="/fragments/header.html :: header"></div>
 <br>
 <br>
 
+<main class="container page-body">
 <h1>My wishlist</h1>
 
 <hr>
@@ -42,10 +44,14 @@
                         </a>
 
                     </td>
-                    <td th:text="${book.bookTitle}"/>
+                    <td class="wishlist-title" th:text="${book.bookTitle}"/>
                     <td><span th:each="a, iterStat : ${book.authorInBooks}"
                               th:text="!${iterStat.last} ? ${a} + ', ': ${a}"></span></td>
-                    <td th:text="${book.description}"/>
+                    <!-- description is cut to a few lines (theme.css .wishlist-desc); the full text is on the book page -->
+                    <td>
+                        <div class="wishlist-desc" th:text="${book.description}"></div>
+                        <a class="wishlist-more" th:href="@{'/bookdetails/' + ${book.id}}">Read more</a>
+                    </td>
                     <td th:text="${book.pages}"/>
                     <td>
                         <form th:action="@{/wishlist/delete}" th:object="${book}" method="POST">
@@ -68,5 +74,7 @@
         <li><a th:href="@{/}"> Explore</a> and add a book to wishlist.</li>
     </ul>
 </div>
+</main>
+<div th:replace="/fragments/footer.html :: footer"></div>
 </body>
 </html>

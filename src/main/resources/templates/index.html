@@ -10,6 +10,7 @@
     <link rel="stylesheet" type="text/css"
           href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css">
     <link rel="stylesheet" type="text/css" th:href="@{/css/style.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/theme.css}">
 
 </head>
 <body>
@@ -28,12 +29,12 @@
             <hr>
             <h6>Bookshelves</h6>
             <div class="userShelvesBookCounts">
-                <li><a th:href="@{/wishlist}" style="color:black"
-                       th:text="@{'Wishlist (' + ${numberOfWishlistBooks} + ')'}"></a></li>
-                <li><a th:href="@{/mybooks}" style="color:black"
-                       th:text="@{'Currently Reading (' + ${numberOfCurrentlyReadingBooks} + ')'}"></a></li>
-                <li><a th:href="@{/mybooks}" style="color:black" th:text="@{'Read (' + ${numberOfReadBooks} + ')'}"></a>
-                </li>
+                <li><a th:href="@{/wishlist}">Wishlist</a>
+                    <span class="shelf-count" th:text="${numberOfWishlistBooks}"></span></li>
+                <li><a th:href="@{/mybooks}">Currently Reading</a>
+                    <span class="shelf-count" th:text="${numberOfCurrentlyReadingBooks}"></span></li>
+                <li><a th:href="@{/mybooks}">Read</a>
+                    <span class="shelf-count" th:text="${numberOfReadBooks}"></span></li>
             </div>
 
             <hr>
@@ -45,7 +46,7 @@
                              th:src="${book.imageUrl}"/> </a></div>
                 <div class="col-md-7">
                     <div class="bookBox">
-                        <a style="color:black" th:href="@{'/bookdetails/' + ${book.id}}"
+                        <a th:href="@{'/bookdetails/' + ${book.id}}"
                            th:text="${book.bookTitle}"></a>
                     </div>
                     <div class="bookAuthor">
@@ -55,7 +56,7 @@
                 </div>
             </div>
             <div>
-                <a style="color:black" th:href="@{/mybooks}"> View all books</a>
+                <a class="view-all" th:href="@{/mybooks}">View all books</a>
             </div>
 
             <hr>
@@ -66,7 +67,7 @@
                                                                    th:src="${book.imageUrl}" width="90px"/> </a>
             </div>
             <div>
-                <a th:href="@{/wishlist}" style="color:black"> View all books</a>
+                <a class="view-all" th:href="@{/wishlist}">View all books</a>
             </div>
 
 
@@ -74,7 +75,7 @@
 
 
         <!-- col 2 -->
-        <div class="col-sm-6" style="background-color:#E8E8E8"><h6>Explore</h6>
+        <div class="col-sm-6 explore-panel"><h6>Explore</h6>
             <hr>
             <div id="carousel-example-1z" class="carousel slide carousel-fade" data-ride="carousel">
 
@@ -152,7 +153,7 @@
                         <li>
                             <img alt="Generic placeholder image"
                                  class="img-topUser"
-                                 src="https://external-content.duckduckgo.com/iu/?u=http%3A%2F%2Ficons.iconarchive.com%2Ficons%2Fhamzasaleem%2Fstock-style-3%2F512%2FiBooks-S3-icon.png&f=1&nofb=1"
+                                 th:src="@{/img/avatar.svg}"
                                  width="62">
                             <a th:href="@{'/user/' + ${entry.key.id}}"><span th:text="${entry.key.name}"></span> </a>
                             <span
@@ -205,9 +206,11 @@
 </div>
 
 
-<div th:if="${books.empty}">
+<!-- only after a search: keyword is null on a plain visit to the home page -->
+<div class="container search-empty" th:if="${keyword != null and books.empty}">
     <h5 th:if="${#strings.isEmpty(keyword)}">No results found. Please search by title or author.</h5>
     <h5 th:unless="${#strings.isEmpty(keyword)}">No results found for "<span th:text="${keyword}"/>". </h5>
 </div>
+<div th:replace="/fragments/footer.html :: footer"></div>
 </body>
 </html>

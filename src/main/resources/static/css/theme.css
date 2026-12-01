@@ -1,0 +1,586 @@
+/* =======================================================================
+   WARM LIBRARY THEME
+   -----------------------------------------------------------------------
+   Loaded on every page AFTER style.css, so it only changes the look:
+   colours, fonts, shadows, hover effects and entrance animations. It never
+   changes the size or position of anything (book covers, columns, navbar
+   items stay exactly where style.css puts them).
+
+   To change a colour across the whole app, edit the variables in :root.
+   ======================================================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap');
+
+:root {
+  --vb-bg: #F4EFE7;          /* page background (parchment) */
+  --vb-surface: #FBF8F3;     /* cards, tables, dropdowns */
+  --vb-panel: #ECE5D9;       /* home "Explore" column, light blocks */
+  --vb-chip: #E5DCCD;        /* badges, progress track */
+  --vb-line: #DDD3C4;        /* borders and dividers */
+  --vb-ink: #2E2924;         /* main text */
+  --vb-body: #4A433D;        /* long text (descriptions, reviews) */
+  --vb-muted: #6A6158;       /* secondary text */
+  --vb-accent: #7A4B53;      /* dusty burgundy: buttons, links */
+  --vb-accent-dark: #5C363D; /* accent hover */
+  --vb-on-accent: #FBF8F3;   /* text on accent */
+  --vb-brass: #A3875A;       /* progress, stars, highlights */
+  --vb-nav: #2F2824;         /* navbar and footer (espresso) */
+  --vb-nav-text: #EAE2D6;
+  --vb-nav-muted: #CFC5B6;
+  --vb-search-bg: #453B35;
+  --vb-footer-line: #463C36;
+  --vb-danger: #9B4A4A;      /* muted red for delete buttons */
+
+  --vb-serif: 'Lora', Georgia, serif;
+  --vb-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --vb-shadow-lift: 0 12px 22px rgba(30, 24, 20, 0.22);
+}
+
+/* ---------- Animations ---------- */
+@keyframes vb-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes vb-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes vb-fill {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+
+/* ---------- Base ---------- */
+html { scroll-behavior: smooth; }
+body {
+  background: var(--vb-bg);
+  color: var(--vb-ink);
+  font-family: var(--vb-sans);
+}
+a {
+  color: var(--vb-accent);
+  transition: color 0.2s ease, opacity 0.2s ease;
+}
+a:hover, a:focus { color: var(--vb-accent-dark); }
+hr { border-top-color: var(--vb-line); }
+h1, h3 {
+  font-family: var(--vb-serif);
+  color: var(--vb-ink);
+  font-weight: 600;
+}
+h5 { font-family: var(--vb-serif); font-weight: 600; color: var(--vb-ink); }
+h6 {
+  font-family: var(--vb-sans);
+  color: var(--vb-muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+}
+.text-muted { color: var(--vb-muted) !important; }
+
+/* ---------- Navbar ---------- */
+.ftco-navbar-light {
+  background: var(--vb-nav) !important;
+  border-bottom: 3px solid var(--vb-accent);
+  box-shadow: 0 6px 18px -12px rgba(0, 0, 0, 0.45);
+}
+.ftco-navbar-light .navbar-brand,
+.ftco-navbar-light .navbar-brand:hover,
+.ftco-navbar-light .navbar-brand:focus {
+  color: var(--vb-nav-text);
+  font-family: var(--vb-serif);
+  text-transform: none;
+  font-weight: 600;
+}
+.img-nav { border-radius: 50%; }
+.ftco-navbar-light .navbar-nav > .nav-item > .nav-link {
+  color: var(--vb-nav-text);
+  font-family: var(--vb-sans);
+}
+/* the old full-yellow hover fill becomes a thin brass underline */
+.ftco-navbar-light .navbar-nav > .nav-item > .nav-link:before {
+  height: 2px;
+  width: calc(100% - 40px);
+  left: 20px;
+  bottom: 1.5rem;
+  background-color: var(--vb-brass);
+  z-index: 0;
+}
+.ftco-navbar-light .navbar-nav > .nav-item > .nav-link:hover,
+.ftco-navbar-light .navbar-nav > .nav-item.active > a { color: var(--vb-nav-text); }
+.ftco-navbar-light .navbar-nav > .nav-item > .nav-link:hover:before,
+.ftco-navbar-light .navbar-nav > .nav-item.active > a:before { background-color: var(--vb-brass); }
+.ftco-navbar-light .navbar-toggler { color: var(--vb-nav-text) !important; }
+
+/* dropdown menus (genres, profile) */
+.dropdown-menu {
+  background: var(--vb-surface);
+  border: 1px solid var(--vb-line);
+  border-radius: 10px;
+  animation: vb-fade 0.18s ease both;
+}
+.ftco-navbar-light .navbar-nav > .nav-item .dropdown-menu { background: var(--vb-surface); }
+.dropdown-item,
+.ftco-navbar-light .navbar-nav > .nav-item .dropdown-menu .dropdown-item { color: var(--vb-ink); }
+.dropdown-item:hover, .dropdown-item:focus,
+.ftco-navbar-light .navbar-nav > .nav-item .dropdown-menu .dropdown-item:hover,
+.ftco-navbar-light .navbar-nav > .nav-item .dropdown-menu .dropdown-item:focus {
+  background: var(--vb-chip);
+  color: var(--vb-ink);
+}
+
+/* avatar */
+.image_inner_container img { border-color: var(--vb-brass); }
+
+/* search box */
+.ftco-navbar-light .searchform {
+  border: 1px solid transparent;
+  background: var(--vb-search-bg);
+  transition: border-color 0.2s ease;
+}
+.ftco-navbar-light .searchform:focus-within { border-color: var(--vb-brass); }
+.ftco-navbar-light .searchform .form-control,
+.ftco-navbar-light .searchform .form-control:focus {
+  background: transparent !important;
+  color: var(--vb-nav-text) !important;
+  box-shadow: none;
+}
+.ftco-navbar-light .searchform .form-control::placeholder { color: rgba(234, 226, 214, 0.65) !important; }
+.ftco-navbar-light .searchform .search {
+  background: transparent;
+  border: none;
+  color: var(--vb-nav-text);
+}
+.search-suggestions {
+  background: var(--vb-surface);
+  border-color: var(--vb-line);
+  border-radius: 10px;
+  animation: vb-fade 0.18s ease both;
+}
+.search-suggestions .search-suggestion-item a:hover { background: var(--vb-chip); }
+.search-suggestions .search-suggestion-title { color: var(--vb-ink); font-family: var(--vb-serif); }
+.search-suggestions .search-suggestion-author { color: var(--vb-muted); }
+
+/* ---------- Buttons ---------- */
+.btn { transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease; }
+.btn-primary, .btn-success {
+  background-color: var(--vb-accent);
+  border-color: var(--vb-accent);
+  color: var(--vb-on-accent);
+}
+.btn-primary:hover, .btn-primary:focus,
+.btn-success:hover, .btn-success:focus {
+  background-color: var(--vb-accent-dark);
+  border-color: var(--vb-accent-dark);
+  color: var(--vb-on-accent);
+}
+.btn-outline-dark {
+  color: var(--vb-ink);
+  border-color: var(--vb-ink);
+}
+.btn-outline-dark:hover, .btn-outline-dark:focus,
+.btn-outline-dark:not(:disabled):not(.disabled):active,
+.show > .btn-outline-dark.dropdown-toggle {
+  background-color: var(--vb-ink);
+  border-color: var(--vb-ink);
+  color: var(--vb-bg);
+}
+.btn-danger {
+  background-color: var(--vb-danger);
+  border-color: var(--vb-danger);
+}
+.btn-danger:hover, .btn-danger:focus {
+  background-color: #7E3A3A;
+  border-color: #7E3A3A;
+}
+
+/* ---------- Forms, tables, alerts ---------- */
+.form-control {
+  background-color: var(--vb-surface);
+  border-color: var(--vb-line);
+  color: var(--vb-ink);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.form-control:focus {
+  background-color: var(--vb-surface);
+  border-color: var(--vb-accent);
+  box-shadow: 0 0 0 3px rgba(122, 75, 83, 0.15);
+  color: var(--vb-ink);
+}
+.table { color: var(--vb-ink); }
+.table th, .table td { border-top-color: var(--vb-line); }
+.table thead th {
+  border-bottom-color: var(--vb-line);
+  color: var(--vb-muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.table-image tbody tr { transition: background-color 0.2s ease; }
+.table-image tbody tr:hover { background-color: var(--vb-surface); }
+.alert-danger { background: #F3E3E1; border-color: #E5CBC7; color: #7A3B3B; }
+.alert-info { background: var(--vb-panel); border-color: var(--vb-line); color: var(--vb-ink); }
+.modal-content { background: var(--vb-surface); }
+
+/* ---------- Book covers: lift on hover ---------- */
+.shelfDisplay img,
+.readingShelfDisplay img,
+.row-books img,
+.table-image td img,
+.mask img,
+.main-img img {
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  box-shadow: 0 2px 6px rgba(30, 24, 20, 0.12);
+}
+.shelfDisplay a:hover img,
+.readingShelfDisplay a:hover img,
+.row-books a:hover img,
+.table-image td a:hover img,
+.mask a:hover img {
+  transform: translateY(-5px);
+  box-shadow: var(--vb-shadow-lift);
+}
+
+/* ---------- Entrance animation (fade + rise, one after another) ---------- */
+.container-fluid > .row > [class*="col-"],
+.container-search,
+section.mb-5 > .row > div,
+.classic-tabs,
+section.text-center,
+.frame,
+.container-wishlist,
+#advancedTabContent,
+.col-md-9.mx-auto,
+.container > .row > .col-md-6 {
+  animation: vb-rise 0.6s ease backwards; /* "backwards", not "both": a held transform would put sections in their own layer and hide dropdowns behind the next section */
+}
+.container-fluid > .row > [class*="col-"]:nth-child(2),
+section.mb-5 > .row > div:nth-child(2) { animation-delay: 0.1s; }
+.container-fluid > .row > [class*="col-"]:nth-child(3),
+.classic-tabs { animation-delay: 0.2s; }
+section.text-center { animation-delay: 0.3s; }
+
+/* ---------- Home page ---------- */
+/* column titles (My activity / Explore / Recommendations / Top Users) */
+.container-fluid > .row > [class*="col-"] > h6:first-child,
+.container-fluid > .row > [class*="col-"] > h6:has(.top-celeb) {
+  font-family: var(--vb-serif);
+  color: var(--vb-ink);
+  font-size: 18px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.explore-panel {
+  background-color: var(--vb-panel);
+  border-radius: 14px;
+}
+.explore-panel > div > p:first-child {
+  font-family: var(--vb-serif);
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--vb-ink);
+  margin-bottom: 10px;
+}
+.carousel-inner { border-radius: 10px; }
+.carousel .carousel-indicators li {
+  width: 22px;
+  height: 4px;
+  border: none;
+  border-radius: 2px;
+  background: rgba(244, 239, 231, 0.45);
+  transition: background-color 0.3s ease;
+}
+.carousel .carousel-indicators li.active { background: #F4EFE7; }
+
+.userShelvesBookCounts li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  list-style: none;
+  margin-bottom: 8px;
+}
+.userShelvesBookCounts a,
+.bookBox a { color: var(--vb-ink); }
+.userShelvesBookCounts a:hover,
+.bookBox a:hover { color: var(--vb-accent); }
+.shelf-count {
+  background: var(--vb-chip);
+  border-radius: 10px;
+  padding: 1px 9px;
+  font-size: 12px;
+  color: var(--vb-ink);
+}
+.bookBox { font-family: var(--vb-serif); font-size: 15px; font-weight: 600; }
+.bookAuthor { color: var(--vb-muted); font-family: var(--vb-sans); }
+.view-all { font-size: 13px; font-weight: 500; color: var(--vb-accent); }
+.view-all::after { content: ' \2192'; }
+
+.top-users ol { counter-reset: vb-rank; padding: 0; }
+.top-users .user-name li {
+  counter-increment: vb-rank;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--vb-surface);
+  border: 1px solid var(--vb-line);
+  border-radius: 10px;
+  padding: 8px 10px;
+  margin-bottom: 8px;
+  font-size: 13px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.top-users .user-name li:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(30, 24, 20, 0.1); }
+.top-users .user-name li::before {
+  content: counter(vb-rank);
+  font-family: var(--vb-serif);
+  font-weight: 700;
+  color: var(--vb-brass);
+  min-width: 14px;
+}
+.img-topUser { border-radius: 50%; }
+.top-users a { color: var(--vb-ink); font-weight: 600; }
+
+/* ---------- Book details ---------- */
+#bookInfoBlock h5 { font-size: 30px; line-height: 1.2; margin-bottom: 8px; }
+#bookInfoBlock .text-uppercase { letter-spacing: 0.12em; }
+#bookInfoBlock p { color: var(--vb-body); line-height: 1.7; }
+#bookInfoBlock th { color: var(--vb-muted); font-weight: 500; }
+#bookInfoBlock th strong { font-weight: 500; }
+.book-description-panel.clipped:not(.expanded)::after {
+  background: linear-gradient(to bottom, rgba(244, 239, 231, 0), var(--vb-bg));
+}
+.modal .book-description-panel.clipped:not(.expanded)::after {
+  background: linear-gradient(to bottom, rgba(251, 248, 243, 0), var(--vb-surface));
+}
+#seeMoreBtn, #seeMoreBtn:hover, #seeMoreBtn:focus {
+  color: var(--vb-accent);
+  text-decoration: none;
+  font-weight: 500;
+}
+#dropdownMenuButton {
+  background-color: var(--vb-accent);
+  border-color: var(--vb-accent);
+  color: var(--vb-on-accent);
+}
+#dropdownMenuButton:hover, #dropdownMenuButton:focus,
+.show > #dropdownMenuButton {
+  background-color: var(--vb-accent-dark);
+  border-color: var(--vb-accent-dark);
+  color: var(--vb-on-accent);
+}
+.progress { background-color: var(--vb-chip); border-radius: 6px; }
+.progress-bar.bg-warning {
+  background-color: var(--vb-brass) !important;
+  color: var(--vb-ink); /* dark text stays readable on the brass bar and on the empty track at low percentages */
+  font-weight: 600;
+  transform-origin: left center;
+  animation: vb-fill 1.2s ease backwards;
+  transition: width 0.6s ease;
+}
+
+.classic-tabs {
+  background: var(--vb-surface);
+  border-color: var(--vb-line) !important;
+  border-radius: 14px !important;
+}
+.nav-theme .nav-link {
+  color: var(--vb-muted);
+  font-weight: 600;
+  border-bottom: 3px solid transparent;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+.nav-theme .nav-link:hover { color: var(--vb-ink); }
+.nav-theme .nav-link.active {
+  color: var(--vb-ink);
+  border-bottom-color: var(--vb-accent);
+}
+.tab-pane .media img { border-radius: 50%; }
+.tab-pane .media p { color: var(--vb-body); }
+
+/* star rating */
+.rating:not(:checked) > label { color: var(--vb-line); }
+.rating > input:checked ~ label { color: var(--vb-brass); }
+.rating:not(:checked) > label:hover, .rating:not(:checked) > label:hover ~ label { color: #B89968; }
+.rating > input:checked + label:hover, .rating > input:checked + label:hover ~ label,
+.rating > input:checked ~ label:hover, .rating > input:checked ~ label:hover ~ label,
+.rating > label:hover ~ input:checked ~ label { color: #8C7148; }
+
+section.text-center .pt-4 p {
+  font-family: var(--vb-serif);
+  font-weight: 600;
+  color: var(--vb-ink);
+}
+
+/* ---------- My books tabs ---------- */
+.custom-btn {
+  border: 2px solid var(--vb-ink);
+  border-radius: 8px;
+  color: var(--vb-ink);
+  font-family: var(--vb-sans);
+  background: transparent;
+}
+.custom-btn:hover { background: var(--vb-chip); }
+a.active > .custom-btn,
+a[aria-selected="true"] > .custom-btn {
+  background: var(--vb-accent);
+  border-color: var(--vb-accent);
+  color: var(--vb-on-accent);
+}
+.btn-1:hover { box-shadow: 0 6px 14px rgba(30, 24, 20, 0.15); }
+
+/* ---------- User profile ---------- */
+.col-md-9.mx-auto > .bg-white { background-color: var(--vb-surface) !important; border-radius: 14px !important; }
+.col-md-9.mx-auto .bg-light { background-color: var(--vb-panel) !important; }
+
+/* ---------- Footer (fragments/footer.html) ---------- */
+/* On short pages, keep the footer at the bottom of the window instead of mid-screen */
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+body > * { flex-shrink: 0; }
+/* In a flex column, blocks with auto side margins (hr, .container, .container-fluid) would
+   shrink to their content. Give them back their full width. :where() keeps this at zero
+   specificity so any width set in style.css still wins; .row is skipped because its
+   negative margins already make it stretch correctly. */
+:where(body > :not(.row)) { width: 100%; }
+.vb-footer {
+  margin-top: auto;
+  /* page-coloured top border = a 64px gap above the footer on long pages */
+  border-top: 64px solid var(--vb-bg);
+}
+.vb-footer {
+  background: var(--vb-nav);
+  color: var(--vb-nav-muted);
+  font-family: var(--vb-sans);
+}
+.vb-footer-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 44px 15px 28px;
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 32px;
+}
+.vb-footer-brand {
+  display: block;
+  font-family: var(--vb-serif);
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--vb-nav-text);
+  margin-bottom: 10px;
+}
+.vb-footer-tagline { font-size: 14px; line-height: 1.6; margin: 0; max-width: 420px; }
+.vb-footer-heading {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--vb-nav-text);
+  margin-bottom: 12px;
+}
+.vb-footer ul { list-style: none; margin: 0; padding: 0; }
+.vb-footer li { margin-bottom: 8px; font-size: 14px; }
+.vb-footer a { color: var(--vb-nav-muted); }
+.vb-footer a:hover, .vb-footer a:focus { color: var(--vb-nav-text); text-decoration: none; }
+.vb-footer-bottom {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 16px 15px;
+  border-top: 1px solid var(--vb-footer-line);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+}
+.vb-back-to-top .fa { margin-left: 6px; transition: transform 0.2s ease; }
+.vb-back-to-top:hover .fa { transform: translateY(-3px); }
+
+/* ---------- Respect "reduce motion" system setting ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Profile banner: its photo (style.css .cover) is hotlinked from another site and no longer
+   loads, so give it a warm colour underneath. If the photo comes back it shows on top. */
+.col-md-9.mx-auto .cover { background-color: #5A4740; }
+
+/* Profile banner: local shelf illustration (the hotlinked photo in style.css no longer loads) */
+.col-md-9.mx-auto .cover { background-image: url('../img/profile-banner.svg'); }
+
+/* Home page: "No results found" message after an empty search */
+.search-empty { padding-top: 24px; padding-bottom: 24px; }
+
+/* Wishlist and genre pages: content now sits in the centred 1200px column (.container) */
+.page-body h1 { margin-bottom: 8px; }
+
+/* Book details: keep the description column and the Author's bio / Reviews box a little
+   away from the right edge of the window. Scoped to the page itself (body >) so the admin
+   preview modal, which reuses this markup, is not affected. The cover does not move. */
+body > section.mb-5 > .row > .col-md-6:last-child { padding-right: 64px; }
+body > .classic-tabs { margin-left: 64px; margin-right: 64px; width: auto; }
+/* "Related books" heading and covers line up with the Author's bio / Reviews box above */
+body > h5, body > section.text-center { margin-left: 64px; margin-right: 64px; width: auto; }
+
+/* Book details: bring the cover and the description closer (gap ~152px -> ~80px).
+   The cover slides 48px right (padding-left shifts its centred box by half the padding)
+   and the text column starts 24px earlier, widening by the same amount so its right edge
+   stays put. The cover keeps its 450x608 size. */
+body > section.mb-5 .main-img .text-center { padding-left: 96px; }
+body > section.mb-5 > .row > .col-md-6:last-child {
+  margin-left: -24px;
+  flex: 0 0 calc(50% + 24px);
+  max-width: calc(50% + 24px);
+}
+
+/* Book details "Related books": five per row instead of four (BookRepository's
+   relatedBooksBasedOnGender now returns up to 5). Covers keep their 160x224 size. */
+body > section.text-center > .row > [class*="col-"] { flex: 0 0 20%; max-width: 20%; }
+/* Related books covers: one fixed 160x245 box each,
+   cropped with object-fit so every cover is the same height whatever the image's shape. */
+body > section.text-center .mask img {
+  width: 160px;
+  height: 245px;   /* covers are taller than 160x224: at 160px wide they measured 239-247px, so 245 crops almost nothing */
+  max-width: none;
+  object-fit: cover;
+  object-position: center;
+}
+
+/* Wishlist table: bigger covers, shorter descriptions. Scoped to .container-wishlist so the
+   home page search results (same .table-image table) keep their current look. */
+.container-wishlist .table-image .w-15 { width: 200px !important; }
+.container-wishlist .table-image td img {
+  width: 170px;
+  height: 250px;   /* was 130x190 */
+}
+.container-wishlist .wishlist-title {
+  font-family: var(--vb-serif);
+  font-size: 17px;
+  font-weight: 600;
+  min-width: 140px;
+}
+.container-wishlist .wishlist-desc {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;   /* show 4 lines, then "..." */
+  line-clamp: 4;
+  overflow: hidden;
+  color: var(--vb-body);
+  line-height: 1.6;
+  font-size: 14px;
+}
+.container-wishlist .wishlist-more {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.container-wishlist .wishlist-more::after { content: ' \2192'; }
+.container-wishlist .table-image td:nth-child(3) { min-width: 150px; }   /* author: avoid 1 word per line */

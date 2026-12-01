@@ -10,6 +10,7 @@
     <link rel="stylesheet" type="text/css"
           href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css">
     <link rel="stylesheet" type="text/css" th:href="@{/css/style.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/theme.css}">
 
 </head>
 
@@ -20,6 +21,7 @@
 <br>
 
 
+<main class="container page-body">
 <h1 th:text="${genre}"></h1>
 
 <br>
@@ -46,5 +48,7 @@
 </div>
 
 
+</main>
+<div th:replace="/fragments/footer.html :: footer"></div>
 </body>
 </html>

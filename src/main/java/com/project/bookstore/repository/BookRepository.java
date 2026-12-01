@@ -27,7 +27,7 @@ public interface BookRepository extends JpaRepository<Book, Long> {
             "ON b.id = gib.book_id\n" +
             "INNER JOIN genres g\n" +
             "ON gib.genre_id=g.id\n" +
-            "WHERE g.type=:genre AND b.id!=:bookId LIMIT 4", nativeQuery = true)
+            "WHERE g.type=:genre AND b.id!=:bookId LIMIT 5", nativeQuery = true)
     List<Book> relatedBooksBasedOnGender(Long bookId, String genre);
 
     @Query(value = "SELECT * FROM book b\n" +
