@@ -132,6 +132,7 @@
 
                     <form class="ajax-stay-form mx-4" th:action="@{/bookdetails/update-pages}" th:object="${bookProgress}"
                           method="POST">
+                        <input type="hidden" name="bookId" th:value="${book.id}"/>
 
                         <div class="form-inline mb-1">
                             <label class="form-label mr-1" for="form1Example1">On page</label>
@@ -234,6 +235,7 @@
                 <!-- Your review -->
 
                 <form class="ajax-stay-form" method="POST" th:action="@{/bookdetails/addreview}" th:object="${newrating}">
+                    <input type="hidden" name="bookId" th:value="${book.id}"/>
                     <div class="form-group">
                         <fieldset class="rating">
                             <input id="star5" name="rating" th:field="*{rating}" type="radio" value="5"/>
