@@ -19,10 +19,16 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
+import java.util.List;
+import java.util.Objects;
+
+import static com.project.bookstore.model.BookStateEnum.NONE;
+import static java.lang.Boolean.TRUE;
 
 @Controller
 @RequestMapping("/bookdetails")
 public class BookDetailsViewController {
+
     @Autowired
     BookService bookService;
 
@@ -45,43 +51,26 @@ public class BookDetailsViewController {
     public String bookDetails(@PathVariable("id") Long id,
                                @RequestParam(required = false) Boolean preview,
                                Model model) {
-        model.addAttribute("isPreview", Boolean.TRUE.equals(preview));
         final var book = bookService.findBookById(id);
         final var userId = getUser().getId();
+        final var isPreview = TRUE.equals(preview);
         final var feedbackKey = new FeedbackKey(userId, id);
-
-        if (feedbackRepository.existsById(feedbackKey)) {
-            final var optionalFeedback = feedbackRepository.findById(feedbackKey);
-            optionalFeedback.ifPresent(feedback -> model.addAttribute("existingComment", feedback.getComment()));
-        }
-
-        final var bookProgressKey = new BookProgressKey(userId, book.getId());
-        final var bookProgress = bookProgressRepository.findById(bookProgressKey);
-        final var storedState = bookProgress.map(BookProgress::getBookState);
-        final var bookState = storedState.map(BookStateEnum::fromInt).orElse(BookStateEnum.NONE);
+        final var bookProgress = bookProgressRepository.findById(new BookProgressKey(userId, id));
+        final var bookState = bookProgress.map(BookProgress::getBookState).map(BookStateEnum::fromInt).orElse(NONE);
         final long currentPagesRead = bookProgress.map(BookProgress::getProgressPage).orElse(0L);
+        final var feedbacks = feedbackRepository.getFeedbacksByBook(id);
 
-        model.addAttribute("bookStateExists", storedState.isPresent());
-        model.addAttribute("progress", bookState.getLabel());
-        model.addAttribute("isCurrentlyReading", bookState == BookStateEnum.CURRENTLY_READING);
-        model.addAttribute("isCurrentlyReadingOrRead", bookState.isReadingOrRead());
-        model.addAttribute("commentExists", feedbackRepository.existsById(feedbackKey));
+        model.addAttribute("isPreview", isPreview);
+        model.addAttribute("bookState", bookState);
+        model.addAttribute("existingReview", feedbackRepository.findById(feedbackKey).orElse(null));
         model.addAttribute("book", book);
-        model.addAttribute("authors", book.getAuthorInBooks());
-        model.addAttribute("genres", bookService.findBookById(id).getGenresInBooks());
-        model.addAttribute("averageRating", feedbackRepository.getAverageRating(id));
-        model.addAttribute("feedbacks", feedbackRepository.getFeedbacksByBook(id));
-        model.addAttribute("numberOfRatings", feedbackRepository.getNumberOfRatings(id));
+        model.addAttribute("feedbacks", feedbacks);
+        model.addAttribute("numberOfRatings", feedbacks.size());
+        model.addAttribute("averageRating", averageRating(feedbacks));
         model.addAttribute("percentageRead", percentageRead(currentPagesRead, book.getPages()));
+        model.addAttribute("relatedBooks", findRelatedBooks(book));
 
-        if (bookService.findBookById(id).getGenresInBooks().stream().findFirst().isPresent()) {
-            model.addAttribute("relatedBooks", bookRepository.relatedBooksBasedOnGender(id, bookService.findBookById(id).getGenresInBooks()
-                    .stream()
-                    .findFirst()
-                    .get()
-                    .getType()));
-        }
-        return Boolean.TRUE.equals(preview) ? "bookdetails :: previewContent" : "bookdetails";
+        return isPreview ? "bookdetails :: previewContent" : "bookdetails";
     }
 
     @ModelAttribute("newrating")
@@ -142,9 +131,33 @@ public class BookDetailsViewController {
         return "redirect:/bookdetails/" + bookId;
     }
 
+    /**
+     * Average of the ratings given, worked out from the reviews already loaded for the page
+     * Reviews without a rating are left out, and it is null when
+     * nothing is rated (the page then shows "No ratings yet").
+     */
+    private Double averageRating(List<Feedback> feedbacks) {
+        final var average = feedbacks.stream()
+                .map(Feedback::getRating)
+                .filter(Objects::nonNull)
+                .mapToInt(Integer::intValue)
+                .average();
+        return average.isPresent() ? average.getAsDouble() : null;
+    }
+
     private long percentageRead(long pagesRead, Long totalPages) {
         if (totalPages == null || totalPages <= 0) return 0;
         return pagesRead * 100 / totalPages;
+    }
+
+    /**
+     * Other books sharing this book's first genre, or an empty list when the book has no genre.
+     */
+    private List<Book> findRelatedBooks(Book book) {
+        return book.getGenresInBooks().stream()
+                .findFirst()
+                .map(genre -> bookRepository.relatedBooksBasedOnGender(book.getId(), genre.getType()))
+                .orElse(List.of());
     }
 
     /**

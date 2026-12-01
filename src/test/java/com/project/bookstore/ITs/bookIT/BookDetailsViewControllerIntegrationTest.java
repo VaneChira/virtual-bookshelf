@@ -7,6 +7,7 @@ import com.project.bookstore.model.BookProgressKey;
 import com.project.bookstore.model.BookStateEnum;
 import com.project.bookstore.model.Feedback;
 import com.project.bookstore.model.FeedbackKey;
+import com.project.bookstore.model.User;
 import com.project.bookstore.repository.BookProgressRepository;
 import com.project.bookstore.repository.BookRepository;
 import com.project.bookstore.repository.FeedbackRepository;
@@ -17,18 +18,27 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.util.List;
+
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.closeTo;
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.hasProperty;
+import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Covers the model attributes GET /bookdetails/{id} hands to bookdetails.html: the progress dropdown label,
- * the two flags that decide whether the progress bar and the "Update progress" form render, and the
- * bookStateExists flag behind the "Reset progress" form.
+ * Covers the model attributes GET /bookdetails/{id} hands to bookdetails.html, mainly bookState:
+ * the template reads the progress dropdown label from it and asks it whether to render the
+ * progress bar, the "Update progress" form and the "Reset progress" form (see BookStateEnumUnitTest
+ * for those questions).
  * <p>
  * All three states are driven through a real HTTP request rather than a repository
  * call, so GlobalModelAttributes (a global {@code @ControllerAdvice}) actually
@@ -53,6 +63,11 @@ public class BookDetailsViewControllerIntegrationTest extends BaseTest {
     /** Free for this test to claim: 416 pages, no seeded row for user 2. */
     private static final Long READING_BOOK_ID = 3L;
 
+    // the button labels, closing tag included: "Add a review" alone also matches the
+    // "Add a review and rating" heading, which is always on the page
+    private static final String ADD_REVIEW_BUTTON = "Add a review</button>";
+    private static final String UPDATE_REVIEW_BUTTON = "Update review</button>";
+
     @Autowired
     private MockMvc mockMvc;
 
@@ -73,10 +88,7 @@ public class BookDetailsViewControllerIntegrationTest extends BaseTest {
     void when_bookIsMarkedRead_then_progressShowsReadAndOnlyTheReadFlagIsSet() throws Exception {
         mockMvc.perform(get("/bookdetails/" + READ_BOOK_ID))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("progress", BookStateEnum.READ.getLabel()))
-                .andExpect(model().attribute("isCurrentlyReading", false))
-                .andExpect(model().attribute("isCurrentlyReadingOrRead", true))
-                .andExpect(model().attribute("bookStateExists", true))
+                .andExpect(model().attribute("bookState", BookStateEnum.READ))
                 // progress_pages is NULL on that row, which has to read as 0, not blow up
                 .andExpect(model().attribute("percentageRead", 0L));
     }
@@ -86,10 +98,7 @@ public class BookDetailsViewControllerIntegrationTest extends BaseTest {
     void when_bookHasNoProgressRow_then_progressFallsBackToSetProgressWithNoFlags() throws Exception {
         mockMvc.perform(get("/bookdetails/" + UNTRACKED_BOOK_ID))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("progress", BookStateEnum.NONE.getLabel()))
-                .andExpect(model().attribute("isCurrentlyReading", false))
-                .andExpect(model().attribute("isCurrentlyReadingOrRead", false))
-                .andExpect(model().attribute("bookStateExists", false))
+                .andExpect(model().attribute("bookState", BookStateEnum.NONE))
                 .andExpect(model().attribute("percentageRead", 0L));
     }
 
@@ -106,10 +115,7 @@ public class BookDetailsViewControllerIntegrationTest extends BaseTest {
         try {
             mockMvc.perform(get("/bookdetails/" + READING_BOOK_ID))
                     .andExpect(status().isOk())
-                    .andExpect(model().attribute("progress", BookStateEnum.CURRENTLY_READING.getLabel()))
-                    .andExpect(model().attribute("isCurrentlyReading", true))
-                    .andExpect(model().attribute("isCurrentlyReadingOrRead", true))
-                    .andExpect(model().attribute("bookStateExists", true))
+                    .andExpect(model().attribute("bookState", BookStateEnum.CURRENTLY_READING))
                     // 120 of 416 pages
                     .andExpect(model().attribute("percentageRead", 28L));
         } finally {
@@ -361,16 +367,182 @@ public class BookDetailsViewControllerIntegrationTest extends BaseTest {
         }
     }
 
+    // --- existingReview: the one attribute behind the review form. It decides between the
+    // --- "Add a review" and "Update review" buttons and supplies the comment placeholder.
+
+    @Test
+    @WithMockUser(username = READER_EMAIL)
+    void when_userHasNotReviewedTheBook_then_existingReviewIsNullAndAddButtonShows() throws Exception {
+        final var html = mockMvc.perform(get("/bookdetails/" + UNTRACKED_BOOK_ID))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("existingReview", nullValue()))
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        assertThat(html).contains(ADD_REVIEW_BUTTON).doesNotContain(UPDATE_REVIEW_BUTTON);
+    }
+
+    @Test
+    @WithMockUser(username = READER_EMAIL)
+    void when_userHasReviewedTheBook_then_existingReviewIsTheirsAndUpdateButtonShowsTheirComment() throws Exception {
+        final var key = seedReviewFor(READER_ID, UNTRACKED_BOOK_ID);
+        try {
+            final var html = mockMvc.perform(get("/bookdetails/" + UNTRACKED_BOOK_ID))
+                    .andExpect(status().isOk())
+                    .andExpect(model().attribute("existingReview", hasProperty("comment", is(COMMENT))))
+                    .andExpect(model().attribute("existingReview", hasProperty("rating", is(RATING))))
+                    .andReturn()
+                    .getResponse()
+                    .getContentAsString();
+
+            assertThat(html).contains(UPDATE_REVIEW_BUTTON).doesNotContain(ADD_REVIEW_BUTTON);
+            assertThat(html).contains("placeholder=\"" + COMMENT + "\"");
+        } finally {
+            feedbackRepository.findById(key).ifPresent(feedbackRepository::delete);
+        }
+    }
+
+    /**
+     * The case that made a single "comment exists" flag misleading: a review can be stars
+     * only. It is still a review, so the page has to offer "Update review" rather than
+     * "Add a review", and the empty comment must not render as the text "null".
+     */
+    @Test
+    @WithMockUser(username = READER_EMAIL)
+    void when_userLeftStarsOnlyReview_then_updateButtonShowsWithEmptyPlaceholder() throws Exception {
+        final var key = seedReviewFor(READER_ID, UNTRACKED_BOOK_ID, null);
+        try {
+            final var html = mockMvc.perform(get("/bookdetails/" + UNTRACKED_BOOK_ID))
+                    .andExpect(status().isOk())
+                    .andExpect(model().attribute("existingReview", hasProperty("comment", nullValue())))
+                    .andReturn()
+                    .getResponse()
+                    .getContentAsString();
+
+            assertThat(html).contains(UPDATE_REVIEW_BUTTON).doesNotContain(ADD_REVIEW_BUTTON);
+            assertThat(html).doesNotContain("placeholder=\"null\"");
+        } finally {
+            feedbackRepository.findById(key).ifPresent(feedbackRepository::delete);
+        }
+    }
+
+    /**
+     * "Reset progress" does not delete the user_book row, it sets book_state to NULL. That
+     * row must read as NONE, so the page goes back to "Set Progress" and stops offering a reset.
+     */
+    @Test
+    @WithMockUser(username = READER_EMAIL)
+    void when_progressWasReset_then_bookStateIsNoneAndResetFormIsGone() throws Exception {
+        final var progress = bookProgressRepository.save(BookProgress.builder()
+                .bookProgressKey(new BookProgressKey(READER_ID, READING_BOOK_ID))
+                .user(userRepository.findById(READER_ID).get())
+                .book(bookRepository.findById(READING_BOOK_ID).get())
+                .bookState(null)
+                .build());
+        try {
+            final var html = mockMvc.perform(get("/bookdetails/" + READING_BOOK_ID))
+                    .andExpect(status().isOk())
+                    .andExpect(model().attribute("bookState", BookStateEnum.NONE))
+                    .andReturn()
+                    .getResponse()
+                    .getContentAsString();
+
+            assertThat(html).doesNotContain("reset-progress");
+        } finally {
+            bookProgressRepository.deleteById(progress.getBookProgressKey());
+        }
+    }
+
+    // --- review summary: the count and the average come from the reviews list the page
+    // --- already loads, not from separate COUNT/AVG queries
+
+    @Test
+    @WithMockUser(username = READER_EMAIL)
+    void when_bookHasNoReviews_then_countIsZeroAndAverageIsNull() throws Exception {
+        mockMvc.perform(get("/bookdetails/" + UNTRACKED_BOOK_ID))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("numberOfRatings", 0))
+                .andExpect(model().attribute("averageRating", nullValue()))
+                .andExpect(content().string(containsString("No ratings yet")));
+    }
+
+    /**
+     * Ratings 5 and 4 plus a review with no rating: all three count as reviews, but only
+     * the two ratings go into the average, the way MySQL's AVG left out NULLs.
+     */
+    @Test
+    @WithMockUser(username = READER_EMAIL)
+    void when_bookHasReviews_then_countIncludesAllAndAverageSkipsUnratedOnes() throws Exception {
+        final var thirdReviewer = saveTestReviewer();
+        final var keys = List.of(
+                seedReviewFor(READER_ID, UNTRACKED_BOOK_ID, COMMENT, 5),
+                seedReviewFor(OTHER_USER_ID, UNTRACKED_BOOK_ID, COMMENT, 4),
+                seedReviewFor(thirdReviewer.getId(), UNTRACKED_BOOK_ID, COMMENT, null));
+        try {
+            mockMvc.perform(get("/bookdetails/" + UNTRACKED_BOOK_ID))
+                    .andExpect(status().isOk())
+                    .andExpect(model().attribute("numberOfRatings", 3))
+                    .andExpect(model().attribute("averageRating", 4.5))
+                    .andExpect(content().string(containsString("4.5 / 5")))
+                    .andExpect(content().string(containsString("Reviews (3)")));
+        } finally {
+            keys.forEach(key -> feedbackRepository.findById(key).ifPresent(feedbackRepository::delete));
+            userRepository.delete(thirdReviewer);
+        }
+    }
+
+    /**
+     * Ratings 5, 5 and 4 average 4.6667. The model keeps the exact value and the page rounds
+     * it to one decimal, up rather than down: 4.7, not 4.6.
+     */
+    @Test
+    @WithMockUser(username = READER_EMAIL)
+    void when_averageIsARepeatingDecimal_then_pageRoundsItToOneDecimal() throws Exception {
+        final var thirdReviewer = saveTestReviewer();
+        final var keys = List.of(
+                seedReviewFor(READER_ID, UNTRACKED_BOOK_ID, COMMENT, 5),
+                seedReviewFor(OTHER_USER_ID, UNTRACKED_BOOK_ID, COMMENT, 5),
+                seedReviewFor(thirdReviewer.getId(), UNTRACKED_BOOK_ID, COMMENT, 4));
+        try {
+            mockMvc.perform(get("/bookdetails/" + UNTRACKED_BOOK_ID))
+                    .andExpect(status().isOk())
+                    .andExpect(model().attribute("averageRating", closeTo(4.6667, 0.0001)))
+                    .andExpect(content().string(containsString("4.7 / 5")));
+        } finally {
+            keys.forEach(key -> feedbackRepository.findById(key).ifPresent(feedbackRepository::delete));
+            userRepository.delete(thirdReviewer);
+        }
+    }
+
     private FeedbackKey seedReviewFor(Long userId, Long bookId) {
+        return seedReviewFor(userId, bookId, COMMENT);
+    }
+
+    private FeedbackKey seedReviewFor(Long userId, Long bookId, String comment) {
+        return seedReviewFor(userId, bookId, comment, RATING);
+    }
+
+    private FeedbackKey seedReviewFor(Long userId, Long bookId, String comment, Integer rating) {
         final var key = new FeedbackKey(userId, bookId);
         final var feedback = new Feedback();
         feedback.setFeedbackKey(key);
         feedback.setUser(userRepository.findById(userId).get());
         feedback.setBook(bookRepository.findById(bookId).get());
-        feedback.setRating(RATING);
-        feedback.setComment(COMMENT);
+        feedback.setRating(rating);
+        feedback.setComment(comment);
         feedback.setDate(LOCAL_DATE);
         feedbackRepository.save(feedback);
         return key;
+    }
+
+    /** Only two users are seeded, so tests that need a third reviewer create (and delete) this one. */
+    private User saveTestReviewer() {
+        final var reviewer = new User();
+        reviewer.setName("Third");
+        reviewer.setLastName("Reviewer");
+        reviewer.setEmail("third.reviewer@example.com");
+        reviewer.setPassword("password");
+        return userRepository.save(reviewer);
     }
 }
