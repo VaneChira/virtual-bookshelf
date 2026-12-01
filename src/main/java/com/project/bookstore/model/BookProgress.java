@@ -25,7 +25,7 @@ public class BookProgress {
     @JoinColumn(name = "book_id")
     Book book;
 
-    @Column(name="progress_pages")
+    @Column(name = "progress_pages")
     Long progressPage;
 
     @Column(name = "book_state")

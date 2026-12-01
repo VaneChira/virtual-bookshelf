@@ -13,7 +13,7 @@ import java.io.IOException;
 public class RoleBasedAuthentificationSuccessHandler implements AuthenticationSuccessHandler {
     @Override
     public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response, Authentication authentication) throws IOException, ServletException {
-        if(authentication != null && authentication.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals(RoleName.ROLE_ADMIN))) {
+        if (authentication != null && authentication.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals(RoleName.ROLE_ADMIN))) {
             response.sendRedirect("/admin");
         } else {
             response.sendRedirect("/");

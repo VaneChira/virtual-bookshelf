@@ -143,7 +143,7 @@ public class BookDetailsViewController {
     }
 
     private long percentageRead(long pagesRead, Long totalPages) {
-        if(totalPages == null || totalPages <= 0) return 0;
+        if (totalPages == null || totalPages <= 0) return 0;
         return pagesRead * 100 / totalPages;
     }
 
