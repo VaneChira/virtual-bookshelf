@@ -1,4 +1,4 @@
-package com.project.bookstore.rest.mvc;
+package com.project.bookstore.controller.view;
 
 import com.project.bookstore.exception.PreconditionFailedException;
 import com.project.bookstore.exception.ResourceNotFoundException;
@@ -148,9 +148,8 @@ public class BookDetailsViewController {
     }
 
     /**
-     * Mirrors ModelAttributesController#isAdmin, which is what the template's isAdmin
-     * flag comes from — kept local because that one is a private @ControllerAdvice
-     * method and cannot be called from here.
+     * Mirrors GlobalModelAttributes#isAdmin, which is what the template's isAdmin
+     * flag comes from.
      */
     private boolean isAdmin() {
         final var authentication = SecurityContextHolder.getContext().getAuthentication();

@@ -1,6 +1,6 @@
 package com.project.bookstore.UTs.bookUT;
 
-import com.project.bookstore.rest.controller.BookController;
+import com.project.bookstore.controller.rest.BookRestController;
 import com.project.bookstore.service.CloudinaryService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -19,23 +19,23 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 /**
- * Pure unit test for {@link BookController#uploadCoverImage}: only the try/catch
+ * Pure unit test for {@link BookRestController#uploadCoverImage}: only the try/catch
  * translation of the service result into an HTTP response is exercised.
  */
 @ExtendWith(MockitoExtension.class)
-class BookControllerUploadCoverUnitTest {
+class BookRestControllerUploadCoverUnitTest {
 
     @Mock
     private CloudinaryService cloudinaryService;
 
-    private BookController bookController;
+    private BookRestController bookController;
 
     private final MultipartFile file =
             new MockMultipartFile("file", "cover.jpg", "image/jpeg", "bytes".getBytes());
 
     @BeforeEach
     void setUp() {
-        bookController = new BookController(cloudinaryService);
+        bookController = new BookRestController(cloudinaryService);
     }
 
     @Test

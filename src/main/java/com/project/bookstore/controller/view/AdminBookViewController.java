@@ -1,4 +1,4 @@
-package com.project.bookstore.rest.mvc;
+package com.project.bookstore.controller.view;
 
 import com.project.bookstore.model.Author;
 import com.project.bookstore.model.Book;
@@ -30,14 +30,14 @@ import java.util.stream.Collectors;
  * SecurityConfiguration, so no per-method @PreAuthorize is needed on top of that.
  */
 @Controller
-public class AdminBookController {
+public class AdminBookViewController {
 
     private final BookService bookService;
     private final AuthorRepository authorRepository;
     private final GenreRepository genreRepository;
     private final CloudinaryService cloudinaryService;
 
-    public AdminBookController(BookService bookService, AuthorRepository authorRepository, GenreRepository genreRepository, CloudinaryService cloudinaryService) {
+    public AdminBookViewController(BookService bookService, AuthorRepository authorRepository, GenreRepository genreRepository, CloudinaryService cloudinaryService) {
         this.bookService = bookService;
         this.authorRepository = authorRepository;
         this.genreRepository = genreRepository;

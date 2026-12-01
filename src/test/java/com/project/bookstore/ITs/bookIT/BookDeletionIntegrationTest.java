@@ -29,7 +29,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * <p>
  * The genre/author tests cover deleting a book with relations attached. The genre case
  * was a real, confirmed bug: Genre.booksForGenre was fetch = EAGER, cascade = ALL;
- * ModelAttributesController (a global @ControllerAdvice) eagerly loads every genre's
+ * GlobalModelAttributes (a global @ControllerAdvice) eagerly loads every genre's
  * books on every request, and with open-in-view keeping the persistence context alive
  * for the whole request, that cascade interfered with the scheduled delete before it
  * could flush — the endpoint returned 200 OK but silently left the row in place. The
@@ -44,7 +44,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * admin dashboard's own delete — actually stays gone.
  * <p>
  * All tests deliberately go through a real HTTP request (not a direct repository call)
- * so ModelAttributesController actually runs, matching real request conditions.
+ * so GlobalModelAttributes actually runs, matching real request conditions.
  */
 @AutoConfigureMockMvc
 public class BookDeletionIntegrationTest extends BaseTest {
@@ -117,7 +117,7 @@ public class BookDeletionIntegrationTest extends BaseTest {
 
     /**
      * The admin dashboard's own delete route (POST /admin/books/{id}/delete) already has
-     * a controller-level test with BookService mocked (AdminBookControllerIntegrationTest),
+     * a controller-level test with BookService mocked (AdminBookViewControllerIntegrationTest),
      * proving the controller delegates correctly. This one goes further: a real book,
      * saved to the real DB, deleted through that exact route with everything real
      * (controller, service, repository, DB) — proving the admin interface's delete
