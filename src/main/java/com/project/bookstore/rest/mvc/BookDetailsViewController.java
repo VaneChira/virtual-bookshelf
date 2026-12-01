@@ -10,6 +10,8 @@ import com.project.bookstore.repository.UserRepository;
 import com.project.bookstore.service.BookProgressService;
 import com.project.bookstore.service.BookService;
 import org.springframework.beans.factory.annotation.Autowired;
+import com.project.bookstore.security.RoleName;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.stereotype.Controller;
@@ -95,8 +97,14 @@ public class BookDetailsViewController {
     @PostMapping("/deletereview")
     public String deleteReview(@ModelAttribute("feedbackkey") FeedbackKey feedbackKey) {
         final var bookId = feedbackKey.getBookId();
-        if (feedbackKey.getUserId() == null || bookId == null) {
+        final var user = feedbackKey.getUserId();
+        if (user == null || bookId == null) {
             throw new ResourceNotFoundException("Book id not set", Book.class.getSimpleName());
+        }
+        // the posted key names whose review to delete, so it has to be checked against the
+        // caller rather than trusted: the template hides the button, the endpoint enforces it
+        if (!isAdmin() && !user.equals(getUser().getId())) {
+            throw new AccessDeniedException("Cannot delete a review belonging to another user");
         }
         final var feedback = feedbackRepository.findById(feedbackKey)
                 .orElseThrow(() -> new ResourceNotFoundException("Error in getting the feedback", Feedback.class.getSimpleName()));
@@ -137,6 +145,17 @@ public class BookDetailsViewController {
     private long percentageRead(long pagesRead, Long totalPages) {
         if(totalPages == null || totalPages <= 0) return 0;
         return pagesRead * 100 / totalPages;
+    }
+
+    /**
+     * Mirrors ModelAttributesController#isAdmin, which is what the template's isAdmin
+     * flag comes from — kept local because that one is a private @ControllerAdvice
+     * method and cannot be called from here.
+     */
+    private boolean isAdmin() {
+        final var authentication = SecurityContextHolder.getContext().getAuthentication();
+        return authentication != null && authentication.getAuthorities().stream()
+                .anyMatch(authority -> authority.getAuthority().equals(RoleName.ROLE_ADMIN));
     }
 
     private com.project.bookstore.model.User getUser() {

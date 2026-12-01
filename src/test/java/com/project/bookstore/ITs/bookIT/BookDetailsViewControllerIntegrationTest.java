@@ -43,6 +43,8 @@ public class BookDetailsViewControllerIntegrationTest extends BaseTest {
 
     private static final String READER_EMAIL = "anne@example.com";
     private static final Long READER_ID = 2L;
+    /** The seeded first user, used as the "someone else" in the authorization tests. */
+    private static final Long OTHER_USER_ID = 1L;
 
     /** db/init.sql seeds (user 2, book 1) with book_state = READ and NULL pages read. */
     private static final Long READ_BOOK_ID = 1L;
@@ -315,5 +317,60 @@ public class BookDetailsViewControllerIntegrationTest extends BaseTest {
         } finally {
             bookProgressRepository.deleteById(progress.getBookProgressKey());
         }
+    }
+
+    /**
+     * The delete form is only rendered for the review's owner or an admin
+     * (bookdetails.html, {@code th:if="${isAdmin or (loggedUserId==feedback.user.id)}"}),
+     * but hiding a button is not enforcement: the posted FeedbackKey names whose review
+     * to delete, so a hand-crafted POST used to delete anyone's review. The handler now
+     * checks the key against the caller.
+     */
+    @Test
+    @WithMockUser(username = READER_EMAIL)
+    void when_deletingAnotherUsersReview_then_itIsRejectedAndTheReviewSurvives() throws Exception {
+        final var victimKey = seedReviewFor(OTHER_USER_ID, READING_BOOK_ID);
+        try {
+            mockMvc.perform(post("/bookdetails/deletereview")
+                            .with(csrf())
+                            .param("userId", String.valueOf(OTHER_USER_ID))
+                            .param("bookId", String.valueOf(READING_BOOK_ID)))
+                    .andExpect(status().isForbidden());
+
+            assertThat(feedbackRepository.findById(victimKey)).isPresent();
+        } finally {
+            feedbackRepository.findById(victimKey).ifPresent(feedbackRepository::delete);
+        }
+    }
+
+    @Test
+    @WithMockUser(username = READER_EMAIL, authorities = "ROLE_ADMIN")
+    void when_adminDeletesAnotherUsersReview_then_itIsRemoved() throws Exception {
+        final var key = seedReviewFor(OTHER_USER_ID, READING_BOOK_ID);
+        try {
+            mockMvc.perform(post("/bookdetails/deletereview")
+                            .with(csrf())
+                            .param("userId", String.valueOf(OTHER_USER_ID))
+                            .param("bookId", String.valueOf(READING_BOOK_ID)))
+                    .andExpect(status().is3xxRedirection())
+                    .andExpect(redirectedUrl("/bookdetails/" + READING_BOOK_ID));
+
+            assertThat(feedbackRepository.findById(key)).isEmpty();
+        } finally {
+            feedbackRepository.findById(key).ifPresent(feedbackRepository::delete);
+        }
+    }
+
+    private FeedbackKey seedReviewFor(Long userId, Long bookId) {
+        final var key = new FeedbackKey(userId, bookId);
+        final var feedback = new Feedback();
+        feedback.setFeedbackKey(key);
+        feedback.setUser(userRepository.findById(userId).get());
+        feedback.setBook(bookRepository.findById(bookId).get());
+        feedback.setRating(RATING);
+        feedback.setComment(COMMENT);
+        feedback.setDate(LOCAL_DATE);
+        feedbackRepository.save(feedback);
+        return key;
     }
 }
