@@ -5,6 +5,7 @@ import com.project.bookstore.repository.GenreRepository;
 import com.project.bookstore.repository.UserRepository;
 import com.project.bookstore.security.RoleName;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ControllerAdvice;
@@ -60,6 +61,12 @@ public class GlobalModelAttributes {
     @ModelAttribute("isAdmin")
     public boolean isAdmin() {
         final var auth = SecurityContextHolder.getContext().getAuthentication();
-        return auth != null && auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals(RoleName.ROLE_ADMIN));
+        return auth != null && hasAdminName(auth);
+    }
+
+    private boolean hasAdminName(Authentication auth) {
+        return auth.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority()
+                        .equals(RoleName.ROLE_ADMIN));
     }
 }

@@ -57,7 +57,7 @@
                     <tbody>
                     <tr>
                         <th class="pl-0 w-25" scope="row"><strong>Genres</strong></th>
-                        <td><span th:each="a, iterStat : ${genres}" th:text="!${iterStat.last} ? ${a} + ', ': ${a}"/>
+                        <td><span th:each="a, iterStat : ${book.genresInBooks}" th:text="!${iterStat.last} ? ${a} + ', ': ${a}"/>
                         </td>
                     </tr>
                     <tr>
@@ -66,7 +66,9 @@
                     </tr>
                     <tr>
                         <th class="pl-0 w-25" scope="row"><strong>Average rating</strong></th>
-                        <td th:if="${averageRating}" th:text="@{${averageRating} + ' / 5'}"/>
+                        <!-- rounded to 1 decimal (4.6667 -> 4.7); 'POINT' keeps a dot whatever the browser's language -->
+                        <td th:if="${averageRating}"
+                            th:text="${#numbers.formatDecimal(averageRating, 1, 1, 'POINT')} + ' / 5'"/>
                         <td th:unless="${averageRating}"><span>No ratings yet</span></td>
 
                         </td>
@@ -89,7 +91,7 @@
             <div class="dropdown-btn" th:unless="${isPreview}">
                 <button class="btn btn-outline-dark dropdown-toggle" type="button"
                         id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true"
-                        aria-expanded="false" th:text="${progress}">
+                        aria-expanded="false" th:text="${bookState.label}">
                 </button>
                 <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
 
@@ -113,7 +115,7 @@
                         <button type="submit" class="dropdown-item">Add to wishlist</button>
                     </form>
 
-                    <form class="ajax-stay-form" th:action="@{/book-progress/reset-progress}" th:object="${book}" th:if="${bookStateExists}"
+                    <form class="ajax-stay-form" th:action="@{/book-progress/reset-progress}" th:object="${book}" th:if="${bookState.tracked}"
                           method="POST">
                         <input type="hidden" th:value="${book.id}" name="id"/>
                         <button type="submit" class="dropdown-item">Reset progress</button>
@@ -123,7 +125,7 @@
             </div>
 
             <!-- Update dropdown button and form for pages-->
-            <div class="dropdown-btn" th:if="${isCurrentlyReading and !isPreview}">
+            <div class="dropdown-btn" th:if="${bookState.currentlyReading and !isPreview}">
                 <button class="btn btn-outline-dark dropdown-toggle" type="button"
                         aria-expanded="false" aria-haspopup="true" data-toggle="dropdown" id="dropdownMenuButton2">
                     Update progress
@@ -153,12 +155,12 @@
                     </form>
                 </div>
             </div>
-            <div class="dropdown-btn" th:unless="${isCurrentlyReading}">
+            <div class="dropdown-btn" th:unless="${bookState.currentlyReading}">
                 <input type="hidden">
             </div>
             <hr>
 
-            <div class="progress" th:if="${isCurrentlyReadingOrRead and !isPreview}">
+            <div class="progress" th:if="${bookState.readingOrRead and !isPreview}">
                 <div class="progress-bar bg-warning"
                      th:style="'width:' + @{${percentageRead}} + '%;'"
                      th:text="${percentageRead} + '% done'">
@@ -253,14 +255,14 @@
 
                         <label class="control-label" for="comment"> What are your thoughts on this book? </label>
                         <input id="comment" class="form-control"
-                               th:placeholder="${existingComment} ?:''"
+                               th:placeholder="${existingReview?.comment} ?:''"
                                th:field="*{comment}" autofocus="autofocus"/>
                     </div>
 
-                    <div class="form-group" th:if="${commentExists}">
+                    <div class="form-group" th:if="${existingReview != null}">
                         <button type="submit" class="btn btn-primary">Update review</button>
                     </div>
-                    <div class="form-group" th:unless="${commentExists}">
+                    <div class="form-group" th:unless="${existingReview != null}">
                         <button class="btn btn-outline-dark" type="submit">Add a review</button>
                     </div>
                 </form>

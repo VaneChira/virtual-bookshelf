@@ -58,7 +58,7 @@ class BookStateEnumUnitTest {
 
     /**
      * These strings are rendered straight into the progress dropdown button
-     * (bookdetails.html, {@code th:text="${progress}"}), so they are user-visible.
+     * (bookdetails.html, {@code th:text="${bookState.label}"}), so they are user-visible.
      */
     @Test
     void getLabel_returnsTheTextTheProgressDropdownRenders() {
@@ -66,6 +66,27 @@ class BookStateEnumUnitTest {
         assertThat(BookStateEnum.WISHLIST.getLabel()).isEqualTo("Wishlist");
         assertThat(BookStateEnum.CURRENTLY_READING.getLabel()).isEqualTo("Currently reading");
         assertThat(BookStateEnum.READ.getLabel()).isEqualTo("Read");
+    }
+
+    /**
+     * Behind the "Reset progress" form ({@code th:if="${bookState.tracked}"}): any state
+     * except NONE, which is also what a reset row (NULL state) reads as.
+     */
+    @Test
+    void isTracked_isTrueForEveryStateExceptNone() {
+        assertThat(BookStateEnum.NONE.isTracked()).isFalse();
+        assertThat(BookStateEnum.WISHLIST.isTracked()).isTrue();
+        assertThat(BookStateEnum.CURRENTLY_READING.isTracked()).isTrue();
+        assertThat(BookStateEnum.READ.isTracked()).isTrue();
+    }
+
+    /** Behind the "Update progress" form ({@code th:if="${bookState.currentlyReading ...}"}). */
+    @Test
+    void isCurrentlyReading_isTrueOnlyForCurrentlyReading() {
+        assertThat(BookStateEnum.CURRENTLY_READING.isCurrentlyReading()).isTrue();
+        assertThat(BookStateEnum.NONE.isCurrentlyReading()).isFalse();
+        assertThat(BookStateEnum.WISHLIST.isCurrentlyReading()).isFalse();
+        assertThat(BookStateEnum.READ.isCurrentlyReading()).isFalse();
     }
 
     @Test
