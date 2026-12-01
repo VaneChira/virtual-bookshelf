@@ -17,7 +17,6 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
-import java.util.Optional;
 
 @Controller
 @RequestMapping("/bookdetails")
@@ -40,17 +39,12 @@ public class BookDetailsViewController {
     @Autowired
     BookProgressService bookProgressService;
 
-    // bean must be stateless, this has to go
-    Optional<Book> currentBook = Optional.empty();
-
-
     @GetMapping("/{id}")
     public String bookDetails(@PathVariable("id") Long id,
                                @RequestParam(required = false) Boolean preview,
                                Model model) {
         model.addAttribute("isPreview", Boolean.TRUE.equals(preview));
         final var book = bookService.findBookById(id);
-        currentBook = Optional.of(book);
         final var userId = getUser().getId();
         final var feedbackKey = new FeedbackKey(userId, id);
 
@@ -100,27 +94,27 @@ public class BookDetailsViewController {
 
     @PostMapping("/deletereview")
     public String deleteReview(@ModelAttribute("feedbackkey") FeedbackKey feedbackKey) {
-        if (feedbackKey.getUserId() != null && feedbackKey.getBookId() != null && currentBook.isPresent()) {
-            if (feedbackRepository.findById(feedbackKey).isPresent()) {
-                feedbackRepository.delete(feedbackRepository.findById(feedbackKey).get());
-                return "redirect:/bookdetails/" + currentBook.get().getId();
-            } else throw new ResourceNotFoundException("Error in getting the feedback", Feedback.class.getSimpleName());
+        final var bookId = feedbackKey.getBookId();
+        if (feedbackKey.getUserId() == null || bookId == null) {
+            throw new ResourceNotFoundException("Book id not set", Book.class.getSimpleName());
         }
-        throw new ResourceNotFoundException("Book id not set", Book.class.getSimpleName());
+        final var feedback = feedbackRepository.findById(feedbackKey)
+                .orElseThrow(() -> new ResourceNotFoundException("Error in getting the feedback", Feedback.class.getSimpleName()));
+        feedbackRepository.delete(feedback);
+        return "redirect:/bookdetails/" + bookId;
     }
 
     @PostMapping("/addreview")
-    public String addReview(@ModelAttribute("newrating") Feedback feedback) {
-        if (currentBook.isPresent()) {
-            feedback.setFeedbackKey(new FeedbackKey(getUser().getId(), currentBook.get().getId()));
-            feedback.setBook(currentBook.get());
-            feedback.setDate(LocalDate.now());
-            feedback.setUser(getUser());
+    public String addReview(@ModelAttribute("newrating") Feedback feedback,
+                            @RequestParam("bookId") Long bookId) {
+        final var user = getUser();
+        feedback.setFeedbackKey(new FeedbackKey(user.getId(), bookId));
+        feedback.setBook(bookService.findBookById(bookId));
+        feedback.setDate(LocalDate.now());
+        feedback.setUser(user);
+        feedbackRepository.save(feedback);
 
-            feedbackRepository.save(feedback);
-            return "redirect:/bookdetails/" + currentBook.get().getId();
-        }
-        throw new ResourceNotFoundException("Book id not set", Book.class.getSimpleName());
+        return "redirect:/bookdetails/" + bookId;
     }
 
     @ModelAttribute("bookProgress")
@@ -129,15 +123,15 @@ public class BookDetailsViewController {
     }
 
     @PostMapping("/update-pages")
-    public String updatePages(@ModelAttribute("bookProgress") BookProgress bookProgress) {
-        if (currentBook.isPresent()) {
-            try {
-                bookProgressService.updatePages(getUser().getId(), currentBook.get().getId(), bookProgress.getProgressPage());
-            } catch (PreconditionFailedException e) {
-                System.out.println("Pages not set");
-            }
+    public String updatePages(@ModelAttribute("bookProgress") BookProgress bookProgress,
+                              @RequestParam("bookId") Long bookId) {
+
+        try {
+            bookProgressService.updatePages(getUser().getId(), bookId, bookProgress.getProgressPage());
+        } catch (PreconditionFailedException e) {
+            System.out.println("Pages not set");
         }
-        return "redirect:/bookdetails/" + currentBook.get().getId();
+        return "redirect:/bookdetails/" + bookId;
     }
 
     private long percentageRead(long pagesRead, Long totalPages) {
