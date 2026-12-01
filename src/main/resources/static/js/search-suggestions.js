@@ -5,6 +5,8 @@
     var $input = $('#keyword');
     var $dropdown = $('#searchSuggestions');
     var debounceTimer;
+    // set in fragments/header.html: the edit form for admins, the book page for readers
+    var bookUrl = $dropdown.data('book-url') || '/bookdetails/BOOK_ID';
 
     if (!$input.length || !$dropdown.length) {
         return;
@@ -28,7 +30,7 @@
             }).join(', ');
 
             var $item = $('<li>').addClass('search-suggestion-item');
-            var $link = $('<a>').attr('href', '/bookdetails/' + book.id);
+            var $link = $('<a>').attr('href', bookUrl.replace('BOOK_ID', book.id));
             $link.append($('<span>').addClass('search-suggestion-title').text(book.bookTitle));
             if (authorNames) {
                 $link.append($('<span>').addClass('search-suggestion-author').text(authorNames));

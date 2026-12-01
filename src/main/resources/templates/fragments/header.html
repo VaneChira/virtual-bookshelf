@@ -21,7 +21,10 @@
                         </button>
                     </div>
                 </form>
-                <ul id="searchSuggestions" class="search-suggestions"></ul>
+                <!-- where a picked suggestion goes (js/search-suggestions.js swaps BOOK_ID for the book id):
+                     admins go straight to the edit form, readers to the book page -->
+                <ul id="searchSuggestions" class="search-suggestions"
+                    th:attr="data-book-url=${isAdmin} ? @{/admin/books/BOOK_ID/edit} : @{/bookdetails/BOOK_ID}"></ul>
             </div>
             <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#ftco-nav"
                     aria-controls="ftco-nav" aria-expanded="false" aria-label="Toggle navigation">
