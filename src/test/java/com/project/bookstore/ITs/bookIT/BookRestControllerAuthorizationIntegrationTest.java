@@ -1,7 +1,7 @@
 package com.project.bookstore.ITs.bookIT;
 
-import com.project.bookstore.rest.controller.BookController;
-import com.project.bookstore.rest.mvc.ModelAttributesController;
+import com.project.bookstore.controller.rest.BookRestController;
+import com.project.bookstore.controller.advice.GlobalModelAttributes;
 import com.project.bookstore.security.PasswordEncoderConfiguration;
 import com.project.bookstore.security.UserSecurityService;
 import com.project.bookstore.service.BookService;
@@ -26,7 +26,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Verifies the @PreAuthorize("hasRole('ADMIN')") annotations on BookController's
+ * Verifies the @PreAuthorize("hasRole('ADMIN')") annotations on BookRestController's
  * mutating endpoints are actually enforced end-to-end. Unlike
  * CloudinaryControllerIntegrationTest, this leaves the real security filter chain
  * enabled (no addFilters = false) — AccessDeniedException from a failed @PreAuthorize
@@ -35,11 +35,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * 403 rather than an unhandled exception. Mutating requests need a CSRF token as a
  * result, supplied via the csrf() request post-processor.
  */
-@WebMvcTest(controllers = BookController.class,
+@WebMvcTest(controllers = BookRestController.class,
         excludeFilters = @ComponentScan.Filter(
-                type = FilterType.ASSIGNABLE_TYPE, classes = ModelAttributesController.class))
+                type = FilterType.ASSIGNABLE_TYPE, classes = GlobalModelAttributes.class))
 @Import(PasswordEncoderConfiguration.class)
-class BookControllerAuthorizationIntegrationTest {
+class BookRestControllerAuthorizationIntegrationTest {
 
     @Autowired
     private MockMvc mockMvc;

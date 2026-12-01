@@ -31,7 +31,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * bookStateExists flag behind the "Reset progress" form.
  * <p>
  * All three states are driven through a real HTTP request rather than a repository
- * call, so ModelAttributesController (a global {@code @ControllerAdvice}) actually
+ * call, so GlobalModelAttributes (a global {@code @ControllerAdvice}) actually
  * runs, matching real request conditions.
  * <p>
  * Everything here logs in as the seeded second user. The seeded first user owns the

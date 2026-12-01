@@ -5,8 +5,8 @@ import com.project.bookstore.model.Book;
 import com.project.bookstore.model.Genre;
 import com.project.bookstore.repository.AuthorRepository;
 import com.project.bookstore.repository.GenreRepository;
-import com.project.bookstore.rest.mvc.AdminBookController;
-import com.project.bookstore.rest.mvc.ModelAttributesController;
+import com.project.bookstore.controller.view.AdminBookViewController;
+import com.project.bookstore.controller.advice.GlobalModelAttributes;
 import com.project.bookstore.security.PasswordEncoderConfiguration;
 import com.project.bookstore.security.UserSecurityService;
 import com.project.bookstore.service.BookService;
@@ -49,16 +49,16 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 /**
- * Web-layer test for AdminBookController's POST routes: authorization enforcement
+ * Web-layer test for AdminBookViewController's POST routes: authorization enforcement
  * (the same /admin/** matcher + real filter chain approach as
- * BookControllerAuthorizationIntegrationTest) and the authorNames/genreNames
+ * BookRestControllerAuthorizationIntegrationTest) and the authorNames/genreNames
  * find-or-create-by-name resolution logic, with BookService mocked.
  */
-@WebMvcTest(controllers = AdminBookController.class,
+@WebMvcTest(controllers = AdminBookViewController.class,
         excludeFilters = @ComponentScan.Filter(
-                type = FilterType.ASSIGNABLE_TYPE, classes = ModelAttributesController.class))
+                type = FilterType.ASSIGNABLE_TYPE, classes = GlobalModelAttributes.class))
 @Import(PasswordEncoderConfiguration.class)
-class AdminBookControllerIntegrationTest {
+class AdminBookViewControllerIntegrationTest {
 
     @Autowired
     private MockMvc mockMvc;

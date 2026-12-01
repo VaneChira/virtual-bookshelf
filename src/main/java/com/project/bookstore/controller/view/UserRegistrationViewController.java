@@ -1,4 +1,4 @@
-package com.project.bookstore.rest.mvc;
+package com.project.bookstore.controller.view;
 
 import com.project.bookstore.exception.DuplicateEmailException;
 import com.project.bookstore.security.UserRegistrationFormEntity;

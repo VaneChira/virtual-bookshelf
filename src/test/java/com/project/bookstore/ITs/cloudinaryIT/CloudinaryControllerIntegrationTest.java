@@ -1,7 +1,7 @@
 package com.project.bookstore.ITs.cloudinaryIT;
 
-import com.project.bookstore.rest.controller.BookController;
-import com.project.bookstore.rest.mvc.ModelAttributesController;
+import com.project.bookstore.controller.rest.BookRestController;
+import com.project.bookstore.controller.advice.GlobalModelAttributes;
 import com.project.bookstore.security.PasswordEncoderConfiguration;
 import com.project.bookstore.security.UserSecurityService;
 import com.project.bookstore.service.BookService;
@@ -31,12 +31,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /**
  * Web-layer integration test for {@code POST /api/books/upload-cover}: a real
  * {@link MockMvc} pipeline (multipart parsing, argument resolution, status mapping,
- * response writing) driving {@link BookController}, with the service collaborators
+ * response writing) driving {@link BookRestController}, with the service collaborators
  * mocked. Security filters are disabled so the test focuses on the endpoint itself.
  */
-@WebMvcTest(controllers = BookController.class,
+@WebMvcTest(controllers = BookRestController.class,
         excludeFilters = @ComponentScan.Filter(
-                type = FilterType.ASSIGNABLE_TYPE, classes = ModelAttributesController.class))
+                type = FilterType.ASSIGNABLE_TYPE, classes = GlobalModelAttributes.class))
 @AutoConfigureMockMvc(addFilters = false)
 // SecurityConfiguration now takes BCryptPasswordEncoder as a constructor arg, sourced from
 // PasswordEncoderConfiguration; @WebMvcTest doesn't scan that config class on its own.
