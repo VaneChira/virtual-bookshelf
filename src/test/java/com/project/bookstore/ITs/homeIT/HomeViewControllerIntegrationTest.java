@@ -18,7 +18,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.util.regex.Pattern;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.hamcrest.Matchers.aMapWithSize;
+import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.empty;
@@ -143,7 +143,7 @@ public class HomeViewControllerIntegrationTest extends BaseTest {
     void when_onlyOneUserHasReadABook_then_topUsersListsJustThatUser() throws Exception {
         mockMvc.perform(get("/"))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("topUsersByBooksRead", aMapWithSize(1)))
+                .andExpect(model().attribute("topUsersByBooksRead", hasSize(1)))
                 .andExpect(content().string(containsString("has read: 1 book(s)")));
     }
 

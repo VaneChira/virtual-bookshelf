@@ -1,8 +1,8 @@
 package com.project.bookstore.UTs.homeUT;
 
 import com.project.bookstore.controller.view.HomeViewController;
-import com.project.bookstore.model.User;
 import com.project.bookstore.repository.BookRepository;
+import com.project.bookstore.repository.projection.ReaderCount;
 import com.project.bookstore.service.BookProgressService;
 import com.project.bookstore.service.BookService;
 import com.project.bookstore.service.UserService;
@@ -13,20 +13,20 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.ui.ExtendedModelMap;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * Pure unit test for {@link HomeViewController#viewInHomePage}: mainly the "Top Users" box,
- * which must show at most 3 readers, the one with the most books read first.
+ * Pure unit test for {@link HomeViewController#viewInHomePage}: which data the home page loads
+ * for the logged-in user.
  * <p>
- * {@link UserService#getTopUsers()} returns a HashMap, so it carries no order of its own: the
- * controller has to do the sorting. The maps below are built in a deliberately scrambled order
- * so the tests cannot pass by accident.
+ * Ranking and limiting the "Top Users" box happens in the database now (see
+ * BookProgressRepositoryIntegrationTest and UserServiceImplUnitTest); the controller only
+ * passes the list through, and must not reorder or trim it.
  */
 @ExtendWith(MockitoExtension.class)
 class HomeViewControllerUnitTest {
@@ -49,63 +49,21 @@ class HomeViewControllerUnitTest {
     private HomeViewController controller;
 
     @Test
-    void topUsers_keepsOnlyTheThreeBiggestReaders_mostBooksFirst() {
-        final var topUsers = new HashMap<User, Integer>();
-        topUsers.put(user(1L, "Two"), 2);
-        topUsers.put(user(2L, "Nine"), 9);
-        topUsers.put(user(3L, "One"), 1);
-        topUsers.put(user(4L, "Five"), 5);
-        topUsers.put(user(5L, "Seven"), 7);
+    void topUsers_arePassedToThePageExactlyAsTheServiceReturnsThem() {
+        final var first = mock(ReaderCount.class);
+        final var second = mock(ReaderCount.class);
+        final var topUsers = List.of(first, second);
         when(userService.getTopUsers()).thenReturn(topUsers);
+        final var model = new ExtendedModelMap();
 
-        final var shown = renderTopUsers();
+        controller.viewInHomePage(model, null, USER_ID);
 
-        assertThat(shown.keySet()).extracting(User::getName).containsExactly("Nine", "Seven", "Five");
-        assertThat(shown.values()).containsExactly(9, 7, 5);
-    }
-
-    @Test
-    void topUsers_showsEveryone_whenThereAreFewerThanThreeReaders() {
-        final var topUsers = new HashMap<User, Integer>();
-        topUsers.put(user(1L, "Few"), 1);
-        topUsers.put(user(2L, "Many"), 4);
-        when(userService.getTopUsers()).thenReturn(topUsers);
-
-        final var shown = renderTopUsers();
-
-        assertThat(shown.keySet()).extracting(User::getName).containsExactly("Many", "Few");
-    }
-
-    @Test
-    void topUsers_isEmpty_whenNobodyHasFinishedABook() {
-        when(userService.getTopUsers()).thenReturn(new HashMap<>());
-
-        assertThat(renderTopUsers()).isEmpty();
-    }
-
-    /**
-     * Readers tied on the same count must still be cut at 3: a tie at the boundary may not
-     * let a 4th reader in. Which of the tied readers gets the last place is not defined.
-     */
-    @Test
-    void topUsers_staysAtThree_whenReadersAreTiedAtTheCutOff() {
-        final var topUsers = new HashMap<User, Integer>();
-        topUsers.put(user(1L, "Leader"), 8);
-        topUsers.put(user(2L, "TiedA"), 3);
-        topUsers.put(user(3L, "TiedB"), 3);
-        topUsers.put(user(4L, "TiedC"), 3);
-        when(userService.getTopUsers()).thenReturn(topUsers);
-
-        final var shown = renderTopUsers();
-
-        assertThat(shown).hasSize(3);
-        assertThat(shown.keySet().iterator().next().getName()).isEqualTo("Leader");
-        assertThat(shown.values()).containsExactly(8, 3, 3);
+        assertThat(model.getAttribute("topUsersByBooksRead")).isSameAs(topUsers);
     }
 
     @Test
     void homePage_loadsEveryShelfForTheLoggedInUser_andKeepsTheSearchKeyword() {
-        when(userService.getTopUsers()).thenReturn(new HashMap<>());
+        when(userService.getTopUsers()).thenReturn(List.of());
         final var model = new ExtendedModelMap();
 
         final var view = controller.viewInHomePage(model, "Origin", USER_ID);
@@ -123,26 +81,12 @@ class HomeViewControllerUnitTest {
 
     @Test
     void homePage_rendersWithoutASearch_whenNoKeywordIsGiven() {
-        when(userService.getTopUsers()).thenReturn(new HashMap<>());
+        when(userService.getTopUsers()).thenReturn(List.of());
         final var model = new ExtendedModelMap();
 
         controller.viewInHomePage(model, null, USER_ID);
 
         assertThat(model.getAttribute("keyword")).isNull();
         verify(bookService).listAll(null);
-    }
-
-    @SuppressWarnings("unchecked")
-    private Map<User, Integer> renderTopUsers() {
-        final var model = new ExtendedModelMap();
-        controller.viewInHomePage(model, null, USER_ID);
-        return (Map<User, Integer>) model.getAttribute("topUsersByBooksRead");
-    }
-
-    private static User user(Long id, String name) {
-        final var user = new User();
-        user.setId(id);
-        user.setName(name);
-        return user;
     }
 }
