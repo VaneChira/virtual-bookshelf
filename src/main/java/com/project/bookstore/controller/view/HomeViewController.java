@@ -21,10 +21,8 @@ import java.util.stream.Collectors;
 
 @Controller
 public class HomeViewController {
-    @GetMapping("/login")
-    public String login() {
-        return "login";
-    }
+
+    private static final int TOP_USERS_LIMIT = 3;
 
     @Autowired
     BookService bookService;
@@ -44,6 +42,11 @@ public class HomeViewController {
     @Autowired
     BookRepository bookRepository;
 
+    @GetMapping("/login")
+    public String login() {
+        return "login";
+    }
+
     @GetMapping("/")
     public String viewInHomePage(Model model, @Param("keyword") String keyword) {
         final var userId = getUser().getId();
@@ -58,6 +61,7 @@ public class HomeViewController {
         model.addAttribute("recommendationBooks", bookService.getStatelessBooksByUserId(userId));
         model.addAttribute("topUsersByBooksRead", userService.getTopUsers().entrySet()
                 .stream().sorted(Collections.reverseOrder(Map.Entry.comparingByValue()))
+                .limit(TOP_USERS_LIMIT)
                 .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (e1, e2) -> e1, LinkedHashMap::new)));
         return "index";
     }

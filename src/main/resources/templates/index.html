@@ -49,7 +49,7 @@
                 <div class="col-md-7">
                     <div class="bookBox">
                         <a th:href="@{'/bookdetails/' + ${book.id}}"
-                           th:text="${book.bookTitle}"></a>
+                           th:text="${book.bookTitle}" th:title="${book.bookTitle}"></a>
                     </div>
                     <div class="bookAuthor">
                         <span>by </span><span th:each="a, iterStat : ${book.authorInBooks}"
