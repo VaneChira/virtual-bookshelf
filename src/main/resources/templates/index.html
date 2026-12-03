@@ -32,9 +32,9 @@
             <div class="userShelvesBookCounts">
                 <li><a th:href="@{/wishlist}">Wishlist</a>
                     <span class="shelf-count" th:text="${wishlistBooks.size()}"></span></li>
-                <li><a th:href="@{/mybooks}">Currently Reading</a>
+                <li><a th:href="@{/mybooks#readingbooks}">Currently Reading</a>
                     <span class="shelf-count" th:text="${readingbooks.size()}"></span></li>
-                <li><a th:href="@{/mybooks}">Read</a>
+                <li><a th:href="@{/mybooks#readbooks}">Read</a>
                     <span class="shelf-count" th:text="${readBooksCount}"></span></li>
             </div>
 
@@ -65,7 +65,7 @@
                 </div>
             </div>
             <div>
-                <a class="view-all" th:href="@{/mybooks}">View all books</a>
+                <a class="view-all" th:href="@{/mybooks#readingbooks}">View all books</a>
             </div>
 
             <hr>
