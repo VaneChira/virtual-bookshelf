@@ -159,15 +159,15 @@
             </h6>
             <div class="top-users">
                 <ol>
-                    <div class="user-name" th:each="entry: ${topUsersByBooksRead}">
+                    <div class="user-name" th:each="reader: ${topUsersByBooksRead}">
                         <li>
                             <img alt="Generic placeholder image"
                                  class="img-topUser"
                                  th:src="@{/img/avatar.svg}"
                                  width="62">
-                            <a th:href="@{'/user/' + ${entry.key.id}}"><span th:text="${entry.key.name}"></span> </a>
+                            <a th:href="@{'/user/' + ${reader.id}}"><span th:text="${reader.name}"></span> </a>
                             <span
-                                    th:text=" ' has read: ' + ${entry.value} + ' book(s)'"></span>
+                                    th:text=" ' has read: ' + ${reader.booksRead} + ' book(s)'"></span>
                         </li>
                     </div>
                 </ol>

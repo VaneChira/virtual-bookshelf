@@ -65,8 +65,8 @@
                 <div class="bg-light p-4 d-flex justify-content-start text-center">
                     <ul class="list-inline mb-0">
                         <li class="list-inline-item" th:each="genre: ${mostReadGenres}">
-                            <h5 class="font-weight-bold mb-0 d-block" th:text="${genre.value}"></h5>
-                            <span class="text-muted" th:text="${genre.key}"></span>
+                            <h5 class="font-weight-bold mb-0 d-block" th:text="${genre.booksRead}"></h5>
+                            <span class="text-muted" th:text="${genre.type}"></span>
                         </li>
                     </ul>
                 </div>

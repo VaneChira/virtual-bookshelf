@@ -1,11 +1,12 @@
 package com.project.bookstore.service;
 
-import com.project.bookstore.model.User;
+import com.project.bookstore.repository.projection.GenreCount;
+import com.project.bookstore.repository.projection.ReaderCount;
 
-import java.util.Map;
+import java.util.List;
 
 public interface UserService {
-    Map<String, Integer> getMostReadGenres(Long userId);
+    List<GenreCount> getMostReadGenres(Long userId);
 
-    Map<User, Integer> getTopUsers();
+    List<ReaderCount> getTopUsers();
 }

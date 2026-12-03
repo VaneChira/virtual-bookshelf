@@ -11,17 +11,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestParam;
 
-import java.util.LinkedHashMap;
-import java.util.Map;
-
-import static java.util.Collections.reverseOrder;
-import static java.util.Map.Entry.comparingByValue;
-import static java.util.stream.Collectors.toMap;
-
 @Controller
 public class HomeViewController {
-
-    private static final int TOP_USERS_LIMIT = 3;
 
     @Autowired
     BookService bookService;
@@ -49,17 +40,7 @@ public class HomeViewController {
         model.addAttribute("readingbooks", bookRepository.findAllCurrentlyReadingByUser(userId));
         model.addAttribute("readingProgress", bookProgressService.percentReadOfCurrentlyReadingBooks(userId));
         model.addAttribute("recommendationBooks", bookService.getStatelessBooksByUserId(userId));
-        model.addAttribute("topUsersByBooksRead", getTopUsers());
+        model.addAttribute("topUsersByBooksRead", userService.getTopUsers());
         return "index";
     }
-
-    private LinkedHashMap<com.project.bookstore.model.User, Integer> getTopUsers() {
-        return userService.getTopUsers().entrySet()
-                .stream()
-                .sorted(reverseOrder(comparingByValue()))
-                .limit(TOP_USERS_LIMIT)
-                .collect(toMap(Map.Entry::getKey, Map.Entry::getValue,
-                        (e1, e2) -> e1, LinkedHashMap::new));
-    }
-
 }

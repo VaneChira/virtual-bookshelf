@@ -1,60 +1,36 @@
 package com.project.bookstore.service;
 
-import com.project.bookstore.model.User;
+import com.project.bookstore.model.BookStateEnum;
+import com.project.bookstore.repository.BookProgressRepository;
+import com.project.bookstore.repository.projection.GenreCount;
+import com.project.bookstore.repository.projection.ReaderCount;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import javax.persistence.EntityManager;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 @Service
 public class UserServiceImpl implements UserService {
+
+    /** Only finished books count towards the rankings below. */
+    private static final int READ = BookStateEnum.READ.getCode();
+
+    /** How many readers the home page's "Top Users" box shows. */
+    private static final int TOP_USERS_LIMIT = 3;
+
+    /** How many genres a profile page lists under "has read most in". */
+    private static final int MOST_READ_GENRES_LIMIT = 5;
+
     @Autowired
-    EntityManager entityManager;
+    private BookProgressRepository bookProgressRepository;
 
     @Override
-    public Map<String, Integer> getMostReadGenres(Long userId) { // native query = query tip SQL, query simplu in context hibernate = query tip hibernate
-        List<Object[]> results = entityManager.createNativeQuery(""" 
-                        SELECT COUNT(*) as count_books, g.type from genres g
-                        inner join genres_in_books gib on
-                        g.id = gib.genre_id
-                        inner join user_book ub on
-                        ub.book_id = gib.book_id
-                        where ub.user_id = :userId and ub.book_state = 3
-                        group by g.type
-                        ORDER BY count_books DESC
-                        LIMIT 5;""")
-                .setParameter("userId", userId).getResultList();
-        final var countByGenrePopularity = new HashMap<String, Integer>();
-
-        for (Object[] record : results) { // iterez manual rezultatul query-ului (count books si genre type) pentru a creea map-ul
-            countByGenrePopularity.put(String.valueOf(record[1]), Integer.valueOf(String.valueOf(record[0])));
-            //.put(key, value)
-            //record[1] = a 2-a coloana
-            // record[0] = prima coloana
-        }
-        return countByGenrePopularity;
+    public List<GenreCount> getMostReadGenres(Long userId) {
+        return bookProgressRepository.findMostReadGenres(userId, READ, MOST_READ_GENRES_LIMIT);
     }
 
     @Override
-    public Map<User, Integer> getTopUsers() {
-        List<Object[]> results = entityManager.createNativeQuery("""
-                SELECT   u.id, u.name, COUNT(*) as count_books from user u
-                                        inner join user_book ub on
-                                        ub.user_id = u.id
-                                        where ub.book_state = 3
-                                        group by ub.user_id
-                                        ORDER BY count_books DESC;""").getResultList();
-        final var countByBooksReadPopularity = new HashMap<User, Integer>();
-
-        for (Object[] record : results) {
-            final var user = new User();
-            user.setId(Long.valueOf(String.valueOf(record[0])));
-            user.setName(String.valueOf(record[1]));
-            countByBooksReadPopularity.put(user, Integer.valueOf(String.valueOf(record[2])));
-        }
-        return countByBooksReadPopularity;
+    public List<ReaderCount> getTopUsers() {
+        return bookProgressRepository.findTopReaders(READ, TOP_USERS_LIMIT);
     }
 }
