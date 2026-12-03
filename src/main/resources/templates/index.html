@@ -31,11 +31,11 @@
             <h6>Bookshelves</h6>
             <div class="userShelvesBookCounts">
                 <li><a th:href="@{/wishlist}">Wishlist</a>
-                    <span class="shelf-count" th:text="${numberOfWishlistBooks}"></span></li>
+                    <span class="shelf-count" th:text="${wishlistBooks.size()}"></span></li>
                 <li><a th:href="@{/mybooks}">Currently Reading</a>
-                    <span class="shelf-count" th:text="${numberOfCurrentlyReadingBooks}"></span></li>
+                    <span class="shelf-count" th:text="${readingbooks.size()}"></span></li>
                 <li><a th:href="@{/mybooks}">Read</a>
-                    <span class="shelf-count" th:text="${numberOfReadBooks}"></span></li>
+                    <span class="shelf-count" th:text="${readBooksCount}"></span></li>
             </div>
 
             <hr>
