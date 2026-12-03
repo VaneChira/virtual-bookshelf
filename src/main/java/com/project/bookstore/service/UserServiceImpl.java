@@ -1,8 +1,6 @@
 package com.project.bookstore.service;
 
-import com.project.bookstore.exception.ResourceNotFoundException;
 import com.project.bookstore.model.User;
-import com.project.bookstore.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -14,39 +12,7 @@ import java.util.Map;
 @Service
 public class UserServiceImpl implements UserService {
     @Autowired
-    private UserRepository userRepository;
-
-    @Autowired
     EntityManager entityManager;
-
-    @Override
-    public List<User> findAllUsers() {
-        return userRepository.findAll();
-    }
-
-    @Override
-    public User findUserById(Long id) {
-        final var result = userRepository.findById(id);
-        if (result.isPresent()) {
-            return result.get();
-        } else {
-            throw new ResourceNotFoundException("Did not find user id - " + id, User.class.getSimpleName());
-        }
-    }
-
-    @Override
-    public User saveUser(User user) {
-        return userRepository.save(user);
-    }
-
-    @Override
-    public void deleteUserById(Long id) {
-        if (userRepository.findById(id).isPresent()) {
-            userRepository.deleteById(id);
-        } else {
-            throw new ResourceNotFoundException("Did not find user id - " + id, User.class.getSimpleName());
-        }
-    }
 
     @Override
     public Map<String, Integer> getMostReadGenres(Long userId) { // native query = query tip SQL, query simplu in context hibernate = query tip hibernate
@@ -90,15 +56,5 @@ public class UserServiceImpl implements UserService {
             countByBooksReadPopularity.put(user, Integer.valueOf(String.valueOf(record[2])));
         }
         return countByBooksReadPopularity;
-    }
-
-    @Override
-    public User updateUser(User user, Long id) {
-        if (userRepository.findById(id).isPresent()) {
-            user.setId(id);
-            return userRepository.save(user);
-        } else {
-            throw new ResourceNotFoundException("Did not find user id - " + id, User.class.getSimpleName());
-        }
     }
 }
