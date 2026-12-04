@@ -10,6 +10,7 @@ import com.project.bookstore.security.UserSecurityService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 public class UserRegistrationIntegrationTest extends BaseTest {
@@ -34,11 +35,11 @@ public class UserRegistrationIntegrationTest extends BaseTest {
 
         try {
             final var roleUserCountAfter = countRoleUserRows();
-            assert (roleUserCountBefore == roleUserCountAfter);
+            assertThat(roleUserCountAfter).isEqualTo(roleUserCountBefore);
 
             final var roleIdForA = userA.getRoles().iterator().next().getId();
             final var roleIdForB = userB.getRoles().iterator().next().getId();
-            assert (roleIdForA.equals(roleIdForB));
+            assertThat(roleIdForB).isEqualTo(roleIdForA);
         } finally {
             userRepository.deleteById(userA.getId());
             userRepository.deleteById(userB.getId());
@@ -59,7 +60,7 @@ public class UserRegistrationIntegrationTest extends BaseTest {
             final var usersWithThatEmail = userRepository.findAll().stream()
                     .filter(user -> email.equals(user.getEmail()))
                     .count();
-            assert (usersWithThatEmail == 1);
+            assertThat(usersWithThatEmail).isEqualTo(1);
         } finally {
             userRepository.deleteById(firstUser.getId());
         }
