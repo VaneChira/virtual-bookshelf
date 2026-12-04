@@ -1,0 +1,19 @@
+version: 2
+updates:
+  - package-ecosystem: maven
+    directory: /
+    schedule:
+      interval: weekly
+    # One PR for all minor/patch updates instead of one per dependency
+    groups:
+      maven-minor-and-patch:
+        update-types: [ minor, patch ]
+    ignore:
+      # Checkstyle 13+ needs Java 21; the project builds on Java 17
+      - dependency-name: com.puppycrawl.tools:checkstyle
+        versions: [ ">= 13" ]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
