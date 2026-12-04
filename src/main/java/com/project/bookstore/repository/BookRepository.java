@@ -50,9 +50,13 @@ public interface BookRepository extends JpaRepository<Book, Long> {
             "WHERE (ub.book_state=2 OR ub.book_state=3) AND ub.user_id=:userId", nativeQuery = true)
     List<Book> findAllCurrentlyReadingAndReadByUser(Long userId);
 
-    @Query(value = "SELECT * FROM book b\n" +
-            "INNER JOIN user_book ub ON b.id=ub.book_id " +
-            "WHERE (ub.book_state=1 OR ub.book_state=2 OR ub.book_state=3) AND ub.user_id=:userId", nativeQuery = true)
-    List<Book> findAllStatedBooksByUser(Long userId);
+    // books the user does not have on shelf, the "stateless ones"
+    @Query(value = "SELECT b.* FROM book b "
+            + "WHERE NOT EXISTS ("
+            + "    SELECT 1 FROM user_book ub "
+            + "    WHERE ub.book_id = b.id AND ub.user_id = :userId AND ub.book_state IN (:trackedStates)) "
+            + "ORDER BY RAND() "
+            + "LIMIT :limit", nativeQuery = true)
+    List<Book> findUntrackedByUser(Long userId, List<Integer> trackedStates, int limit);
 
 }

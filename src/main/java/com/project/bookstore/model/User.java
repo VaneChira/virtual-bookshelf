@@ -6,7 +6,6 @@ import lombok.Setter;
 
 import javax.persistence.*;
 import java.util.Collection;
-import java.util.Objects;
 
 @Getter
 @Setter
@@ -51,16 +50,26 @@ public class User {
                 '}';
     }
 
+    /**
+     * Two users are equal when they are the same database row, i.e. have the same id.
+     * Same reasoning as Book#equals: the id only, proxy-safe, and an unsaved user (id null)
+     * is only equal to itself.
+     */
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        User user = (User) o;
-        return id.equals(user.id) && Objects.equals(name, user.name) && Objects.equals(lastName, user.lastName) && Objects.equals(email, user.email) && Objects.equals(password, user.password) && Objects.equals(roles, user.roles);
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof User)) {
+            return false;
+        }
+        final User other = (User) o;
+        return id != null && id.equals(other.getId());
     }
 
+    /** Constant on purpose, see Book#hashCode. */
     @Override
     public int hashCode() {
-        return Objects.hash(id, name, lastName, email, password, roles);
+        return User.class.hashCode();
     }
 }

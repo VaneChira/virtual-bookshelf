@@ -10,6 +10,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -165,4 +166,37 @@ class BookServiceImplUnitTest {
         verify(bookRepository, never()).findSuggestions(any());
     }
 
+    /**
+     * The filtering itself happens in SQL (see BookRepositoryIntegrationTest); the service only
+     * decides the rules: books in states 1-3 (wishlist, reading, read) count as on a shelf, and
+     * at most 12 are recommended. The codes are bare numbers on purpose: they are what
+     * user_book.book_state stores.
+     */
+    @Test
+    void getStatelessBooksByUserId_asksForTwelveBooksNotOnAnyOfTheUsersShelves() {
+        final var recommended = List.of(book(1L), book(3L));
+        when(bookRepository.findUntrackedByUser(9L, List.of(1, 2, 3), 12)).thenReturn(recommended);
+
+        assertThat(bookService.getStatelessBooksByUserId(9L)).isSameAs(recommended);
+    }
+
+    /**
+     * Uses separate Book objects with the same id, which is what two queries return when they
+     * do not share a Hibernate session. Only passes because Book#equals compares ids.
+     */
+    @Test
+    void listAll_returnsABookOnce_whenSeveralWordsFindItAsDifferentObjects() {
+        when(bookRepository.search("silent")).thenReturn(Set.of(book(4L)));
+        when(bookRepository.search("patient")).thenReturn(Set.of(book(4L)));
+
+        final var result = bookService.listAll("the silent patient");
+
+        assertThat(result).extracting(Book::getId).containsExactly(4L);
+    }
+
+    private static Book book(Long id) {
+        final var book = new Book();
+        book.setId(id);
+        return book;
+    }
 }

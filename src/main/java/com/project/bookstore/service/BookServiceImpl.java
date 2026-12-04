@@ -14,6 +14,9 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import static com.project.bookstore.model.BookStateEnum.*;
+import static java.util.List.of;
+
 @Service
 public class BookServiceImpl implements BookService {
     // Common filler words that shouldn't be treated as search terms on their own
@@ -22,6 +25,15 @@ public class BookServiceImpl implements BookService {
 
     private static final int MAX_SUGGESTIONS = 5;
 
+    // A book is "on a shelf" in any of these states; NONE, or NULL after "Reset progress", is not
+    private static final List<Integer> TRACKED_STATES = of(
+            WISHLIST.getCode(),
+            CURRENTLY_READING.getCode(),
+            READ.getCode());
+
+    // How many books the home page's "Recommendations" box shows
+    private static final int RECOMMENDATIONS_LIMIT = 12;
+
     @Autowired
     private BookRepository bookRepository;
 
@@ -29,7 +41,7 @@ public class BookServiceImpl implements BookService {
         final var words = Arrays.stream(keyword.trim().split("\\s+"))
                 .filter(word -> !STOPWORDS.contains(word.toLowerCase()))
                 .collect(Collectors.toList());
-        return words.isEmpty() ? List.of(keyword.trim()) : words;
+        return words.isEmpty() ? of(keyword.trim()) : words;
     }
 
     @Override
@@ -78,10 +90,8 @@ public class BookServiceImpl implements BookService {
     }
 
     @Override
-    public Set<Book> getStatelessBooksByUserId(Long userId) {
-        final var allBooks = bookRepository.findAll();
-        allBooks.removeAll(bookRepository.findAllStatedBooksByUser(userId));
-        return new HashSet<>(allBooks);
+    public List<Book> getStatelessBooksByUserId(Long userId) {
+        return bookRepository.findUntrackedByUser(userId, TRACKED_STATES, RECOMMENDATIONS_LIMIT);
     }
 
     @Override

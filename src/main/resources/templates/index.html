@@ -147,7 +147,7 @@
             <h6>Recommendations</h6>
             <hr>
 
-            <div class="shelfDisplay" th:each="book,iterStat: ${recommendationBooks}" th:if="${iterStat.index} < 12">
+            <div class="shelfDisplay" th:each="book: ${recommendationBooks}">
                 <a th:href="@{'/bookdetails/' + ${book.id}}"> <img class="img-fluid rounded" height="130px"
                                                                    th:src="${book.imageUrl}" width="90px"/> </a>
             </div>
