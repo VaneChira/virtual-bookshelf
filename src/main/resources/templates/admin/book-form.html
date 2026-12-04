@@ -24,7 +24,7 @@
 </head>
 <body>
 
-<div th:insert="/fragments/header.html :: header"></div>
+<div th:insert="~{fragments/header :: header}"></div>
 
 <br>
 <br>
@@ -121,6 +121,6 @@
     });
 </script>
 
-<div th:replace="/fragments/footer.html :: footer"></div>
+<div th:replace="~{fragments/footer :: footer}"></div>
 </body>
 </html>

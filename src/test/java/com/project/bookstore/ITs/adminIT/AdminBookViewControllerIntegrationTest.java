@@ -8,6 +8,7 @@ import com.project.bookstore.repository.GenreRepository;
 import com.project.bookstore.controller.view.AdminBookViewController;
 import com.project.bookstore.controller.advice.GlobalModelAttributes;
 import com.project.bookstore.security.PasswordEncoderConfiguration;
+import com.project.bookstore.security.SecurityConfiguration;
 import com.project.bookstore.security.UserSecurityService;
 import com.project.bookstore.service.BookService;
 import com.project.bookstore.service.CloudinaryService;
@@ -57,7 +58,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebMvcTest(controllers = AdminBookViewController.class,
         excludeFilters = @ComponentScan.Filter(
                 type = FilterType.ASSIGNABLE_TYPE, classes = GlobalModelAttributes.class))
-@Import(PasswordEncoderConfiguration.class)
+@Import({PasswordEncoderConfiguration.class, SecurityConfiguration.class})
 class AdminBookViewControllerIntegrationTest {
 
     @Autowired
@@ -75,7 +76,7 @@ class AdminBookViewControllerIntegrationTest {
     @MockBean
     private CloudinaryService cloudinaryService;
 
-    // SecurityConfiguration is picked up by @WebMvcTest and needs these collaborators.
+    // SecurityConfiguration (imported above) needs these collaborators.
     @MockBean
     private UserSecurityService userSecurityService;
 

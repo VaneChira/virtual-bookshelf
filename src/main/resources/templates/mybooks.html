@@ -15,7 +15,7 @@
 
 </head>
 <body>
-<div th:insert="/fragments/header.html :: header"></div>
+<div th:insert="~{fragments/header :: header}"></div>
 <br>
 <br>
 
@@ -123,7 +123,7 @@
     </div>
 </div>
 
-<div th:replace="/fragments/footer.html :: footer"></div>
+<div th:replace="~{fragments/footer :: footer}"></div>
 <script th:src="@{/js/my-books-tabs.js}"></script>
 </body>
 </html>

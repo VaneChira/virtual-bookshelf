@@ -101,7 +101,7 @@
 </head>
 <body>
 
-<div th:insert="/fragments/header.html :: header"></div>
+<div th:insert="~{fragments/header :: header}"></div>
 
 <div class="container">
     <div class="dashboard-hero d-flex flex-column">
@@ -248,6 +248,6 @@
 <script th:src="@{/js/book-description-toggle.js}"></script>
 <script th:src="@{/js/book-preview.js}"></script>
 
-<div th:replace="/fragments/footer.html :: footer"></div>
+<div th:replace="~{fragments/footer :: footer}"></div>
 </body>
 </html>
