@@ -15,6 +15,7 @@
 	<description>Bookstore project using Spring Boot</description>
 
 	<properties>
+	<java.version>17</java.version>
 	<org.projectlombok.version>1.18.42</org.projectlombok.version>
 	</properties>
 
@@ -109,8 +110,7 @@
 				<artifactId>maven-compiler-plugin</artifactId>
 				<version>3.8.1</version>
 				<configuration>
-                    <source>15</source>
-                    <target>15</target>
+                    <release>${java.version}</release>
                     <annotationProcessorPaths>
                         <path>
                             <groupId>org.projectlombok</groupId>
