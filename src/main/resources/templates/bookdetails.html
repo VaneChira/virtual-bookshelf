@@ -36,7 +36,7 @@
         <div class="col-md-6">
             <div id="bookInfoBlock">
             <h5 th:text="${book.bookTitle}"></h5>
-            <span class="small text-muted text-uppercase mb-2" th:text="${#strings.listJoin(book.authorInBooks.![name], ', ')}"></span>
+            <span class="small text-muted text-uppercase mb-2" th:text="${#strings.listJoin(book.authorInBooks?.![name], ', ')}"></span>
 
             <div id="bookDescriptionPanel" class="book-description-panel">
                 <p class="pt-1" th:utext="${book.description}"></p>
@@ -50,7 +50,7 @@
                     <tbody>
                     <tr>
                         <th class="pl-0 w-25" scope="row"><strong>Genres</strong></th>
-                        <td><span th:text="${#strings.listJoin(book.genresInBooks.![toString()], ', ')}"/>
+                        <td><span th:text="${#strings.listJoin(book.genresInBooks?.![toString()], ', ')}"/>
                         </td>
                     </tr>
                     <tr>

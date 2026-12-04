@@ -44,7 +44,7 @@
                            th:text="${book.bookTitle}" th:title="${book.bookTitle}"></a>
                     </div>
                     <div class="bookAuthor">
-                        <span>by </span><span th:text="${#strings.listJoin(book.authorInBooks.![name], ', ')}"></span>
+                        <span>by </span><span th:text="${#strings.listJoin(book.authorInBooks?.![name], ', ')}"></span>
                     </div>
                     <!-- how far through the book the user is (readingProgress: book id -> percent) -->
                     <div class="mini-progress" th:with="pct=${readingProgress.get(book.id)} ?: 0">
@@ -187,7 +187,7 @@
                                                                            th:src="${book.imageUrl}" width="180px"/> </a>
                     </td>
                     <td class="wishlist-title" th:text="${book.bookTitle}"/>
-                    <td><span class="small text-muted text-uppercase mb-2" th:text="${#strings.listJoin(book.authorInBooks.![name], ', ')}"></span></td>
+                    <td><span class="small text-muted text-uppercase mb-2" th:text="${#strings.listJoin(book.authorInBooks?.![name], ', ')}"></span></td>
                     <!-- same short description as the wishlist (theme.css .wishlist-desc) -->
                     <td>
                         <div class="wishlist-desc" th:text="${book.description}"></div>
