@@ -293,6 +293,8 @@ section.text-center { animation-delay: 0.3s; }
 }
 .carousel .carousel-indicators li.active { background: #F4EFE7; }
 
+/* a <ul> since the shelf links are list items; no bullets or indent */
+.userShelvesBookCounts { padding-left: 0; margin-bottom: 0; }
 .userShelvesBookCounts li {
   display: flex;
   justify-content: space-between;
@@ -317,7 +319,7 @@ section.text-center { animation-delay: 0.3s; }
 .view-all::after { content: ' \2192'; }
 
 .top-users ol { counter-reset: vb-rank; padding: 0; }
-.top-users .user-name li {
+.top-users li.user-name {
   counter-increment: vb-rank;
   list-style: none;
   display: flex;
@@ -331,8 +333,8 @@ section.text-center { animation-delay: 0.3s; }
   font-size: 13px;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
-.top-users .user-name li:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(30, 24, 20, 0.1); }
-.top-users .user-name li::before {
+.top-users li.user-name:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(30, 24, 20, 0.1); }
+.top-users li.user-name::before {
   content: counter(vb-rank);
   font-family: var(--vb-serif);
   font-weight: 700;

@@ -2,17 +2,9 @@
 <html xmlns:th="http://www.thymeleaf.org"
       xmlns="http://www.w3.org/1999/html">
 <head>
+    <th:block th:replace="~{fragments/head :: assets}"></th:block>
     <title>Home · Virtual Bookshelf</title>
-
-    <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <link href='https://fonts.googleapis.com/css?family=Roboto:400,100,300,700' rel='stylesheet' type='text/css'>
-    <link rel="stylesheet" type="text/css"
-          href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css">
-    <link rel="stylesheet" type="text/css" th:href="@{/css/style.css}">
-    <link rel="stylesheet" type="text/css" th:href="@{/css/theme.css}">
-    <link rel="icon" type="image/svg+xml" th:href="@{/img/logo.svg}">
-
 </head>
 <body>
 
@@ -29,14 +21,14 @@
             <h6>My activity</h6>
             <hr>
             <h6>Bookshelves</h6>
-            <div class="userShelvesBookCounts">
+            <ul class="userShelvesBookCounts">
                 <li><a th:href="@{/wishlist}">Wishlist</a>
                     <span class="shelf-count" th:text="${wishlistBooks.size()}"></span></li>
                 <li><a th:href="@{/mybooks#readingbooks}">Currently Reading</a>
                     <span class="shelf-count" th:text="${readingbooks.size()}"></span></li>
                 <li><a th:href="@{/mybooks#readbooks}">Read</a>
                     <span class="shelf-count" th:text="${readBooksCount}"></span></li>
-            </div>
+            </ul>
 
             <hr>
             <h6>Currently reading</h6>
@@ -52,8 +44,7 @@
                            th:text="${book.bookTitle}" th:title="${book.bookTitle}"></a>
                     </div>
                     <div class="bookAuthor">
-                        <span>by </span><span th:each="a, iterStat : ${book.authorInBooks}"
-                                              th:text="!${iterStat.last} ? ${a} + ', ': ${a}"></span>
+                        <span>by </span><span th:text="${#strings.listJoin(book.authorInBooks.![name], ', ')}"></span>
                     </div>
                     <!-- how far through the book the user is (readingProgress: book id -> percent) -->
                     <div class="mini-progress" th:with="pct=${readingProgress.get(book.id)} ?: 0">
@@ -129,7 +120,7 @@
             <div th:each="genre:${usedGenres}">
                 <p th:text="${genre.type}"></p>
                 <div class="row-books" th:each="book,iterStat: ${genre.booksForGenre}" th:if="${iterStat.index} < 4">
-                    <a class="col-md-3" data-gallery="gallery" data-toggle="lightbox"
+                    <a class="col-md-3"
                        th:href="@{'/bookdetails/' + ${book.id}}">
                         <img class="img-fluid rounded mw-18" height="170px" th:src="${book.imageUrl}">
                     </a>
@@ -154,22 +145,15 @@
 
             <hr>
             <h6>Top Users
-                <span><img class="top-celeb"
-                           src="https://external-content.duckduckgo.com/iu/?u=https%3A%2F%2Fcdn3.iconfinder.com%2Fdata%2Ficons%2Fobject-emoji%2F50%2FCelebration-512.png&f=1&nofb=1"></span>
+                <span class="fa fa-trophy top-celeb" aria-hidden="true"></span>
             </h6>
             <div class="top-users">
                 <ol>
-                    <div class="user-name" th:each="reader: ${topUsersByBooksRead}">
-                        <li>
-                            <img alt="Generic placeholder image"
-                                 class="img-topUser"
-                                 th:src="@{/img/avatar.svg}"
-                                 width="62">
-                            <a th:href="@{'/user/' + ${reader.id}}"><span th:text="${reader.name}"></span> </a>
-                            <span
-                                    th:text=" ' has read: ' + ${reader.booksRead} + ' book(s)'"></span>
-                        </li>
-                    </div>
+                    <li class="user-name" th:each="reader: ${topUsersByBooksRead}">
+                        <img alt="" class="img-topUser" th:src="@{/img/avatar.svg}" width="62">
+                        <a th:href="@{'/user/' + ${reader.id}}"><span th:text="${reader.name}"></span> </a>
+                        <span th:text=" ' has read: ' + ${reader.booksRead} + ' book(s)'"></span>
+                    </li>
                 </ol>
             </div>
         </div>
@@ -203,8 +187,7 @@
                                                                            th:src="${book.imageUrl}" width="180px"/> </a>
                     </td>
                     <td class="wishlist-title" th:text="${book.bookTitle}"/>
-                    <td><span class="small text-muted text-uppercase mb-2" th:each="a, iterStat : ${book.authorInBooks}"
-                              th:text="!${iterStat.last} ? ${a} + ', ': ${a}"></span></td>
+                    <td><span class="small text-muted text-uppercase mb-2" th:text="${#strings.listJoin(book.authorInBooks.![name], ', ')}"></span></td>
                     <!-- same short description as the wishlist (theme.css .wishlist-desc) -->
                     <td>
                         <div class="wishlist-desc" th:text="${book.description}"></div>
@@ -218,7 +201,7 @@
         </div>
     </div>
     <hr>
-    <li th:unless="${isAdmin}"><a th:href="@{/}"> Explore</a> for a similar book.</li>
+    <p th:unless="${isAdmin}"><a th:href="@{/}">Explore</a> for a similar book.</p>
 </div>
 
 

@@ -2,16 +2,8 @@
 <html xmlns:th="http://www.thymeleaf.org"
       xmlns="http://www.w3.org/1999/html">
 <head>
-    <meta charset="ISO-8859-1">
+    <th:block th:replace="~{fragments/head :: assets}"></th:block>
     <title th:text="${book.bookTitle} + ' · Virtual Bookshelf'"></title>
-
-    <link href='https://fonts.googleapis.com/css?family=Roboto:400,100,300,700' rel='stylesheet' type='text/css'>
-    <link rel="stylesheet" type="text/css"
-          href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css">
-    <link rel="stylesheet" type="text/css" th:href="@{/css/style.css}">
-    <link rel="stylesheet" type="text/css" th:href="@{/css/theme.css}">
-    <link rel="icon" type="image/svg+xml" th:href="@{/img/logo.svg}">
-
 </head>
 <body>
 <div th:insert="~{fragments/header :: header}"></div>
@@ -44,8 +36,7 @@
         <div class="col-md-6">
             <div id="bookInfoBlock">
             <h5 th:text="${book.bookTitle}"></h5>
-            <span class="small text-muted text-uppercase mb-2" th:each="a, iterStat : ${book.authorInBooks}"
-                  th:text="!${iterStat.last} ? ${a} + ', ': ${a}"></span>
+            <span class="small text-muted text-uppercase mb-2" th:text="${#strings.listJoin(book.authorInBooks.![name], ', ')}"></span>
 
             <div id="bookDescriptionPanel" class="book-description-panel">
                 <p class="pt-1" th:utext="${book.description}"></p>
@@ -59,7 +50,7 @@
                     <tbody>
                     <tr>
                         <th class="pl-0 w-25" scope="row"><strong>Genres</strong></th>
-                        <td><span th:each="a, iterStat : ${book.genresInBooks}" th:text="!${iterStat.last} ? ${a} + ', ': ${a}"/>
+                        <td><span th:text="${#strings.listJoin(book.genresInBooks.![toString()], ', ')}"/>
                         </td>
                     </tr>
                     <tr>
@@ -72,8 +63,6 @@
                         <td th:if="${averageRating}"
                             th:text="${#numbers.formatDecimal(averageRating, 1, 1, 'POINT')} + ' / 5'"/>
                         <td th:unless="${averageRating}"><span>No ratings yet</span></td>
-
-                        </td>
                     </tr>
                     <tr>
                         <th class="pl-0 w-25" scope="row"><strong>Year</strong></th>
@@ -98,26 +87,26 @@
                 <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
 
 
-                    <form class="ajax-stay-form" th:action="@{/book-progress/add-to-read}" th:object="${book}"
+                    <form class="ajax-stay-form" th:action="@{/book-progress/add-to-read}"
                           method="POST">
                         <input type="hidden" th:value="${book.id}" name="id"/>
                         <input type="hidden" th:value="${book.pages}" name="pages"/>
                         <button type="submit" class="dropdown-item">Read</button>
                     </form>
 
-                    <form class="ajax-stay-form" th:action="@{/book-progress/add-to-currently-reading}" th:object="${book}"
+                    <form class="ajax-stay-form" th:action="@{/book-progress/add-to-currently-reading}"
                           method="POST">
                         <input type="hidden" th:value="${book.id}" name="id"/>
                         <button type="submit" class="dropdown-item">Currently reading</button>
                     </form>
 
-                    <form class="ajax-stay-form" th:action="@{/book-progress/add-to-wishlist}" th:object="${book}"
+                    <form class="ajax-stay-form" th:action="@{/book-progress/add-to-wishlist}"
                           method="POST">
                         <input type="hidden" th:value="${book.id}" name="id"/>
                         <button type="submit" class="dropdown-item">Add to wishlist</button>
                     </form>
 
-                    <form class="ajax-stay-form" th:action="@{/book-progress/reset-progress}" th:object="${book}" th:if="${bookState.tracked}"
+                    <form class="ajax-stay-form" th:action="@{/book-progress/reset-progress}" th:if="${bookState.tracked}"
                           method="POST">
                         <input type="hidden" th:value="${book.id}" name="id"/>
                         <button type="submit" class="dropdown-item">Reset progress</button>
@@ -143,13 +132,13 @@
                             <input class="form-control-sm w-25" id="form1Example1" maxlength="4"
                                    th:field="*{progressPage}" th:placeholder="${progressPage}" type="number"/>
                             <label class="form-label ml-1" for="form1Example1"
-                                   th:text="@{' out of ' + ${book.pages}}"></label>
+                                   th:text="|out of ${book.pages}|"></label>
                             <input style="display: none" type="submit"/>
                         </div>
                     </form>
 
                     <div class="dropdown-divider"></div>
-                    <form class="ajax-stay-form" th:action="@{/book-progress/add-to-read}" th:object="${book}"
+                    <form class="ajax-stay-form" th:action="@{/book-progress/add-to-read}"
                           method="POST">
                         <input type="hidden" th:value="${book.id}" name="id"/>
                         <input type="hidden" th:value="${book.pages}" name="pages"/>
@@ -157,18 +146,13 @@
                     </form>
                 </div>
             </div>
-            <div class="dropdown-btn" th:unless="${bookState.currentlyReading}">
-                <input type="hidden">
-            </div>
             <hr>
 
             <div class="progress" th:if="${bookState.readingOrRead and !isPreview}">
                 <div class="progress-bar bg-warning"
-                     th:style="'width:' + @{${percentageRead}} + '%;'"
+                     th:style="'width:' + ${percentageRead} + '%;'"
                      th:text="${percentageRead} + '% done'">
                 </div>
-            </div>
-            <div class="table-responsive mb-2">
             </div>
         </div>
     </div>
@@ -185,7 +169,7 @@
 
         <li class="nav-item">
             <a class="nav-link" id="reviews-tab" data-toggle="tab" href="#reviews" role="tab" aria-controls="reviews"
-               aria-selected="false" th:text="@{'Reviews (' + ${numberOfRatings} + ')'}"></a>
+               aria-selected="false" th:text="|Reviews (${numberOfRatings})|"></a>
         </li>
     </ul>
     <div class="tab-content" id="advancedTabContent">
@@ -201,27 +185,22 @@
             <div class="media mt-3 mb-4" th:each="feedback:${feedbacks}">
                 <img class="d-flex mr-3 z-depth-1"
                      th:src="@{/img/avatar.svg}"
-                     width="62" alt="Generic placeholder image">
+                     width="62" alt="">
                 <div class="media-body">
                     <div class="d-sm-flex justify-content-between">
                         <p class="mt-1 mb-2">
                             <a th:href="@{'/user/' + ${feedback.user.id}}">
-                                <strong th:text="@{${feedback.user.name} + ' ' + ${feedback.user.lastName}}"></strong>
+                                <strong th:text="|${feedback.user.name} ${feedback.user.lastName}|"></strong>
                             </a>
                             <span th:if="${feedback.rating}"><span> rated: </span>
-                                <span th:text="@{${feedback.rating} + ' / 5'}"></span></span>
+                                <span th:text="|${feedback.rating} / 5|"></span></span>
                             <span> on </span><span th:text="${feedback.date}"></span>
                         </p>
                         <div th:if="${isAdmin or (loggedUserId==feedback.user.id)}">
-                            <form class="ajax-stay-form" method="POST" th:action="@{'/bookdetails/deletereview'}"
-                                  th:object="${feedbackkey}">
-                                <input id="userId" name="userId" th:value="${feedback.user.id}"
-                                       type="hidden"/>
-                                <input id="bookId" name="bookId" th:value="${feedback.book.id}"
-                                       type="hidden"/>
-                                <button class="btn btn-danger btn-sm" data-target="#deleteReviewWindow"
-                                        data-toggle="modal"
-                                        type="submit">Delete review
+                            <form class="ajax-stay-form" method="POST" th:action="@{/bookdetails/deletereview}">
+                                <input name="userId" th:value="${feedback.user.id}" type="hidden"/>
+                                <input name="bookId" th:value="${feedback.book.id}" type="hidden"/>
+                                <button class="btn btn-danger btn-sm" type="submit">Delete review
                                 </button>
                             </form>
                         </div>
