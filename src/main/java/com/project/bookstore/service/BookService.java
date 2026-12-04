@@ -24,5 +24,5 @@ public interface BookService {
 
     Set<Book> findSuggestions(String keyword);
 
-    Set<Book> getStatelessBooksByUserId(Long userId);
+    List<Book> getStatelessBooksByUserId(Long userId);
 }
