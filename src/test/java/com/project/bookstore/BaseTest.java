@@ -4,7 +4,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
-import org.testcontainers.containers.MySQLContainer;
+import org.testcontainers.mysql.MySQLContainer;
 
 import java.time.LocalDate;
 
@@ -32,8 +32,8 @@ public abstract class BaseTest {
     public final static LocalDate LOCAL_DATE = LocalDate.ofYearDay(2021, 6);
     public final static long HISTORY_GENRE_ID = 1;
 
-    protected static final MySQLContainer<?> MYSQL =
-            new MySQLContainer<>("mysql:8.0")
+    protected static final MySQLContainer MYSQL =
+            new MySQLContainer("mysql:8.0")
                     .withDatabaseName("bookstore_test")
                     .withUsername("bookstore")
                     .withPassword("bookstore")
