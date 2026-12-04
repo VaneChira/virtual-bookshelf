@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- One book on a My Books shelf: cover, title and, for books being read, how far along the user is
+     (readingProgress: book id -> percent). Used by every tab of mybooks.html. -->
+<div th:fragment="shelfBook(book)" class="row-books shelf-book">
+    <a th:href="@{'/bookdetails/' + ${book.id}}" class="col-md-4">
+        <img th:src="${book.imageUrl}" height="200px" width="130px" class="img-fluid rounded">
+    </a>
+    <a class="shelf-book-title" th:href="@{'/bookdetails/' + ${book.id}}" th:text="${book.bookTitle}"></a>
+    <div class="mini-progress" th:if="${readingProgress.containsKey(book.id)}"
+         th:with="pct=${readingProgress.get(book.id)}">
+        <div class="mini-progress-track">
+            <div class="mini-progress-fill" th:style="'width:' + ${pct} + '%'"></div>
+        </div>
+        <span class="mini-progress-label" th:text="${pct} + '%'"></span>
+    </div>
+</div>
+</body>
+</html>

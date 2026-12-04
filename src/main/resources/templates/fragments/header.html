@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
-      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity3" xmlns="http://www.w3.org/1999/html">
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" xmlns="http://www.w3.org/1999/html">
 
 <body>
 
@@ -17,7 +17,7 @@
                     <div class="form-group d-flex">
                         <input type="text" name="keyword" id="keyword" th:value="${keyword}" class="form-control pl-3"
                                placeholder="Search" autocomplete="off">
-                        <button type="submit" placeholder="" class="form-control search"><span class="fa fa-search"></span>
+                        <button type="submit" class="form-control search"><span class="fa fa-search"></span>
                         </button>
                     </div>
                 </form>
@@ -64,10 +64,9 @@
                                     <img th:src="@{/img/avatar.svg}" alt="Account menu">
                                 </a>
                                 <ul class="dropdown-menu" role="menu" aria-labelledby="imageDropdown">
-                                    <li class="dropdown-item" th:unless="${isAdmin}"><a class="dropdown-item"
-                                                                 th:href="@{'/user/' + ${loggedUserId}}">My Profile</a>
-                                    <li class="dropdown-item"><a th:href="@{/logout}" class="dropdown-item">Logout</a>
-                                    </li>
+                                    <li th:unless="${isAdmin}"><a class="dropdown-item"
+                                                                 th:href="@{'/user/' + ${loggedUserId}}">My Profile</a></li>
+                                    <li><a th:href="@{/logout}" class="dropdown-item">Logout</a></li>
                                 </ul>
                             </div>
                         </div>

@@ -2,13 +2,8 @@
 <html xmlns:th="http://www.thymeleaf.org"
       xmlns="http://www.w3.org/1999/html">
 <head>
-    <meta charset="ISO-8859-1">
+    <th:block th:replace="~{fragments/head :: assets}"></th:block>
     <title>Admin dashboard · Virtual Bookshelf</title>
-    <link href='https://fonts.googleapis.com/css?family=Roboto:400,100,300,700' rel='stylesheet' type='text/css'>
-    <link rel="stylesheet" type="text/css" href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css">
-    <link rel="stylesheet" type="text/css" th:href="@{/css/style.css}">
-    <link rel="stylesheet" type="text/css" th:href="@{/css/theme.css}">
-    <link rel="icon" type="image/svg+xml" th:href="@{/img/logo.svg}">
     <style>
         /* Theme accent color (var(--vb-accent)), scoped to this page only — Bootstrap's default
            blue is used by .btn-primary/.pagination elsewhere too (e.g. bookdetails.html's
@@ -165,12 +160,10 @@
                     </td>
                     <td th:text="${book.bookTitle}"/>
                     <td>
-                        <span class="small text-muted text-uppercase mb-2" th:each="a, iterStat : ${book.authorInBooks}"
-                              th:text="!${iterStat.last} ? ${a} + ', ': ${a}"></span>
+                        <span class="small text-muted text-uppercase mb-2" th:text="${#strings.listJoin(book.authorInBooks?.![name], ', ')}"></span>
                     </td>
                     <td>
-                        <span th:each="g, iterStat : ${book.genresInBooks}"
-                              th:text="!${iterStat.last} ? ${g} + ', ': ${g}"></span>
+                        <span th:text="${#strings.listJoin(book.genresInBooks?.![toString()], ', ')}"></span>
                     </td>
                     <td th:text="${book.pages}"/>
                     <td>
