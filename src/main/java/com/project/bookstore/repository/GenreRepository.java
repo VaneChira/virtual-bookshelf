@@ -10,11 +10,11 @@ import java.util.Set;
 
 @Repository
 public interface GenreRepository extends JpaRepository<Genre, Long> {
-    @Query(value = "SELECT * FROM genres g\n" +
+    @Query(value = "SELECT DISTINCT g.* FROM genres g\n" +
             "INNER JOIN genres_in_books gib\n" +
             "ON g.id = gib.genre_id\n" +
             "INNER JOIN book b\n" +
-            "ON b.id = gib.book_id;\n", nativeQuery = true)
+            "ON b.id = gib.book_id", nativeQuery = true)
     Set<Genre> getAllUsedGenres();
 
     Genre findByType(String type);

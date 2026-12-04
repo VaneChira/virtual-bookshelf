@@ -3,6 +3,7 @@ package com.project.bookstore.ITs.cloudinaryIT;
 import com.project.bookstore.controller.rest.BookRestController;
 import com.project.bookstore.controller.advice.GlobalModelAttributes;
 import com.project.bookstore.security.PasswordEncoderConfiguration;
+import com.project.bookstore.security.SecurityConfiguration;
 import com.project.bookstore.security.UserSecurityService;
 import com.project.bookstore.service.BookService;
 import com.project.bookstore.service.CloudinaryService;
@@ -38,9 +39,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         excludeFilters = @ComponentScan.Filter(
                 type = FilterType.ASSIGNABLE_TYPE, classes = GlobalModelAttributes.class))
 @AutoConfigureMockMvc(addFilters = false)
-// SecurityConfiguration now takes BCryptPasswordEncoder as a constructor arg, sourced from
-// PasswordEncoderConfiguration; @WebMvcTest doesn't scan that config class on its own.
-@Import(PasswordEncoderConfiguration.class)
+// SecurityConfiguration must be imported explicitly since Spring Boot 3 (@WebMvcTest only picked it up
+// while it extended WebSecurityConfigurerAdapter); it brings @EnableMethodSecurity, which enforces the
+// @PreAuthorize below. It takes BCryptPasswordEncoder as a constructor arg, from PasswordEncoderConfiguration.
+@Import({PasswordEncoderConfiguration.class, SecurityConfiguration.class})
 // upload-cover is now @PreAuthorize("hasRole('ADMIN')"); that's enforced by a method
 // interceptor independent of the (disabled) filter chain, so it still needs a principal.
 @WithMockUser(authorities = "ROLE_ADMIN")
@@ -55,7 +57,7 @@ class CloudinaryControllerIntegrationTest {
     @MockBean
     private BookService bookService;
 
-    // SecurityConfiguration is picked up by @WebMvcTest and needs this collaborator.
+    // SecurityConfiguration (imported above) needs this collaborator.
     @MockBean
     private UserSecurityService userSecurityService;
 

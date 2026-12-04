@@ -22,7 +22,7 @@ public interface BookRepository extends JpaRepository<Book, Long> {
             "WHERE b.book_title LIKE %:keyword% OR a.name LIKE %:keyword% LIMIT 5", nativeQuery = true)
     Set<Book> findSuggestions(String keyword);
 
-    @Query(value = "SELECT * from book b\n" +
+    @Query(value = "SELECT b.* FROM book b\n" +
             "INNER JOIN genres_in_books gib\n" +
             "ON b.id = gib.book_id\n" +
             "INNER JOIN genres g\n" +
@@ -30,22 +30,22 @@ public interface BookRepository extends JpaRepository<Book, Long> {
             "WHERE g.type=:genre AND b.id!=:bookId LIMIT 5", nativeQuery = true)
     List<Book> relatedBooksBasedOnGender(Long bookId, String genre);
 
-    @Query(value = "SELECT * FROM book b\n" +
+    @Query(value = "SELECT b.* FROM book b\n" +
             "INNER JOIN user_book ub ON b.id=ub.book_id " +
             "WHERE ub.book_state=1 AND ub.user_id=:userId", nativeQuery = true)
     List<Book> findAllWishlistByUser(Long userId);
 
-    @Query(value = "SELECT * FROM book b\n" +
+    @Query(value = "SELECT b.* FROM book b\n" +
             "INNER JOIN user_book ub ON b.id=ub.book_id " +
             "WHERE ub.book_state=2 AND ub.user_id=:userId", nativeQuery = true)
     List<Book> findAllCurrentlyReadingByUser(Long userId);
 
-    @Query(value = "SELECT * FROM book b\n" +
+    @Query(value = "SELECT b.* FROM book b\n" +
             "INNER JOIN user_book ub ON b.id=ub.book_id " +
             "WHERE ub.book_state=3 AND ub.user_id=:userId", nativeQuery = true)
     List<Book> findAllReadByUser(Long userId);
 
-    @Query(value = "SELECT * FROM book b\n" +
+    @Query(value = "SELECT b.* FROM book b\n" +
             "INNER JOIN user_book ub ON b.id=ub.book_id " +
             "WHERE (ub.book_state=2 OR ub.book_state=3) AND ub.user_id=:userId", nativeQuery = true)
     List<Book> findAllCurrentlyReadingAndReadByUser(Long userId);

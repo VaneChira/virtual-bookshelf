@@ -3,6 +3,7 @@ package com.project.bookstore.ITs.bookIT;
 import com.project.bookstore.controller.rest.BookRestController;
 import com.project.bookstore.controller.advice.GlobalModelAttributes;
 import com.project.bookstore.security.PasswordEncoderConfiguration;
+import com.project.bookstore.security.SecurityConfiguration;
 import com.project.bookstore.security.UserSecurityService;
 import com.project.bookstore.service.BookService;
 import com.project.bookstore.service.CloudinaryService;
@@ -38,7 +39,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebMvcTest(controllers = BookRestController.class,
         excludeFilters = @ComponentScan.Filter(
                 type = FilterType.ASSIGNABLE_TYPE, classes = GlobalModelAttributes.class))
-@Import(PasswordEncoderConfiguration.class)
+// SecurityConfiguration must be imported explicitly: @WebMvcTest only picks up security classes
+// that extend WebSecurityConfigurerAdapter (gone since Spring Boot 3). Without it the slice falls
+// back to Boot's default security, where any logged-in user may do anything.
+@Import({PasswordEncoderConfiguration.class, SecurityConfiguration.class})
 class BookRestControllerAuthorizationIntegrationTest {
 
     @Autowired
@@ -50,7 +54,7 @@ class BookRestControllerAuthorizationIntegrationTest {
     @MockBean
     private CloudinaryService cloudinaryService;
 
-    // SecurityConfiguration is picked up by @WebMvcTest and needs these collaborators.
+    // SecurityConfiguration (imported above) needs these collaborators.
     @MockBean
     private UserSecurityService userSecurityService;
 
