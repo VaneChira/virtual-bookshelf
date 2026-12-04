@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.FilterType;
 import org.springframework.context.annotation.Import;
@@ -41,7 +41,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc(addFilters = false)
 // SecurityConfiguration must be imported explicitly since Spring Boot 3 (@WebMvcTest only picked it up
 // while it extended WebSecurityConfigurerAdapter); it brings @EnableMethodSecurity, which enforces the
-// @PreAuthorize below. It takes BCryptPasswordEncoder as a constructor arg, from PasswordEncoderConfiguration.
+// @PreAuthorize below. PasswordEncoderConfiguration supplies the encoder Spring Security's login uses.
 @Import({PasswordEncoderConfiguration.class, SecurityConfiguration.class})
 // upload-cover is now @PreAuthorize("hasRole('ADMIN')"); that's enforced by a method
 // interceptor independent of the (disabled) filter chain, so it still needs a principal.
@@ -51,19 +51,19 @@ class CloudinaryControllerIntegrationTest {
     @Autowired
     private MockMvc mockMvc;
 
-    @MockBean
+    @MockitoBean
     private CloudinaryService cloudinaryService;
 
-    @MockBean
+    @MockitoBean
     private BookService bookService;
 
-    // SecurityConfiguration (imported above) needs this collaborator.
-    @MockBean
+    // The app's UserDetailsService; Spring Security's login is built from it (mocked: no DB in this slice).
+    @MockitoBean
     private UserSecurityService userSecurityService;
 
-    // SecurityConfiguration also needs this since it now takes it as a constructor arg;
+    // SecurityConfiguration takes this as a constructor arg;
     // filters are disabled here so it's never actually invoked.
-    @MockBean
+    @MockitoBean
     private AuthenticationSuccessHandler authenticationSuccessHandler;
 
     @Test

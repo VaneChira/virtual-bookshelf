@@ -8,7 +8,7 @@ import com.project.bookstore.service.CloudinaryService;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.mock.web.MockMultipartFile;
 
 import java.io.IOException;
@@ -24,7 +24,7 @@ import static org.mockito.Mockito.when;
 /**
  * Full-context integration test: proves the real Spring application context wires
  * {@code CloudinaryConfig} -> {@link Cloudinary} -> {@link CloudinaryService} together.
- * Only the Cloudinary SDK's outbound HTTP call is stubbed via {@code @MockBean Cloudinary};
+ * Only the Cloudinary SDK's outbound HTTP call is stubbed via {@code @MockitoBean Cloudinary};
  * everything else (component scan, DI, property binding) is the real thing.
  * <p>
  * Inherits the shared Testcontainers MySQL instance from {@link BaseTest}.
@@ -34,7 +34,7 @@ class CloudinaryServiceIntegrationTest extends BaseTest {
     @Autowired
     private CloudinaryService cloudinaryService;
 
-    @MockBean
+    @MockitoBean
     private Cloudinary cloudinary;
 
     @Test
