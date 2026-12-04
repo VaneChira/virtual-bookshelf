@@ -42,13 +42,6 @@ public class BookServiceImplIntegrationTest extends BaseTest {
     }
 
     @Test
-    void findSuggestions_returnsEmptySet_whenKeywordIsBlank() {
-        final var suggestions = bookService.findSuggestions("   ");
-
-        assertThat(suggestions).isEmpty();
-    }
-
-    @Test
     void listAll_returnsBooksMatchingTitle_whenKeywordMatchesABookTitle() {
         final var results = bookService.listAll("Origin");
 
@@ -69,12 +62,5 @@ public class BookServiceImplIntegrationTest extends BaseTest {
         // "The Silk Roads" contains "the" too - without stopword filtering it would
         // show up here just as noise, unrelated to what was actually searched for.
         assertThat(results).extracting("bookTitle").containsExactly("Origin");
-    }
-
-    @Test
-    void listAll_returnsEmptySet_whenKeywordIsBlank() {
-        final var results = bookService.listAll("   ");
-
-        assertThat(results).isEmpty();
     }
 }

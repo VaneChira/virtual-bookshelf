@@ -10,6 +10,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.test.util.ReflectionTestUtils;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 /**
  * {@link AdminBootstrapRunner} is excluded from the "test" profile (it needs
  * admin.bootstrap.* properties that don't exist there), so it's never a Spring bean
@@ -38,12 +40,12 @@ public class AdminBootstrapRunnerIntegrationTest extends BaseTest {
         try {
             runner.run();
             final var createdAdmin = userRepository.findByEmail(ADMIN_EMAIL);
-            assert (createdAdmin != null);
-            assert (createdAdmin.getRoles().iterator().next().getName().equals(RoleName.ROLE_ADMIN));
+            assertThat(createdAdmin).isNotNull();
+            assertThat(createdAdmin.getRoles().iterator().next().getName()).isEqualTo(RoleName.ROLE_ADMIN);
 
             runner.run();
             final var afterSecondRun = userRepository.findByEmail(ADMIN_EMAIL);
-            assert (afterSecondRun.getId().equals(createdAdmin.getId()));
+            assertThat(afterSecondRun.getId()).isEqualTo(createdAdmin.getId());
         } finally {
             final var admin = userRepository.findByEmail(ADMIN_EMAIL);
             if (admin != null) {

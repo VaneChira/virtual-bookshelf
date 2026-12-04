@@ -13,9 +13,8 @@ import static org.assertj.core.api.Assertions.assertThat;
  * {@code user_book.book_state} stores them, so 0/1/2/3 are a persisted contract, not
  * an implementation detail. Asserting them via {@code getCode()} would make the test
  * self-consistent and therefore blind — which is exactly how a renumbering of
- * CURRENTLY_READING and READ slipped through once already, since the only other
- * assertions on this mapping (BookIntegrationTest) compare a written value against
- * the same expression that wrote it.
+ * CURRENTLY_READING and READ slipped through once already, since other tests
+ * compared a written value against the same expression that wrote it.
  */
 class BookStateEnumUnitTest {
 

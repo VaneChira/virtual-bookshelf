@@ -14,6 +14,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.Set;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -78,7 +79,7 @@ public class BookDeletionIntegrationTest extends BaseTest {
             mockMvc.perform(delete("/api/books/deleteBookById/" + savedBook.getId()).with(csrf()))
                     .andExpect(status().isOk());
 
-            assert (bookRepository.findById(savedBook.getId()).isEmpty());
+            assertThat(bookRepository.findById(savedBook.getId())).isEmpty();
         } finally {
             if (bookRepository.existsById(savedBook.getId())) {
                 bookRepository.deleteById(savedBook.getId());
@@ -106,7 +107,7 @@ public class BookDeletionIntegrationTest extends BaseTest {
             mockMvc.perform(delete("/api/books/deleteBookById/" + savedBook.getId()).with(csrf()))
                     .andExpect(status().isOk());
 
-            assert (bookRepository.findById(savedBook.getId()).isEmpty());
+            assertThat(bookRepository.findById(savedBook.getId())).isEmpty();
         } finally {
             if (bookRepository.existsById(savedBook.getId())) {
                 bookRepository.deleteById(savedBook.getId());
@@ -141,7 +142,7 @@ public class BookDeletionIntegrationTest extends BaseTest {
                     .andExpect(status().is3xxRedirection())
                     .andExpect(redirectedUrl("/admin"));
 
-            assert (bookRepository.findById(savedBook.getId()).isEmpty());
+            assertThat(bookRepository.findById(savedBook.getId())).isEmpty();
         } finally {
             if (bookRepository.existsById(savedBook.getId())) {
                 bookRepository.deleteById(savedBook.getId());

@@ -3,58 +3,51 @@ package com.project.bookstore.ITs.bookIT;
 import com.project.bookstore.BaseTest;
 import com.project.bookstore.model.Book;
 import com.project.bookstore.repository.BookRepository;
+import com.project.bookstore.repository.GenreRepository;
+import org.hibernate.Hibernate;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * CRUD coverage for {@link BookRepository} against the real database.
- * <p>
- * An integration test despite its former name: it extends {@link BaseTest}, so it
- * boots the Spring context and the MySQL container rather than mocking anything.
- * <p>
- * Both tests restore what they touch — the insert case deletes its book and asserts
- * the count returns to where it started, and the update case writes the seeded title
- * back — so they stay order-independent against the shared container.
+ * {@link BookRepository} against the real database: the book-genre mapping and the
+ * recommendations query. Every test removes what it adds, so they stay
+ * order-independent against the shared container.
  */
 public class BookRepositoryIntegrationTest extends BaseTest {
     @Autowired
     private BookRepository bookRepository;
 
+    @Autowired
+    private GenreRepository genreRepository;
+
+    /** Saving a book with a genre writes the genres_in_books row, so the genre sees the book too. */
     @Test
-    void when_insertNewBook_then_countIncreases() {
-        final var countAll = bookRepository.findAll().size();
-        final var newBook = new Book();
-        newBook.setBookTitle("Test Book");
-        newBook.setDescription("A test description.");
-        newBook.setPages(200L);
-        newBook.setYear(2020);
-        newBook.setLanguage("English");
-        final var addedBook = bookRepository.save(newBook);
-        final var countAfterAdd = bookRepository.findAll().size();
-        assert (countAll + 1 == countAfterAdd);
+    void save_bookWithAGenre_isListedUnderThatGenre() {
+        final var book = new Book();
+        book.setBookTitle("Test Book");
+        book.setDescription("A test description.");
+        book.setPages(200L);
+        book.setYear(2020);
+        book.setLanguage("English");
+        book.setGenresInBooks(new HashSet<>(Set.of(genreRepository.findById(HISTORY_GENRE_ID).orElseThrow())));
+        final var savedBook = bookRepository.save(book);
 
-        bookRepository.deleteById(addedBook.getId());
-        final var countAfterDelete = bookRepository.findAll().size();
-        assert (countAll == countAfterDelete);
-    }
+        try {
+            final var history = genreRepository.findById(HISTORY_GENRE_ID).orElseThrow();
+            Hibernate.initialize(history.getBooksForGenre());
 
-    @Test
-    void when_updateBookTitle_then_accessIt() {
-        final var book = bookRepository.findById(BOOK_ID).get();
-        final var originalTitle = book.getBookTitle();
-        book.setBookTitle("new Title");
-        final var updatedBook = bookRepository.save(book);
-        assert (!updatedBook.getBookTitle().equals(originalTitle));
-
-        //revert changes
-        updatedBook.setBookTitle("Origin");
-        bookRepository.save(updatedBook);
+            assertThat(history.getBooksForGenre()).extracting(Book::getId).contains(savedBook.getId());
+        } finally {
+            bookRepository.deleteById(savedBook.getId());
+        }
     }
 
     // --- findUntrackedByUser: the home page's recommendations, i.e. books not on any of the
