@@ -78,4 +78,35 @@ public class Book {
                 ", language='" + language + '\'' +
                 '}';
     }
+
+    /**
+     * Two books are equal when they are the same database row, i.e. have the same id.
+     * <p>
+     * Only the id is compared: the other fields can change, and authorInBooks/genresInBooks are
+     * lazy, so touching them here would run extra queries (or throw outside a session).
+     * {@code instanceof} and {@code other.getId()} keep this working for Hibernate proxies,
+     * which are subclasses whose fields stay empty. A book not saved yet (id null) is only
+     * equal to itself.
+     */
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof Book)) {
+            return false;
+        }
+        final Book other = (Book) o;
+        return id != null && id.equals(other.getId());
+    }
+
+    /**
+     * Constant on purpose: the id is null until the first save and set afterwards, so a hash
+     * built from it would change while the book sits in a HashSet, and the set could no
+     * longer find it.
+     */
+    @Override
+    public int hashCode() {
+        return Book.class.hashCode();
+    }
 }
