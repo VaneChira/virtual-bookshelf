@@ -65,7 +65,8 @@ class AdminAuthorRestControllerIntegrationTest {
         author.setDescription("Author of Origin.");
         when(authorRepository.findByName("Dan Brown")).thenReturn(author);
 
-        mockMvc.perform(get("/admin/authors/bio").param("name", "  Dan Brown "))
+        // the name is normalized like on save: trimmed, double spaces collapsed
+        mockMvc.perform(get("/admin/authors/bio").param("name", "  Dan   Brown "))
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.TEXT_PLAIN))
                 .andExpect(content().string("Author of Origin."));

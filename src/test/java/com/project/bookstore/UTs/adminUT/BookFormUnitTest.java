@@ -89,6 +89,22 @@ class BookFormUnitTest {
         assertThat(form.genreNameList()).isEmpty();
     }
 
+    @Test
+    void nameLists_collapseSpaces_andTreatNamesDifferingOnlyInCaseAsOne_keepingTheFirstSpelling() {
+        final var form = new BookForm();
+        form.setAuthorNames("Dan  Brown , dan brown, DAN BROWN,Colleen Hoover");
+        form.setGenreNames("History, history ,  Mystery");
+
+        assertThat(form.authorNameList()).containsExactly("Dan Brown", "Colleen Hoover");
+        assertThat(form.genreNameList()).containsExactly("History", "Mystery");
+    }
+
+    @Test
+    void normalizeName_trimsAndCollapsesSpaces() {
+        assertThat(BookForm.normalizeName("  Dan   Brown ")).isEqualTo("Dan Brown");
+        assertThat(BookForm.normalizeName(null)).isEmpty();
+    }
+
     private static Author author(String name, String bio) {
         final var author = new Author();
         author.setName(name);

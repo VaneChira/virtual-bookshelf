@@ -10,7 +10,9 @@ import lombok.Setter;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 
 import static java.lang.String.join;
 import static java.util.Arrays.stream;
@@ -86,7 +88,7 @@ public class BookForm {
                 .toList();
     }
 
-    /** The author names typed in Author(s): split on commas, trimmed, no empties, no duplicates, in typed order. */
+    /** The author names typed in Author(s): split on commas, normalized, no empties, no duplicates (ignoring case), in typed order. */
     public List<String> authorNameList() {
         return splitNames(authorNames);
     }
@@ -96,14 +98,25 @@ public class BookForm {
         return splitNames(genreNames);
     }
 
+    /**
+     * An author name or genre as it is stored and looked up: trimmed, with runs of spaces collapsed to one,
+     * so "Dan Brown " and "Dan  Brown" are the same name as "Dan Brown". (Upper/lower case is ignored by
+     * the database when comparing, and splitNames treats names differing only in case as duplicates.)
+     */
+    public static String normalizeName(String name) {
+        return name == null ? "" : name.trim().replaceAll("\\s+", " ");
+    }
+
+    // keeps the first spelling of names that differ only in case ("Dan Brown, dan brown" is one author)
     private static List<String> splitNames(String commaSeparated) {
         if (commaSeparated == null || commaSeparated.isBlank()) {
             return of();
         }
-        return stream(commaSeparated.split(","))
-                .map(String::trim)
+        final var byLowerCase = new LinkedHashMap<String, String>();
+        stream(commaSeparated.split(","))
+                .map(BookForm::normalizeName)
                 .filter(name -> !name.isEmpty())
-                .distinct()
-                .toList();
+                .forEach(name -> byLowerCase.putIfAbsent(name.toLowerCase(Locale.ROOT), name));
+        return List.copyOf(byLowerCase.values());
     }
 }

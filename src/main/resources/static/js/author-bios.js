@@ -2,13 +2,15 @@
  * Admin book form: one "Bio for <author>" box per name typed into Author(s).
  *
  * - Boxes are added/removed as the names change; a box keeps what was typed in it.
- * - Names are split exactly like BookForm.authorNameList() (comma, trim, no empties,
- *   no duplicates, same order), because the server matches the submitted bios to the names by
- *   position. The boxes are named authorBios[0], authorBios[1]... in that order (indexed names,
+ * - Names are split exactly like BookForm.authorNameList() (comma, trim, spaces collapsed, no empties,
+ *   no duplicates ignoring case, same order), because the server matches the submitted bios to the
+ *   names by position. The boxes are named authorBios[0], authorBios[1]... in that order (indexed names,
  *   so Spring binds each bio as one value even when it contains commas).
  * - For a name with no box yet, the existing author's bio is looked up
  *   (GET <data-lookup-url>?name=...: 200 = bio as plain text, 404 = new author) and filled in,
  *   unless the admin has already started typing in that box.
+ * - For a new name, existing authors with a similar name are offered ("Did you mean Colleen Hoover?"),
+ *   to catch typos that would otherwise create a second author.
  */
 (function () {
     'use strict';
@@ -20,20 +22,81 @@
     }
 
     var lookupUrl = container.getAttribute('data-lookup-url');
+    var suggestionsList = document.getElementById('authorSuggestions');
+    var suggestUrl = suggestionsList ? suggestionsList.getAttribute('data-suggest-url') : null;
     var lookups = {}; // name -> Promise of the bio (null when the author doesn't exist)
     var debounceTimer;
 
+    // same as BookForm.normalizeName: trimmed, runs of spaces collapsed
+    function normalizeName(name) {
+        return name.trim().replace(/\s+/g, ' ');
+    }
+
+    // same as BookForm.splitNames: keeps the first spelling of names that differ only in case
     function splitNames(value) {
         var seen = {};
         return value.split(',')
-            .map(function (name) { return name.trim(); })
+            .map(normalizeName)
             .filter(function (name) {
-                if (!name || seen[name]) {
+                var key = name.toLowerCase();
+                if (!name || seen[key]) {
                     return false;
                 }
-                seen[name] = true;
+                seen[key] = true;
                 return true;
             });
+    }
+
+    // Existing authors whose name shares a word with this one (e.g. "Colleen Hover" -> "Colleen Hoover").
+    function similarAuthors(name) {
+        var longestWord = name.split(' ').reduce(function (longest, word) {
+            return word.length > longest.length ? word : longest;
+        }, '');
+        if (!suggestUrl || longestWord.length < 3) {
+            return Promise.resolve([]);
+        }
+        return fetch(suggestUrl + '?q=' + encodeURIComponent(longestWord), {headers: {'Accept': 'application/json'}})
+            .then(function (response) {
+                var type = response.headers.get('Content-Type') || '';
+                return response.ok && !response.redirected && type.indexOf('application/json') !== -1
+                    ? response.json() : [];
+            })
+            .then(function (names) {
+                return names.filter(function (other) { return other.toLowerCase() !== name.toLowerCase(); });
+            })
+            .catch(function () { return []; });
+    }
+
+    // Replaces one name in Author(s) with another; author-bios/author-suggestions then update from the input event.
+    function replaceName(oldName, newName) {
+        namesInput.value = namesInput.value.split(',')
+            .map(function (part) {
+                return normalizeName(part).toLowerCase() === oldName.toLowerCase() ? newName : normalizeName(part);
+            })
+            .filter(Boolean)
+            .join(', ');
+        namesInput.dispatchEvent(new Event('input', {bubbles: true}));
+    }
+
+    function offerSimilarAuthors(name, hint) {
+        similarAuthors(name).then(function (others) {
+            if (!others.length || !hint.isConnected) {
+                return;
+            }
+            hint.textContent = 'New author. Did you mean: ';
+            others.slice(0, 3).forEach(function (other, index) {
+                var button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'btn btn-link btn-sm p-0 align-baseline';
+                button.textContent = other;
+                button.addEventListener('click', function () { replaceName(name, other); });
+                if (index > 0) {
+                    hint.appendChild(document.createTextNode(', '));
+                }
+                hint.appendChild(button);
+            });
+            hint.appendChild(document.createTextNode('? Otherwise it will be added as a new author.'));
+        });
     }
 
     function existingBoxes() {
@@ -101,6 +164,7 @@
             }
             if (bio === null) {
                 hint.textContent = 'New author. Shared by all of their books.';
+                offerSimilarAuthors(name, hint);
             } else if (bio === '') {
                 hint.textContent = 'Existing author with no bio yet: please add one. It will be shared by all of their books.';
             } else {

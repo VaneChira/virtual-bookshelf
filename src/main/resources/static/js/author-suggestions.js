@@ -29,14 +29,14 @@
         if (end === -1) {
             end = value.length;
         }
-        return {start: start, end: end, text: value.slice(start, end).trim()};
+        return {start: start, end: end, text: value.slice(start, end).trim().replace(/\s+/g, ' ')};
     }
 
     function otherNames(part) {
         var before = input.value.slice(0, part.start);
         var after = input.value.slice(part.end);
         return (before + ',' + after).split(',')
-            .map(function (name) { return name.trim(); })
+            .map(function (name) { return name.trim().replace(/\s+/g, ' ').toLowerCase(); })
             .filter(Boolean);
     }
 
@@ -132,7 +132,9 @@
                 }
                 render(names.filter(function (name) {
                     // nothing to suggest if the name is already complete, or already in the field
-                    return name !== part.text && alreadyListed.indexOf(name) === -1;
+                    // compared ignoring case, like the server: "dan brown" is Dan Brown
+                    return name.toLowerCase() !== part.text.toLowerCase()
+                        && alreadyListed.indexOf(name.toLowerCase()) === -1;
                 }));
             })
             .catch(hide);
