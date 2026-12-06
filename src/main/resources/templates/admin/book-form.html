@@ -45,6 +45,10 @@
 
     <form id="bookForm" th:action="${book.id} == null ? @{/admin/books} : @{'/admin/books/' + ${book.id}}"
           method="post" enctype="multipart/form-data" th:object="${book}">
+        <!-- id: tells the validator this is an edit (no new cover needed); imageUrl: keeps the cover
+             preview when the form comes back with errors. Neither is used when saving. -->
+        <input type="hidden" th:field="*{id}"/>
+        <input type="hidden" th:field="*{imageUrl}"/>
 
         <div class="row">
             <div class="col-md-8">
@@ -59,24 +63,32 @@
                     <label class="control-label" for="authorNames">Author(s)</label>
                     <!-- suggestions of existing authors while typing (js/author-suggestions.js) -->
                     <div class="author-suggest-wrapper">
-                        <input id="authorNames" name="authorNames" class="form-control" required autocomplete="off"
-                               th:value="${book.authorInBooks != null ? #strings.listJoin(book.authorInBooks.![name], ', ') : ''}"
+                        <input class="form-control" required autocomplete="off" th:field="*{authorNames}"
                                placeholder="Comma-separated, e.g. Dan Brown, Veronica Roth"/>
                         <ul id="authorSuggestions" class="search-suggestions" role="listbox"
                             th:attr="data-suggest-url=@{/admin/authors/suggestions}"></ul>
                     </div>
-                    <span class="text-danger" th:if="${#fields.hasErrors('authorInBooks')}" th:errors="*{authorInBooks}"></span>
+                    <span class="text-danger" th:if="${#fields.hasErrors('authorNames')}" th:errors="*{authorNames}"></span>
                 </div>
 
                 <!-- One bio box per author name above, kept in sync by js/author-bios.js, which also fills in
-                     the bio of an author that already exists. The boxes are submitted as "authorBios" in the
-                     same order as the names. Every author needs a bio, like every other field on this form. -->
+                     the bio of an author that already exists. The boxes are submitted as authorBios[0],
+                     authorBios[1]... in the same order as the names (BookForm.authorNameList()), and each box
+                     shows its own error from BookFormValidator. -->
+                <span class="text-danger" th:if="${#fields.hasErrors('authorBios')}" th:errors="*{authorBios}"></span>
                 <div id="authorBios" th:attr="data-lookup-url=@{/admin/authors/bio}">
-                    <div class="form-group author-bio" th:each="author : ${book.authorInBooks}"
-                         th:attr="data-author=${author.name}">
-                        <label class="control-label" th:text="|Bio for ${author.name}|"></label>
-                        <textarea name="authorBios" class="form-control author-bio-text" maxlength="1000" required
-                                  th:text="${author.description}"></textarea>
+                    <div class="form-group author-bio" th:each="name, stat : ${book.authorNameList()}"
+                         th:with="hasBio=${stat.index < #lists.size(book.authorBios)}"
+                         th:attr="data-author=${name}">
+                        <label class="control-label" th:text="|Bio for ${name}|"></label>
+                        <textarea class="form-control author-bio-text" maxlength="1000" required
+                                  th:name="|authorBios[${stat.index}]|"
+                                  th:text="${hasBio} ? ${book.authorBios[stat.index]} : ''"></textarea>
+                        <!-- only look up an error for a bio that was submitted (an index past the list would fail) -->
+                        <th:block th:if="${hasBio}">
+                            <span class="text-danger" th:if="${#fields.hasErrors('authorBios[__${stat.index}__]')}"
+                                  th:errors="*{authorBios[__${stat.index}__]}"></span>
+                        </th:block>
                         <small class="form-text text-muted">Shared by all of this author's books.</small>
                     </div>
                 </div>
@@ -97,10 +109,9 @@
 
                 <div class="form-group">
                     <label class="control-label" for="genreNames">Genre(s)</label>
-                    <input id="genreNames" name="genreNames" class="form-control" required
-                           th:value="${book.genresInBooks != null ? #strings.listJoin(book.genresInBooks.![type], ', ') : ''}"
+                    <input class="form-control" required th:field="*{genreNames}"
                            placeholder="Comma-separated, e.g. Mystery, History"/>
-                    <span class="text-danger" th:if="${#fields.hasErrors('genresInBooks')}" th:errors="*{genresInBooks}"></span>
+                    <span class="text-danger" th:if="${#fields.hasErrors('genreNames')}" th:errors="*{genreNames}"></span>
                 </div>
 
                 <div class="form-group">
@@ -130,12 +141,12 @@
             <div class="col-md-4">
                 <div class="form-group">
                     <label class="control-label" for="coverImage">Cover image</label>
-                    <div th:if="${book.imageUrl}">
+                    <div th:unless="${#strings.isEmpty(book.imageUrl)}">
                         <img th:src="${book.imageUrl}" class="img-fluid rounded mb-2"/>
                     </div>
                     <input id="coverImage" type="file" name="coverImage" class="form-control-file" th:required="${book.id} == null"/>
-                    <span class="text-danger" th:if="${#fields.hasErrors('imageUrl')}" th:errors="*{imageUrl}"></span>
-                    <small class="form-text text-muted" th:if="${book.imageUrl}">Leave empty to keep the current cover.</small>
+                    <span class="text-danger" th:if="${#fields.hasErrors('coverImage')}" th:errors="*{coverImage}"></span>
+                    <small class="form-text text-muted" th:unless="${#strings.isEmpty(book.imageUrl)}">Leave empty to keep the current cover.</small>
                 </div>
             </div>
         </div>

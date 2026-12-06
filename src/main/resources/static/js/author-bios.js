@@ -2,9 +2,10 @@
  * Admin book form: one "Bio for <author>" box per name typed into Author(s).
  *
  * - Boxes are added/removed as the names change; a box keeps what was typed in it.
- * - Names are split exactly like AdminBookViewController.splitNames (comma, trim, no empties,
- *   no duplicates, same order), because the server matches the submitted "authorBios" to the
- *   names by position.
+ * - Names are split exactly like BookForm.authorNameList() (comma, trim, no empties,
+ *   no duplicates, same order), because the server matches the submitted bios to the names by
+ *   position. The boxes are named authorBios[0], authorBios[1]... in that order (indexed names,
+ *   so Spring binds each bio as one value even when it contains commas).
  * - For a name with no box yet, the existing author's bio is looked up
  *   (GET <data-lookup-url>?name=...: 200 = bio as plain text, 404 = new author) and filled in,
  *   unless the admin has already started typing in that box.
@@ -53,7 +54,6 @@
         label.textContent = 'Bio for ' + name;
 
         var textarea = document.createElement('textarea');
-        textarea.name = 'authorBios';
         textarea.className = 'form-control author-bio-text';
         textarea.maxLength = 1000;
         textarea.required = true; // a bio is required, like every other field on the form
@@ -126,6 +126,11 @@
 
         Object.keys(boxes).forEach(function (name) {
             boxes[name].remove(); // names that were removed from Author(s)
+        });
+
+        // number the boxes in their (new) order: bio i belongs to name i
+        container.querySelectorAll('textarea').forEach(function (textarea, index) {
+            textarea.name = 'authorBios[' + index + ']';
         });
     }
 

@@ -1,22 +1,21 @@
 package com.project.bookstore.ITs.adminIT;
 
+import com.project.bookstore.controller.advice.GlobalModelAttributes;
+import com.project.bookstore.controller.view.AdminBookViewController;
+import com.project.bookstore.form.BookForm;
 import com.project.bookstore.model.Author;
 import com.project.bookstore.model.Book;
-import com.project.bookstore.model.Genre;
 import com.project.bookstore.repository.AuthorRepository;
 import com.project.bookstore.repository.GenreRepository;
-import com.project.bookstore.controller.view.AdminBookViewController;
-import com.project.bookstore.controller.advice.GlobalModelAttributes;
 import com.project.bookstore.security.PasswordEncoderConfiguration;
 import com.project.bookstore.security.SecurityConfiguration;
 import com.project.bookstore.security.UserSecurityService;
+import com.project.bookstore.service.AdminBookService;
 import com.project.bookstore.service.BookService;
-import com.project.bookstore.service.CloudinaryService;
-import org.junit.jupiter.api.BeforeEach;
+import com.project.bookstore.validation.BookFormValidator;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.FilterType;
 import org.springframework.context.annotation.Import;
@@ -28,13 +27,17 @@ import org.springframework.data.domain.Sort;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.request.MockMultipartHttpServletRequestBuilder;
 
 import java.util.List;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.tuple;
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.instanceOf;
 import static org.mockito.ArgumentCaptor.forClass;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
@@ -42,26 +45,30 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 /**
- * Web-layer test for AdminBookViewController's routes: authorization enforcement
- * (the real SecurityConfiguration filter chain, so the /admin/** admin-only rule applies), the authorNames/genreNames
- * find-or-create-by-name resolution logic, and the required author bios, with BookService mocked.
- * The author lookups the form's scripts call are tested in AdminAuthorRestControllerIntegrationTest.
+ * Web-layer test for AdminBookViewController: the real SecurityConfiguration filter chain (so the
+ * /admin/** admin-only rule applies), binding of the submitted form into a BookForm, the real
+ * validation (BookForm's annotations + BookFormValidator), rendering of the add/edit form, and the
+ * redirects/messages. Saving is AdminBookService's job and is mocked here (see AdminBookServiceImplUnitTest);
+ * the author lookups the form's scripts call are tested in AdminAuthorRestControllerIntegrationTest.
  */
 @WebMvcTest(controllers = AdminBookViewController.class,
         excludeFilters = @ComponentScan.Filter(
                 type = FilterType.ASSIGNABLE_TYPE, classes = GlobalModelAttributes.class))
-@Import({PasswordEncoderConfiguration.class, SecurityConfiguration.class})
+@Import({PasswordEncoderConfiguration.class, SecurityConfiguration.class, BookFormValidator.class})
 class AdminBookViewControllerIntegrationTest {
 
     @Autowired
@@ -71,13 +78,14 @@ class AdminBookViewControllerIntegrationTest {
     private BookService bookService;
 
     @MockitoBean
+    private AdminBookService adminBookService;
+
+    // only for the dashboard's author/genre counts
+    @MockitoBean
     private AuthorRepository authorRepository;
 
     @MockitoBean
     private GenreRepository genreRepository;
-
-    @MockitoBean
-    private CloudinaryService cloudinaryService;
 
     // Security collaborators: the app's UserDetailsService (Spring Security builds the login from it)
     // and the success handler SecurityConfiguration takes as a constructor arg.
@@ -87,12 +95,7 @@ class AdminBookViewControllerIntegrationTest {
     @MockitoBean
     private AuthenticationSuccessHandler authenticationSuccessHandler;
 
-    // Authors are saved (new ones, and existing ones to store their bio); a bare mock would return null,
-    // which would end up in the book's author set.
-    @BeforeEach
-    void authorSaveReturnsTheAuthor() {
-        when(authorRepository.save(any(Author.class))).thenAnswer(invocation -> invocation.getArgument(0));
-    }
+    // --- dashboard ---
 
     @Test
     @WithMockUser(authorities = "ROLE_USER")
@@ -162,6 +165,42 @@ class AdminBookViewControllerIntegrationTest {
         assertThat(order.getDirection()).isEqualTo(Sort.Direction.ASC);
     }
 
+    // --- add / edit form pages ---
+
+    @Test
+    @WithMockUser(authorities = "ROLE_ADMIN")
+    void newBookForm_showsAnEmptyForm() throws Exception {
+        mockMvc.perform(get("/admin/books/new"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("admin/book-form"))
+                .andExpect(model().attribute("book", instanceOf(BookForm.class)))
+                .andExpect(content().string(containsString("Add Book")));
+    }
+
+    @Test
+    @WithMockUser(authorities = "ROLE_ADMIN")
+    void editBookForm_showsTheBookWithEachAuthorsBioInItsOwnBox() throws Exception {
+        final var author = new Author();
+        author.setName("Dan Brown");
+        author.setDescription("Author of Origin.");
+        final var book = new Book();
+        book.setId(42L);
+        book.setBookTitle("Origin");
+        book.setAuthorInBooks(Set.of(author));
+        when(bookService.findBookById(42L)).thenReturn(book);
+
+        mockMvc.perform(get("/admin/books/42/edit"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("admin/book-form"))
+                .andExpect(content().string(containsString("value=\"Dan Brown\"")))
+                .andExpect(content().string(containsString("name=\"authorBios[0]\"")))
+                .andExpect(content().string(containsString("Author of Origin.")))
+                // the id is sent back, so the validator knows it's an edit
+                .andExpect(content().string(containsString("name=\"id\" value=\"42\"")));
+    }
+
+    // --- create ---
+
     @Test
     @WithMockUser(authorities = "ROLE_USER")
     void createBook_returns403_whenUserIsNotAdmin() throws Exception {
@@ -173,130 +212,39 @@ class AdminBookViewControllerIntegrationTest {
 
     @Test
     @WithMockUser(authorities = "ROLE_ADMIN")
-    void createBook_reusesExistingAuthorAndGenre_whenNameAlreadyExists() throws Exception {
-        final var author = new Author();
-        author.setId(3L);
-        author.setName("Dan Brown");
-        final var genre = new Genre();
-        genre.setId(7L);
-        genre.setType("Mystery");
-        when(authorRepository.findByName("Dan Brown")).thenReturn(author);
-        when(genreRepository.findByType("Mystery")).thenReturn(genre);
+    void createBook_passesTheSubmittedFormToTheService_andRedirectsWithAMessage() throws Exception {
+        when(adminBookService.createBook(any(BookForm.class))).thenReturn(bookTitled("Some Book"));
 
-        final var coverImage = new MockMultipartFile("coverImage", "cover.jpg", "image/jpeg", "fake-image-bytes".getBytes());
-        mockMvc.perform(multipart("/admin/books")
-                        .file(coverImage)
-                        .with(csrf())
-                        .param("bookTitle", "Some Book")
-                        .param("description", "A description")
-                        .param("pages", "300")
-                        .param("year", "2020")
-                        .param("language", "English")
-                        .param("authorNames", "Dan Brown")
-                        .param("authorBios", "Author of Origin.")
-                        .param("genreNames", "Mystery"))
-                .andExpect(status().is3xxRedirection());
-
-        final var captor = forClass(Book.class);
-        verify(bookService).saveBook(captor.capture());
-        final var savedBook = captor.getValue();
-        assertThat(savedBook.getBookTitle()).isEqualTo("Some Book");
-        assertThat(savedBook.getDescription()).isEqualTo("A description");
-        assertThat(savedBook.getAuthorInBooks()).containsExactly(author);
-        assertThat(savedBook.getGenresInBooks()).containsExactly(genre);
-        // the existing author is reused, but saved again to store the submitted bio
-        verify(authorRepository).save(author);
-        assertThat(author.getDescription()).isEqualTo("Author of Origin.");
-        verify(genreRepository, never()).save(any(Genre.class));
-    }
-
-    @Test
-    @WithMockUser(authorities = "ROLE_ADMIN")
-    void createBook_createsNewAuthorAndGenre_whenNameDoesNotExistYet() throws Exception {
-        when(authorRepository.findByName("New Author")).thenReturn(null);
-        when(genreRepository.findByType("New Genre")).thenReturn(null);
-        when(genreRepository.save(any(Genre.class))).thenAnswer(invocation -> invocation.getArgument(0));
-
-        final var coverImage = new MockMultipartFile("coverImage", "cover.jpg", "image/jpeg", "fake-image-bytes".getBytes());
-        mockMvc.perform(multipart("/admin/books")
-                        .file(coverImage)
-                        .with(csrf())
-                        .param("bookTitle", "Some Book")
-                        .param("description", "A description")
-                        .param("pages", "300")
-                        .param("year", "2020")
-                        .param("language", "English")
-                        .param("authorNames", "New Author")
-                        .param("authorBios", "A new author's bio.")
-                        .param("genreNames", "New Genre"))
-                .andExpect(status().is3xxRedirection());
-
-        final var captor = forClass(Book.class);
-        verify(bookService).saveBook(captor.capture());
-        assertThat(captor.getValue().getAuthorInBooks())
-                .extracting(Author::getName, Author::getDescription)
-                .containsExactly(tuple("New Author", "A new author's bio."));
-        assertThat(captor.getValue().getGenresInBooks())
-                .extracting(Genre::getType).containsExactly("New Genre");
-        verify(authorRepository).save(any(Author.class));
-        verify(genreRepository).save(any(Genre.class));
-    }
-
-    @Test
-    @WithMockUser(authorities = "ROLE_ADMIN")
-    void createBook_redisplaysFormWithError_whenAuthorAndGenreAreMissing() throws Exception {
-        mockMvc.perform(post("/admin/books")
-                        .with(csrf())
-                        .param("bookTitle", "No Relations Book")
-                        .param("description", "A description")
-                        .param("pages", "300")
-                        .param("year", "2020")
-                        .param("language", "English"))
-                .andExpect(status().isOk())
-                .andExpect(view().name("admin/book-form"))
-                .andExpect(model().attributeHasFieldErrors("book", "authorInBooks"))
-                .andExpect(model().attributeHasFieldErrors("book", "genresInBooks"));
-
-        verify(bookService, never()).saveBook(any(Book.class));
-    }
-
-    @Test
-    @WithMockUser(authorities = "ROLE_ADMIN")
-    void createBook_redisplaysFormWithError_whenCoverImageIsMissing() throws Exception {
-        mockMvc.perform(post("/admin/books")
-                        .with(csrf())
-                        .param("bookTitle", "No Cover Book")
-                        .param("description", "A description")
-                        .param("pages", "300")
-                        .param("year", "2020")
-                        .param("language", "English")
-                        .param("authorNames", "Some Author")
-                        .param("authorBios", "Some bio.")
-                        .param("genreNames", "Some Genre"))
-                .andExpect(status().isOk())
-                .andExpect(view().name("admin/book-form"))
-                .andExpect(model().attributeHasFieldErrors("book", "imageUrl"));
-
-        verify(bookService, never()).saveBook(any(Book.class));
-    }
-
-    @Test
-    @WithMockUser(authorities = "ROLE_ADMIN")
-    void createBook_addsSuccessFlashMessage_withBookTitle() throws Exception {
-        final var coverImage = new MockMultipartFile("coverImage", "cover.jpg", "image/jpeg", "fake-image-bytes".getBytes());
-        mockMvc.perform(multipart("/admin/books")
-                        .file(coverImage)
-                        .with(csrf())
-                        .param("bookTitle", "Some Book")
-                        .param("description", "A description")
-                        .param("pages", "300")
-                        .param("year", "2020")
-                        .param("language", "English")
-                        .param("authorNames", "Some Author")
-                        .param("authorBios", "Some bio.")
-                        .param("genreNames", "Some Genre"))
+        newBookRequest("Dan Brown, Colleen Hoover", "Bio one.", "Bio two.")
                 .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/admin"))
                 .andExpect(flash().attribute("successMessage", "\"Some Book\" was added successfully."));
+
+        final var captor = forClass(BookForm.class);
+        verify(adminBookService).createBook(captor.capture());
+        final var form = captor.getValue();
+        assertThat(form.getBookTitle()).isEqualTo("Some Book");
+        assertThat(form.getPages()).isEqualTo(300L);
+        assertThat(form.getYear()).isEqualTo(2020);
+        assertThat(form.authorNameList()).containsExactly("Dan Brown", "Colleen Hoover");
+        assertThat(form.getAuthorBios()).containsExactly("Bio one.", "Bio two.");
+        assertThat(form.genreNameList()).containsExactly("Some Genre");
+        assertThat(form.getCoverImage().getOriginalFilename()).isEqualTo("cover.jpg");
+    }
+
+    /** authorBios[0] is bound as one value; a plain "authorBios" list would be split on the commas. */
+    @Test
+    @WithMockUser(authorities = "ROLE_ADMIN")
+    void createBook_keepsABioWithCommasAsOneBio() throws Exception {
+        when(adminBookService.createBook(any(BookForm.class))).thenReturn(bookTitled("Some Book"));
+
+        newBookRequest("Dan Brown", "Born in Exeter, New Hampshire, he writes thrillers.")
+                .andExpect(status().is3xxRedirection());
+
+        final var captor = forClass(BookForm.class);
+        verify(adminBookService).createBook(captor.capture());
+        assertThat(captor.getValue().getAuthorBios())
+                .containsExactly("Born in Exeter, New Hampshire, he writes thrillers.");
     }
 
     @Test
@@ -309,78 +257,118 @@ class AdminBookViewControllerIntegrationTest {
                 .andExpect(view().name("admin/book-form"))
                 .andExpect(model().attributeHasFieldErrors("book", "bookTitle"));
 
-        verify(bookService, never()).saveBook(any(Book.class));
+        verifyNoInteractions(adminBookService);
     }
 
-    /**
-     * Regression test: author/genre resolution used to run before the hasErrors()
-     * check, so a brand-new author/genre name got persisted even when the overall
-     * submission failed validation for an unrelated reason (e.g. a blank title) -
-     * leaving orphaned rows behind for a book that was never actually saved.
-     */
     @Test
     @WithMockUser(authorities = "ROLE_ADMIN")
-    void createBook_doesNotCreateNewAuthorOrGenre_whenSubmissionFailsValidation() throws Exception {
-        mockMvc.perform(post("/admin/books")
+    void createBook_redisplaysFormWithError_whenAuthorAndGenreAreMissing() throws Exception {
+        final var coverImage = new MockMultipartFile("coverImage", "cover.jpg", "image/jpeg", "fake-image-bytes".getBytes());
+        mockMvc.perform(multipart("/admin/books")
+                        .file(coverImage)
                         .with(csrf())
-                        .param("bookTitle", "")
+                        .param("bookTitle", "No Relations Book")
                         .param("description", "A description")
                         .param("pages", "300")
                         .param("year", "2020")
-                        .param("language", "English")
-                        .param("authorNames", "Brand New Author")
-                        .param("authorBios", "Some bio.")
-                        .param("genreNames", "Brand New Genre"))
+                        .param("language", "English"))
                 .andExpect(status().isOk())
-                .andExpect(view().name("admin/book-form"));
+                .andExpect(view().name("admin/book-form"))
+                .andExpect(model().attributeHasFieldErrors("book", "authorNames", "genreNames"))
+                // no authors means no bios to check: only the two "required" errors, not a bio error too
+                .andExpect(model().attributeErrorCount("book", 2));
 
-        verify(authorRepository, never()).save(any(Author.class));
-        verify(genreRepository, never()).save(any(Genre.class));
-        verify(bookService, never()).saveBook(any(Book.class));
+        verifyNoInteractions(adminBookService);
     }
 
     @Test
     @WithMockUser(authorities = "ROLE_ADMIN")
-    void updateBook_delegatesToServiceWithResolvedRelations() throws Exception {
-        final var author = new Author();
-        author.setId(5L);
-        author.setName("Veronica Roth");
-        when(authorRepository.findByName("Veronica Roth")).thenReturn(author);
+    void createBook_redisplaysFormWithError_whenCoverImageIsMissing() throws Exception {
+        final var request = multipart("/admin/books").with(csrf());
+        validFields(request, "Dan Brown", "A bio.");
+
+        mockMvc.perform(request)
+                .andExpect(status().isOk())
+                .andExpect(view().name("admin/book-form"))
+                .andExpect(model().attributeHasFieldErrors("book", "coverImage"));
+
+        verifyNoInteractions(adminBookService);
+    }
+
+    @Test
+    @WithMockUser(authorities = "ROLE_ADMIN")
+    void createBook_redisplaysFormWithError_whenABioIsMissing() throws Exception {
+        newBookRequest("Dan Brown, Colleen Hoover", "Only one bio.")
+                .andExpect(status().isOk())
+                .andExpect(view().name("admin/book-form"))
+                .andExpect(model().attributeHasFieldErrors("book", "authorBios"))
+                .andExpect(content().string(containsString("Every author needs a bio")));
+
+        verifyNoInteractions(adminBookService);
+    }
+
+    @Test
+    @WithMockUser(authorities = "ROLE_ADMIN")
+    void createBook_showsTheErrorUnderTheBlankBio_andKeepsWhatWasTyped() throws Exception {
+        newBookRequest("Dan Brown, Colleen Hoover", "Bio of Dan.", "   ")
+                .andExpect(status().isOk())
+                .andExpect(view().name("admin/book-form"))
+                .andExpect(model().attributeHasFieldErrors("book", "authorBios[1]"))
+                .andExpect(content().string(containsString("A bio for Colleen Hoover is required")))
+                // the typed names and the other bio come back, so nothing has to be typed again
+                .andExpect(content().string(containsString("value=\"Dan Brown, Colleen Hoover\"")))
+                .andExpect(content().string(containsString("Bio of Dan.")));
+
+        verifyNoInteractions(adminBookService);
+    }
+
+    @Test
+    @WithMockUser(authorities = "ROLE_ADMIN")
+    void createBook_redisplaysFormWithError_whenABioIsLongerThan1000Characters() throws Exception {
+        newBookRequest("Dan Brown", "x".repeat(1001))
+                .andExpect(status().isOk())
+                .andExpect(model().attributeHasFieldErrors("book", "authorBios[0]"));
+
+        verifyNoInteractions(adminBookService);
+    }
+
+    @Test
+    @WithMockUser(authorities = "ROLE_ADMIN")
+    void createBook_acceptsABioOfExactly1000Characters() throws Exception {
+        when(adminBookService.createBook(any(BookForm.class))).thenReturn(bookTitled("Some Book"));
+
+        newBookRequest("Dan Brown", "x".repeat(1000))
+                .andExpect(status().is3xxRedirection());
+
+        verify(adminBookService).createBook(any(BookForm.class));
+    }
+
+    // --- update ---
+
+    @Test
+    @WithMockUser(authorities = "ROLE_ADMIN")
+    void updateBook_passesTheIdAndFormToTheService_andRedirectsWithAMessage() throws Exception {
+        when(adminBookService.updateBook(eq(42L), any(BookForm.class))).thenReturn(bookTitled("Updated Title"));
 
         mockMvc.perform(post("/admin/books/42")
                         .with(csrf())
+                        .param("id", "42")
                         .param("bookTitle", "Updated Title")
                         .param("description", "A description")
                         .param("pages", "300")
                         .param("year", "2020")
                         .param("language", "English")
                         .param("authorNames", "Veronica Roth")
-                        .param("authorBios", "Author of Divergent.")
-                        .param("genreNames", "Some Genre"))
-                .andExpect(status().is3xxRedirection());
-
-        final var captor = forClass(Book.class);
-        verify(bookService).updateBook(captor.capture(), eq(42L));
-        assertThat(captor.getValue().getBookTitle()).isEqualTo("Updated Title");
-        assertThat(captor.getValue().getAuthorInBooks()).containsExactly(author);
-        assertThat(author.getDescription()).isEqualTo("Author of Divergent.");
-    }
-
-    @Test
-    @WithMockUser(authorities = "ROLE_ADMIN")
-    void updateBook_addsSuccessFlashMessage_withBookTitle() throws Exception {
-        mockMvc.perform(post("/admin/books/42")
-                        .with(csrf())
-                        .param("bookTitle", "Updated Title")
-                        .param("description", "A description")
-                        .param("pages", "300")
-                        .param("year", "2020")
-                        .param("language", "English")
-                        .param("authorNames", "Some Author")
-                        .param("authorBios", "Some bio.")
+                        .param("authorBios[0]", "Author of Divergent.")
                         .param("genreNames", "Some Genre"))
                 .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/admin"))
                 .andExpect(flash().attribute("successMessage", "\"Updated Title\" was updated successfully."));
+
+        final var captor = forClass(BookForm.class);
+        verify(adminBookService).updateBook(eq(42L), captor.capture());
+        assertThat(captor.getValue().getBookTitle()).isEqualTo("Updated Title");
+        assertThat(captor.getValue().getAuthorBios()).containsExactly("Author of Divergent.");
     }
 
     @Test
@@ -388,13 +376,36 @@ class AdminBookViewControllerIntegrationTest {
     void updateBook_redisplaysFormWithError_whenTitleIsBlank() throws Exception {
         mockMvc.perform(post("/admin/books/42")
                         .with(csrf())
+                        .param("id", "42")
                         .param("bookTitle", ""))
                 .andExpect(status().isOk())
                 .andExpect(view().name("admin/book-form"))
                 .andExpect(model().attributeHasFieldErrors("book", "bookTitle"));
 
-        verify(bookService, never()).updateBook(any(Book.class), eq(42L));
+        verify(adminBookService, never()).updateBook(anyLong(), any(BookForm.class));
     }
+
+    @Test
+    @WithMockUser(authorities = "ROLE_ADMIN")
+    void updateBook_redisplaysFormWithError_whenTheBioIsMissing() throws Exception {
+        mockMvc.perform(post("/admin/books/42")
+                        .with(csrf())
+                        .param("id", "42")
+                        .param("bookTitle", "Updated Title")
+                        .param("description", "A description")
+                        .param("pages", "300")
+                        .param("year", "2020")
+                        .param("language", "English")
+                        .param("authorNames", "Veronica Roth")
+                        .param("genreNames", "Some Genre"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("admin/book-form"))
+                .andExpect(model().attributeHasFieldErrors("book", "authorBios"));
+
+        verify(adminBookService, never()).updateBook(anyLong(), any(BookForm.class));
+    }
+
+    // --- delete ---
 
     @Test
     @WithMockUser(authorities = "ROLE_USER")
@@ -416,142 +427,37 @@ class AdminBookViewControllerIntegrationTest {
         verify(bookService).deleteBookById(42L);
     }
 
-    // --- Author bios: required, one per author name, saved onto the author (new or existing) ---
+    // --- helpers ---
 
-    /** A create-book form that is valid except for whatever authorNames/authorBios make it. */
-    private ResultActions postNewBook(String authorNames, String... authorBios)
-            throws Exception {
+    /** Posts an add-book form with a cover; valid except for whatever the authors/bios make it. */
+    private ResultActions newBookRequest(String authorNames, String... authorBios) throws Exception {
+        return mockMvc.perform(newBook(authorNames, authorBios));
+    }
+
+    private MockMultipartHttpServletRequestBuilder newBook(String authorNames, String... authorBios) {
         final var coverImage = new MockMultipartFile("coverImage", "cover.jpg", "image/jpeg", "fake-image-bytes".getBytes());
-        final var request = multipart("/admin/books")
-                .file(coverImage)
-                .with(csrf())
-                .param("bookTitle", "Some Book")
+        final var request = multipart("/admin/books").file(coverImage);
+        request.with(csrf());
+        validFields(request, authorNames, authorBios);
+        return request;
+    }
+
+    private static void validFields(MockMultipartHttpServletRequestBuilder request, String authorNames, String... authorBios) {
+        request.param("bookTitle", "Some Book")
                 .param("description", "A description")
                 .param("pages", "300")
                 .param("year", "2020")
                 .param("language", "English")
                 .param("authorNames", authorNames)
                 .param("genreNames", "Some Genre");
-        if (authorBios.length > 0) {
-            request.param("authorBios", authorBios);
+        for (int i = 0; i < authorBios.length; i++) {
+            request.param("authorBios[" + i + "]", authorBios[i]);
         }
-        return mockMvc.perform(request);
     }
 
-    private void assertFormRedisplayedWithAuthorErrorAndNothingSaved(ResultActions result)
-            throws Exception {
-        result.andExpect(status().isOk())
-                .andExpect(view().name("admin/book-form"))
-                .andExpect(model().attributeHasFieldErrors("book", "authorInBooks"));
-        verify(authorRepository, never()).save(any(Author.class));
-        verify(bookService, never()).saveBook(any(Book.class));
-    }
-
-    @Test
-    @WithMockUser(authorities = "ROLE_ADMIN")
-    void createBook_givesEachAuthorTheBioAtTheSamePosition() throws Exception {
-        postNewBook("Author One, Author Two", "Bio one.", "Bio two.")
-                .andExpect(status().is3xxRedirection());
-
-        final var captor = forClass(Book.class);
-        verify(bookService).saveBook(captor.capture());
-        assertThat(captor.getValue().getAuthorInBooks())
-                .extracting(Author::getName, Author::getDescription)
-                .containsExactlyInAnyOrder(tuple("Author One", "Bio one."), tuple("Author Two", "Bio two."));
-    }
-
-    /**
-     * With @RequestParam List<String>, Spring would split a single submitted bio on its commas;
-     * the controller reads the raw values instead, so this stays one bio.
-     */
-    @Test
-    @WithMockUser(authorities = "ROLE_ADMIN")
-    void createBook_keepsABioWithCommasAsOneBio() throws Exception {
-        postNewBook("Dan Brown", "Born in Exeter, New Hampshire, he writes thrillers.")
-                .andExpect(status().is3xxRedirection());
-
-        final var captor = forClass(Author.class);
-        verify(authorRepository).save(captor.capture());
-        assertThat(captor.getValue().getDescription()).isEqualTo("Born in Exeter, New Hampshire, he writes thrillers.");
-    }
-
-    @Test
-    @WithMockUser(authorities = "ROLE_ADMIN")
-    void createBook_trimsTheBio() throws Exception {
-        postNewBook("Dan Brown", "   Author of Origin.  ")
-                .andExpect(status().is3xxRedirection());
-
-        final var captor = forClass(Author.class);
-        verify(authorRepository).save(captor.capture());
-        assertThat(captor.getValue().getDescription()).isEqualTo("Author of Origin.");
-    }
-
-    @Test
-    @WithMockUser(authorities = "ROLE_ADMIN")
-    void createBook_replacesTheBioOfAnExistingAuthor() throws Exception {
-        final var author = new Author();
-        author.setId(3L);
-        author.setName("Dan Brown");
-        author.setDescription("Old bio.");
-        when(authorRepository.findByName("Dan Brown")).thenReturn(author);
-
-        postNewBook("Dan Brown", "New bio.")
-                .andExpect(status().is3xxRedirection());
-
-        verify(authorRepository).save(author);
-        assertThat(author.getDescription()).isEqualTo("New bio.");
-    }
-
-    @Test
-    @WithMockUser(authorities = "ROLE_ADMIN")
-    void createBook_redisplaysFormWithError_whenTheBioIsMissing() throws Exception {
-        assertFormRedisplayedWithAuthorErrorAndNothingSaved(postNewBook("Dan Brown"));
-    }
-
-    @Test
-    @WithMockUser(authorities = "ROLE_ADMIN")
-    void createBook_redisplaysFormWithError_whenTheBioIsBlank() throws Exception {
-        assertFormRedisplayedWithAuthorErrorAndNothingSaved(postNewBook("Dan Brown", "   "));
-    }
-
-    @Test
-    @WithMockUser(authorities = "ROLE_ADMIN")
-    void createBook_redisplaysFormWithError_whenThereAreFewerBiosThanAuthors() throws Exception {
-        assertFormRedisplayedWithAuthorErrorAndNothingSaved(postNewBook("Author One, Author Two", "Bio one."));
-    }
-
-    @Test
-    @WithMockUser(authorities = "ROLE_ADMIN")
-    void createBook_redisplaysFormWithError_whenABioIsLongerThanTheColumnAllows() throws Exception {
-        assertFormRedisplayedWithAuthorErrorAndNothingSaved(postNewBook("Dan Brown", "x".repeat(1001)));
-    }
-
-    @Test
-    @WithMockUser(authorities = "ROLE_ADMIN")
-    void createBook_acceptsABioOfExactlyTheMaximumLength() throws Exception {
-        postNewBook("Dan Brown", "x".repeat(1000))
-                .andExpect(status().is3xxRedirection());
-
-        verify(bookService).saveBook(any(Book.class));
-    }
-
-    @Test
-    @WithMockUser(authorities = "ROLE_ADMIN")
-    void updateBook_redisplaysFormWithError_whenTheBioIsMissing() throws Exception {
-        mockMvc.perform(post("/admin/books/42")
-                        .with(csrf())
-                        .param("bookTitle", "Updated Title")
-                        .param("description", "A description")
-                        .param("pages", "300")
-                        .param("year", "2020")
-                        .param("language", "English")
-                        .param("authorNames", "Veronica Roth")
-                        .param("genreNames", "Some Genre"))
-                .andExpect(status().isOk())
-                .andExpect(view().name("admin/book-form"))
-                .andExpect(model().attributeHasFieldErrors("book", "authorInBooks"));
-
-        verify(authorRepository, never()).save(any(Author.class));
-        verify(bookService, never()).updateBook(any(Book.class), eq(42L));
+    private static Book bookTitled(String title) {
+        final var book = new Book();
+        book.setBookTitle(title);
+        return book;
     }
 }
