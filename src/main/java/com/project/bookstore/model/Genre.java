@@ -24,7 +24,8 @@ public class Genre {
     @Column(name = "id")
     private Long id;
 
-    @Column(name = "type")
+    // one row per type (case-insensitive in MySQL), backed by a unique index
+    @Column(name = "type", unique = true)
     private String type;
 
     @Column(name = "description")

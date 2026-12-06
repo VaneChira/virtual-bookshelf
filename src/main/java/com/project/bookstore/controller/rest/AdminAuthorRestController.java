@@ -1,5 +1,6 @@
 package com.project.bookstore.controller.rest;
 
+import com.project.bookstore.form.BookForm;
 import com.project.bookstore.model.Author;
 import com.project.bookstore.repository.AuthorRepository;
 import org.springframework.http.MediaType;
@@ -38,7 +39,7 @@ public class AdminAuthorRestController {
      */
     @GetMapping(value = "/bio", produces = MediaType.TEXT_PLAIN_VALUE)
     public ResponseEntity<String> authorBio(@RequestParam String name) {
-        final var author = authorRepository.findByName(name.trim());
+        final var author = authorRepository.findByName(BookForm.normalizeName(name));
         if (author == null) {
             return notFound().build();
         }
@@ -48,7 +49,7 @@ public class AdminAuthorRestController {
     /** Names of existing authors containing the typed text (any case, A-Z, at most 8). */
     @GetMapping(value = "/suggestions", produces = MediaType.APPLICATION_JSON_VALUE)
     public List<String> authorSuggestions(@RequestParam String q) {
-        final var query = q.trim();
+        final var query = BookForm.normalizeName(q);
         if (query.length() < MIN_SUGGESTION_QUERY_LENGTH) {
             return of();
         }

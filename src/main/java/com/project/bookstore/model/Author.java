@@ -22,7 +22,8 @@ public class Author {
     @Column(name = "id")
     private Long id;
 
-    @Column(name = "name")
+    // one row per name (case-insensitive in MySQL), backed by a unique index
+    @Column(name = "name", unique = true)
     private String name;
 
     @Column(name = "description")
