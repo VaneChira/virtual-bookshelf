@@ -9,11 +9,11 @@ import java.util.Set;
 
 @RestController
 @RequestMapping("/api/books")
-public class BookRestController {
+public class BookSearchRestController {
 
     private final BookService bookService;
 
-    public BookRestController(BookService bookService) {
+    public BookSearchRestController(BookService bookService) {
         this.bookService = bookService;
     }
 
