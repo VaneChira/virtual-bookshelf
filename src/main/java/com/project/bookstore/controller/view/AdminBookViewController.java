@@ -9,8 +9,6 @@ import com.project.bookstore.service.BookService;
 import com.project.bookstore.service.CloudinaryService;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.util.MultiValueMap;
@@ -28,8 +26,6 @@ import java.util.stream.Collectors;
 
 import static java.util.Arrays.stream;
 import static java.util.List.of;
-import static org.springframework.http.ResponseEntity.notFound;
-import static org.springframework.http.ResponseEntity.ok;
 
 /**
  * Admin book management (list/add/edit/delete), server-rendered via Thymeleaf.
@@ -137,32 +133,6 @@ public class AdminBookViewController {
     public String deleteBook(@PathVariable Long id) {
         bookService.deleteBookById(id);
         return "redirect:/admin";
-    }
-
-    /**
-     * It takes an author's name and returns that author's bio as plain text.
-     * The form's script calls it as you type, to fill in the bio box.
-     */
-    @GetMapping(value = "/admin/authors/bio", produces = MediaType.TEXT_PLAIN_VALUE)
-    @ResponseBody
-    public ResponseEntity<String> authorBio(@RequestParam String name) {
-        final var author = authorRepository.findByName(name.trim());
-        if (author == null) {
-            return notFound().build();
-        }
-        return ok(author.getDescription() == null ? "" : author.getDescription());
-    }
-
-    @GetMapping(value = "/admin/authors/suggestions", produces = MediaType.APPLICATION_JSON_VALUE)
-    @ResponseBody
-    public List<String> authorSuggestions(@RequestParam String q) {
-        final var query = q.trim();
-        if (query.length() < 2) {
-            return of();
-        }
-        return authorRepository.findTop8ByNameContainingIgnoreCaseOrderByNameAsc(query).stream()
-                .map(Author::getName)
-                .toList();
     }
 
     private void validateAuthorAndGenrePresence(BindingResult bindingResult, String authorNames, String genreNames) {

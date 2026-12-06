@@ -10,7 +10,6 @@ import org.springframework.security.web.authentication.AuthenticationSuccessHand
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 
 import static com.project.bookstore.security.RoleName.ROLE_ADMIN;
-import static org.springframework.http.HttpMethod.*;
 
 @Configuration
 @EnableWebSecurity
@@ -32,10 +31,6 @@ public class SecurityConfiguration  {
                                 "/img/**",
                                 "/swagger-ui/**",
                                 "/v3/api-docs/**").permitAll()
-                        .requestMatchers(GET, "/api/books/**").permitAll()
-                        .requestMatchers(POST, "/api/books/**").hasAuthority(ROLE_ADMIN)
-                        .requestMatchers(PUT, "/api/books/**").hasAuthority(ROLE_ADMIN)
-                        .requestMatchers(DELETE, "/api/books/**").hasAuthority(ROLE_ADMIN)
                         .requestMatchers("/admin/**").hasAuthority(ROLE_ADMIN)
                         .anyRequest().authenticated())
                 .formLogin(form -> form

@@ -25,7 +25,6 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
@@ -48,19 +47,16 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 /**
- * Web-layer test for AdminBookViewController's POST routes: authorization enforcement
- * (the same /admin/** matcher + real filter chain approach as
- * BookRestControllerAuthorizationIntegrationTest), the authorNames/genreNames
- * find-or-create-by-name resolution logic, the required author bios, and the two author lookups
- * the form's scripts use (bio autofill and name suggestions), with BookService mocked.
+ * Web-layer test for AdminBookViewController's routes: authorization enforcement
+ * (the real SecurityConfiguration filter chain, so the /admin/** admin-only rule applies), the authorNames/genreNames
+ * find-or-create-by-name resolution logic, and the required author bios, with BookService mocked.
+ * The author lookups the form's scripts call are tested in AdminAuthorRestControllerIntegrationTest.
  */
 @WebMvcTest(controllers = AdminBookViewController.class,
         excludeFilters = @ComponentScan.Filter(
@@ -557,83 +553,5 @@ class AdminBookViewControllerIntegrationTest {
 
         verify(authorRepository, never()).save(any(Author.class));
         verify(bookService, never()).updateBook(any(Book.class), eq(42L));
-    }
-
-    // --- GET /admin/authors/bio: fills in an existing author's bio on the form ---
-
-    @Test
-    @WithMockUser(authorities = "ROLE_ADMIN")
-    void authorBio_returnsTheBioAsPlainText_whenTheAuthorExists() throws Exception {
-        final var author = new Author();
-        author.setName("Dan Brown");
-        author.setDescription("Author of Origin.");
-        when(authorRepository.findByName("Dan Brown")).thenReturn(author);
-
-        mockMvc.perform(get("/admin/authors/bio").param("name", "  Dan Brown "))
-                .andExpect(status().isOk())
-                .andExpect(content().contentTypeCompatibleWith(MediaType.TEXT_PLAIN))
-                .andExpect(content().string("Author of Origin."));
-    }
-
-    @Test
-    @WithMockUser(authorities = "ROLE_ADMIN")
-    void authorBio_returnsAnEmptyPlainTextBody_whenTheAuthorHasNoBio() throws Exception {
-        final var author = new Author();
-        author.setName("Dan Brown");
-        when(authorRepository.findByName("Dan Brown")).thenReturn(author);
-
-        mockMvc.perform(get("/admin/authors/bio").param("name", "Dan Brown"))
-                .andExpect(status().isOk())
-                .andExpect(content().contentTypeCompatibleWith(MediaType.TEXT_PLAIN))
-                .andExpect(content().string(""));
-    }
-
-    @Test
-    @WithMockUser(authorities = "ROLE_ADMIN")
-    void authorBio_returns404_whenNoAuthorHasThatName() throws Exception {
-        when(authorRepository.findByName("Nobody")).thenReturn(null);
-
-        mockMvc.perform(get("/admin/authors/bio").param("name", "Nobody"))
-                .andExpect(status().isNotFound());
-    }
-
-    @Test
-    @WithMockUser(authorities = "ROLE_USER")
-    void authorBio_returns403_whenUserIsNotAdmin() throws Exception {
-        mockMvc.perform(get("/admin/authors/bio").param("name", "Dan Brown"))
-                .andExpect(status().isForbidden());
-    }
-
-    // --- GET /admin/authors/suggestions: existing author names while typing ---
-
-    @Test
-    @WithMockUser(authorities = "ROLE_ADMIN")
-    void authorSuggestions_returnsTheMatchingNamesAsJson() throws Exception {
-        final var author = new Author();
-        author.setName("Colleen Hoover");
-        when(authorRepository.findTop8ByNameContainingIgnoreCaseOrderByNameAsc("Colle")).thenReturn(List.of(author));
-
-        mockMvc.perform(get("/admin/authors/suggestions").param("q", " Colle "))
-                .andExpect(status().isOk())
-                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.length()").value(1))
-                .andExpect(jsonPath("$[0]").value("Colleen Hoover"));
-    }
-
-    @Test
-    @WithMockUser(authorities = "ROLE_ADMIN")
-    void authorSuggestions_returnsNothing_forFewerThanTwoCharacters() throws Exception {
-        mockMvc.perform(get("/admin/authors/suggestions").param("q", " C "))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$").isEmpty());
-
-        verify(authorRepository, never()).findTop8ByNameContainingIgnoreCaseOrderByNameAsc(any());
-    }
-
-    @Test
-    @WithMockUser(authorities = "ROLE_USER")
-    void authorSuggestions_returns403_whenUserIsNotAdmin() throws Exception {
-        mockMvc.perform(get("/admin/authors/suggestions").param("q", "Colle"))
-                .andExpect(status().isForbidden());
     }
 }
