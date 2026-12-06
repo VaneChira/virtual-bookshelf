@@ -9,8 +9,11 @@ import com.project.bookstore.service.BookService;
 import com.project.bookstore.service.CloudinaryService;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.util.MultiValueMap;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -18,11 +21,15 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import jakarta.validation.Valid;
 import java.io.IOException;
-import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
+
+import static java.util.Arrays.stream;
+import static java.util.List.of;
+import static org.springframework.http.ResponseEntity.notFound;
+import static org.springframework.http.ResponseEntity.ok;
 
 /**
  * Admin book management (list/add/edit/delete), server-rendered via Thymeleaf.
@@ -45,6 +52,7 @@ public class AdminBookViewController {
     }
 
     private static final int PAGE_SIZE = 10;
+    private static final int AUTHOR_BIO_MAX_LENGTH = 1000;
 
     @GetMapping("/admin")
     public String dashboard(@RequestParam(defaultValue = "0") int page,
@@ -74,9 +82,13 @@ public class AdminBookViewController {
                               @RequestParam(required = false) String authorNames,
                               @RequestParam(required = false) String genreNames,
                               @RequestParam(required = false) MultipartFile coverImage,
+                              @RequestParam MultiValueMap<String, String> params,
                               RedirectAttributes redirectAttributes) throws IOException {
 
+        final List<String> authorBios = params.getOrDefault("authorBios", of());
         validateAuthorAndGenrePresence(bindingResult, authorNames, genreNames);
+        validateAuthorBios(bindingResult, authorNames, authorBios);
+
         if (coverImage == null || coverImage.isEmpty()) {
             bindingResult.rejectValue("imageUrl", "required", "A cover image is required");
         }
@@ -85,7 +97,7 @@ public class AdminBookViewController {
             return "admin/book-form";
         }
 
-        applyAuthorGenreAndImage(book, authorNames, genreNames, coverImage);
+        applyAuthorGenreAndImage(book, authorNames, authorBios, genreNames, coverImage);
         bookService.saveBook(book);
         redirectAttributes.addFlashAttribute("successMessage", "\"" + book.getBookTitle() + "\" was added successfully.");
         return "redirect:/admin";
@@ -104,14 +116,18 @@ public class AdminBookViewController {
                               @RequestParam(required = false) String authorNames,
                               @RequestParam(required = false) String genreNames,
                               @RequestParam(required = false) MultipartFile coverImage,
+                             @RequestParam MultiValueMap<String, String> params,
                              RedirectAttributes redirectAttributes) throws IOException {
+
+        final List<String> authorBios = params.getOrDefault("authorBios", of());
         validateAuthorAndGenrePresence(bindingResult, authorNames, genreNames);
+        validateAuthorBios(bindingResult, authorNames, authorBios);
 
         if (bindingResult.hasErrors()) {
             return "admin/book-form";
         }
 
-        applyAuthorGenreAndImage(book, authorNames, genreNames, coverImage);
+        applyAuthorGenreAndImage(book, authorNames, authorBios, genreNames, coverImage);
         bookService.updateBook(book, id);
         redirectAttributes.addFlashAttribute("successMessage", "\"" + book.getBookTitle() + "\" was updated successfully.");
         return "redirect:/admin";
@@ -123,6 +139,32 @@ public class AdminBookViewController {
         return "redirect:/admin";
     }
 
+    /**
+     * It takes an author's name and returns that author's bio as plain text.
+     * The form's script calls it as you type, to fill in the bio box.
+     */
+    @GetMapping(value = "/admin/authors/bio", produces = MediaType.TEXT_PLAIN_VALUE)
+    @ResponseBody
+    public ResponseEntity<String> authorBio(@RequestParam String name) {
+        final var author = authorRepository.findByName(name.trim());
+        if (author == null) {
+            return notFound().build();
+        }
+        return ok(author.getDescription() == null ? "" : author.getDescription());
+    }
+
+    @GetMapping(value = "/admin/authors/suggestions", produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseBody
+    public List<String> authorSuggestions(@RequestParam String q) {
+        final var query = q.trim();
+        if (query.length() < 2) {
+            return of();
+        }
+        return authorRepository.findTop8ByNameContainingIgnoreCaseOrderByNameAsc(query).stream()
+                .map(Author::getName)
+                .toList();
+    }
+
     private void validateAuthorAndGenrePresence(BindingResult bindingResult, String authorNames, String genreNames) {
         if (authorNames == null || authorNames.isBlank()) {
             bindingResult.rejectValue("authorInBooks", "required", "At least one author is required");
@@ -132,25 +174,39 @@ public class AdminBookViewController {
         }
     }
 
-    private void applyAuthorGenreAndImage(Book book, String authorNames, String genreNames, MultipartFile coverImage) throws IOException {
-        book.setAuthorInBooks(resolveAuthors(authorNames));
+    private void validateAuthorBios(BindingResult bindingResult, String authorNames, List<String> authorBios) {
+        final var names = splitNames(authorNames);
+        if (names.isEmpty()) {
+            return; // "At least one author is required" already covers this
+        }
+        if (authorBios.size() != names.size() || authorBios.stream().anyMatch(String::isBlank)) {
+            bindingResult.rejectValue("authorInBooks", "required", "Every author needs a bio");
+        } else if (authorBios.stream().anyMatch(bio -> bio.trim().length() > AUTHOR_BIO_MAX_LENGTH)) {
+            bindingResult.rejectValue("authorInBooks", "tooLong",
+                    "An author bio can be at most " + AUTHOR_BIO_MAX_LENGTH + " characters");
+        }
+    }
+
+    private void applyAuthorGenreAndImage(Book book, String authorNames, List<String> authorBios,
+                                          String genreNames, MultipartFile coverImage) throws IOException {
+        book.setAuthorInBooks(resolveAuthors(authorNames, authorBios));
         book.setGenresInBooks(resolveGenres(genreNames));
         if (coverImage != null && !coverImage.isEmpty()) {
             book.setImageUrl(cloudinaryService.uploadImage(coverImage));
         }
     }
 
-    private Set<Author> resolveAuthors(String authorNames) {
+    private Set<Author> resolveAuthors(String authorNames, List<String> authorBios) {
+        final var names = splitNames(authorNames);
         final var authors = new HashSet<Author>();
-        for (String name : splitNames(authorNames)) {
-            final var existing = authorRepository.findByName(name);
-            if (existing != null) {
-                authors.add(existing);
-            } else {
-                final var newAuthor = new Author();
-                newAuthor.setName(name);
-                authors.add(authorRepository.save(newAuthor));
+        for (int i = 0; i < names.size(); i++) {
+            var author = authorRepository.findByName(names.get(i));
+            if (author == null) {
+                author = new Author();
+                author.setName(names.get(i));
             }
+            author.setDescription(authorBios.get(i).trim());
+            authors.add(authorRepository.save(author));
         }
         return authors;
     }
@@ -172,9 +228,9 @@ public class AdminBookViewController {
 
     private List<String> splitNames(String commaSeparated) {
         if (commaSeparated == null || commaSeparated.isBlank()) {
-            return List.of();
+            return of();
         }
-        return Arrays.stream(commaSeparated.split(","))
+        return stream(commaSeparated.split(","))
                 .map(String::trim)
                 .filter(name -> !name.isEmpty())
                 .distinct()
