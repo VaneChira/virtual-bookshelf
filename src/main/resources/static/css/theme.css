@@ -402,7 +402,7 @@ section.text-center { animation-delay: 0.3s; }
 .tab-pane .media p { color: var(--vb-body); }
 
 /* star rating */
-.rating:not(:checked) > label { color: var(--vb-line); }
+.rating:not(:checked) > label { color: var(--vb-star-empty, var(--vb-line)); }
 .rating > input:checked ~ label { color: var(--vb-brass); }
 .rating:not(:checked) > label:hover, .rating:not(:checked) > label:hover ~ label { color: #B89968; }
 .rating > input:checked + label:hover, .rating > input:checked + label:hover ~ label,
@@ -745,7 +745,9 @@ html[data-theme="dusk"] {
 /* the few colours that are not variables */
 html[data-theme="dusk"] .alert-danger { background: #3A2A2C; border-color: #5A3A3E; color: #EBC0C0; }
 html[data-theme="dusk"] .img-thumbnail { background-color: var(--vb-surface); border-color: var(--vb-line); }
-html[data-theme="dusk"] .rating:not(:checked) > label { color: #5A6070; }
+/* empty stars: set through a variable, because a dusk-prefixed selector would outrank the
+   hover and checked star rules and leave the stars grey whatever is picked */
+html[data-theme="dusk"] { --vb-star-empty: #5A6070; }
 html[data-theme="dusk"] .close { color: var(--vb-ink); }
 /* progress label: dark text on the amber bar, kept on the bar at low percentages */
 html[data-theme="dusk"] .progress-bar.bg-warning { color: var(--vb-on-accent); min-width: 3.5em; }
