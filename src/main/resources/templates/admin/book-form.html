@@ -19,6 +19,16 @@
             height: 90px !important;
             resize: vertical;
         }
+        /* the author dropdown reuses the header search's .search-suggestions look */
+        .author-suggest-wrapper {
+            position: relative;
+        }
+        #authorSuggestions {
+            z-index: 20; /* above the bio boxes below the field */
+        }
+        #authorSuggestions .search-suggestion-item.active a {
+            background: var(--vb-chip);
+        }
     </style>
 </head>
 <body>
@@ -47,9 +57,14 @@
 
                 <div class="form-group">
                     <label class="control-label" for="authorNames">Author(s)</label>
-                    <input id="authorNames" name="authorNames" class="form-control" required
-                           th:value="${book.authorInBooks != null ? #strings.listJoin(book.authorInBooks.![name], ', ') : ''}"
-                           placeholder="Comma-separated, e.g. Dan Brown, Veronica Roth"/>
+                    <!-- suggestions of existing authors while typing (js/author-suggestions.js) -->
+                    <div class="author-suggest-wrapper">
+                        <input id="authorNames" name="authorNames" class="form-control" required autocomplete="off"
+                               th:value="${book.authorInBooks != null ? #strings.listJoin(book.authorInBooks.![name], ', ') : ''}"
+                               placeholder="Comma-separated, e.g. Dan Brown, Veronica Roth"/>
+                        <ul id="authorSuggestions" class="search-suggestions" role="listbox"
+                            th:attr="data-suggest-url=@{/admin/authors/suggestions}"></ul>
+                    </div>
                     <span class="text-danger" th:if="${#fields.hasErrors('authorInBooks')}" th:errors="*{authorInBooks}"></span>
                 </div>
 
@@ -133,6 +148,7 @@
     });
 </script>
 <script th:src="@{/js/author-bios.js}"></script>
+<script th:src="@{/js/author-suggestions.js}"></script>
 
 <div th:replace="~{fragments/footer :: footer}"></div>
 </body>
