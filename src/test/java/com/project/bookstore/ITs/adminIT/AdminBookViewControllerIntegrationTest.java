@@ -56,9 +56,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 /**
- * Web-layer test for AdminBookViewController's POST routes: authorization enforcement
- * (the same /admin/** matcher + real filter chain approach as
- * BookRestControllerAuthorizationIntegrationTest), the authorNames/genreNames
+ * Web-layer test for AdminBookViewController's routes: authorization enforcement
+ * (the real SecurityConfiguration filter chain, so the /admin/** admin-only rule applies), the authorNames/genreNames
  * find-or-create-by-name resolution logic, the required author bios, and the two author lookups
  * the form's scripts use (bio autofill and name suggestions), with BookService mocked.
  */

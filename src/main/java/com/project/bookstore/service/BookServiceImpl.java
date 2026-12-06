@@ -45,11 +45,6 @@ public class BookServiceImpl implements BookService {
     }
 
     @Override
-    public List<Book> findAll() {
-        return bookRepository.findAll();
-    }
-
-    @Override
     public Page<Book> findAll(Pageable pageable) {
         return bookRepository.findAll(pageable);
     }

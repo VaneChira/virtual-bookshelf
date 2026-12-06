@@ -8,8 +8,6 @@ import java.util.List;
 import java.util.Set;
 
 public interface BookService {
-     List<Book> findAll();
-
      Page<Book> findAll(Pageable pageable);
 
      Book findBookById(Long id);
