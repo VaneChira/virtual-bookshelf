@@ -12,12 +12,4 @@ public interface UserRepository extends JpaRepository<User, Long> {
     @Query(value = "SELECT COUNT(*) FROM book b\n" +
             " INNER JOIN user_book ub ON b.id=ub.book_id WHERE ub.book_state=1 AND ub.user_id=:userId", nativeQuery = true)
     Long getWishlistCountByUserId(Long userId);
-
-    @Query(value = "SELECT COUNT(*) FROM book b\n" +
-            " INNER JOIN user_book ub ON b.id=ub.book_id WHERE ub.book_state=2 AND ub.user_id=:userId", nativeQuery = true)
-    Long getCurrentlyReadingCountByUserId(Long userId);
-
-    @Query(value = "SELECT COUNT(*) FROM book b\n" +
-            " INNER JOIN user_book ub ON b.id=ub.book_id WHERE ub.book_state=3 AND ub.user_id=:userId", nativeQuery = true)
-    Long getReadCountByUserId(Long userId);
 }

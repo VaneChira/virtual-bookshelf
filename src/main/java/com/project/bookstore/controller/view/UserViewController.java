@@ -23,19 +23,22 @@ public class UserViewController {
     BookRepository bookRepository;
 
     @GetMapping("/{id}")
-    public String bookDetails(@PathVariable("id") Long userId, Model model) {
+    public String userProfile(@PathVariable("id") Long userId, Model model) {
         final var userOpt = userRepository.findById(userId);
-        if (userOpt.isEmpty())
+        if (userOpt.isEmpty()) {
             return "redirect:/";
-        else {
-            model.addAttribute("user", userOpt.get());
-            model.addAttribute("numberOfWishlist", userRepository.getWishlistCountByUserId(userId));
-            model.addAttribute("numberOfCurrentlyReading", userRepository.getCurrentlyReadingCountByUserId(userId));
-            model.addAttribute("numberOfRead", userRepository.getReadCountByUserId(userId));
-            model.addAttribute("mostReadGenres", userService.getMostReadGenres(userId));
-            model.addAttribute("readBooks", bookRepository.findAllReadByUser(userId));
-            model.addAttribute("currentlyReadingBooks", bookRepository.findAllCurrentlyReadingByUser(userId));
         }
+
+        final var readBooks = bookRepository.findAllReadByUser(userId);
+        final var currentlyReadingBooks = bookRepository.findAllCurrentlyReadingByUser(userId);
+
+        model.addAttribute("user", userOpt.get());
+        model.addAttribute("numberOfWishlist", userRepository.getWishlistCountByUserId(userId));
+        model.addAttribute("numberOfCurrentlyReading", currentlyReadingBooks.size());
+        model.addAttribute("numberOfRead", readBooks.size());
+        model.addAttribute("mostReadGenres", userService.getMostReadGenres(userId));
+        model.addAttribute("readBooks", readBooks);
+        model.addAttribute("currentlyReadingBooks", currentlyReadingBooks);
         return "userprofile";
     }
 }
