@@ -12,11 +12,25 @@
         return;
     }
 
+    // position of the suggestion picked with the arrow keys; -1 = none
+    var activeIndex = -1;
+
     function hideDropdown() {
+        activeIndex = -1;
         $dropdown.empty().hide();
     }
 
+    function setActive(index) {
+        var $items = $dropdown.children('.search-suggestion-item');
+        activeIndex = index;
+        $items.removeClass('active');
+        if (index >= 0) {
+            $items.eq(index).addClass('active')[0].scrollIntoView({block: 'nearest'});
+        }
+    }
+
     function renderSuggestions(books) {
+        activeIndex = -1;
         $dropdown.empty();
 
         if (!books.length) {
@@ -66,8 +80,22 @@
     });
 
     $input.on('keydown', function (event) {
+        var count = $dropdown.children('.search-suggestion-item').length;
+
         if (event.key === 'Escape') {
             hideDropdown();
+        } else if (count && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
+            // keep the text cursor where it is; wrap round at either end of the list
+            event.preventDefault();
+            if (event.key === 'ArrowDown') {
+                setActive((activeIndex + 1) % count);
+            } else {
+                setActive(activeIndex <= 0 ? count - 1 : activeIndex - 1);
+            }
+        } else if (event.key === 'Enter' && activeIndex >= 0) {
+            // open the picked book instead of submitting the search form
+            event.preventDefault();
+            window.location.href = $dropdown.find('.search-suggestion-item.active a').attr('href');
         }
     });
 
