@@ -1,12 +1,9 @@
 package com.project.bookstore.controller.view;
 
 import com.project.bookstore.model.Book;
-import com.project.bookstore.model.BookProgress;
-import com.project.bookstore.model.BookProgressKey;
 import com.project.bookstore.model.BookStateEnum;
-import com.project.bookstore.repository.BookProgressRepository;
-import com.project.bookstore.repository.BookRepository;
 import com.project.bookstore.repository.UserRepository;
+import com.project.bookstore.service.BookProgressService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.User;
@@ -15,84 +12,42 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
+/**
+ * The Set Progress buttons of the book page. Only the book's id is taken from the form:
+ * what each button does to the shelf and to the page the user is on is BookProgressService's rule.
+ */
 @Controller
 @RequestMapping("book-progress")
 public class BookProgressViewController {
     @Autowired
-    BookRepository bookRepository;
-
-    @Autowired
-    BookProgressRepository bookProgressRepository;
+    BookProgressService bookProgressService;
 
     @Autowired
     UserRepository userRepository;
 
     @PostMapping("/add-to-wishlist")
     public String addToWishlist(@ModelAttribute("book") Book book) {
-        final var bookProgressKey = new BookProgressKey(getLoggedUser().getId(), book.getId());
-        final var bookProgressOpt = bookProgressRepository.findById(bookProgressKey);
-        BookProgress bookProgress;
-        if (bookProgressOpt.isPresent()) {
-            bookProgress = bookProgressOpt.get();
-        } else {
-            bookProgress = new BookProgress();
-            bookProgress.setBookProgressKey(bookProgressKey);
-            bookProgress.setBook(bookRepository.findById(book.getId()).get());
-            bookProgress.setUser(getLoggedUser());
-        }
-        bookProgress.setBookState(BookStateEnum.fromEnumToInt(BookStateEnum.WISHLIST));
-        bookProgress.setProgressPage(0L);
-        bookProgressRepository.save(bookProgress);
-        return "redirect:/bookdetails/" + book.getId();
+        return changeState(book, BookStateEnum.WISHLIST);
     }
 
     @PostMapping("/add-to-currently-reading")
     public String addToCurrentlyReading(@ModelAttribute("book") Book book) {
-        final var bookProgressKey = new BookProgressKey(getLoggedUser().getId(), book.getId());
-        final var bookProgressOpt = bookProgressRepository.findById(bookProgressKey);
-        BookProgress bookProgress;
-        if (bookProgressOpt.isPresent()) {
-            bookProgress = bookProgressOpt.get();
-        } else {
-            bookProgress = new BookProgress();
-            bookProgress.setBookProgressKey(bookProgressKey);
-            bookProgress.setBook(bookRepository.findById(book.getId()).get());
-            bookProgress.setUser(getLoggedUser());
-        }
-        bookProgress.setBookState(BookStateEnum.fromEnumToInt(BookStateEnum.CURRENTLY_READING));
-        bookProgressRepository.save(bookProgress);
-
-        return "redirect:/bookdetails/" + book.getId();
+        return changeState(book, BookStateEnum.CURRENTLY_READING);
     }
 
     @PostMapping("/add-to-read")
     public String addToRead(@ModelAttribute("book") Book book) {
-        final var bookProgressKey = new BookProgressKey(getLoggedUser().getId(), book.getId());
-        final var bookProgressOpt = bookProgressRepository.findById(bookProgressKey);
-        BookProgress bookProgress;
-        if (bookProgressOpt.isPresent()) {
-            bookProgress = bookProgressOpt.get();
-        } else {
-            bookProgress = new BookProgress();
-            bookProgress.setBookProgressKey(bookProgressKey);
-            bookProgress.setBook(bookRepository.findById(book.getId()).get());
-            bookProgress.setUser(getLoggedUser());
-        }
-        bookProgress.setBookState(BookStateEnum.fromEnumToInt(BookStateEnum.READ));
-        bookProgress.setProgressPage(book.getPages());
-        bookProgressRepository.save(bookProgress);
-        return "redirect:/bookdetails/" + book.getId();
+        return changeState(book, BookStateEnum.READ);
     }
 
     @PostMapping("/reset-progress")
     public String resetProgress(@ModelAttribute("book") Book book) {
-        final var bookProgressOpt = bookProgressRepository.findById(new BookProgressKey(getLoggedUser().getId(), book.getId()));
-        if (bookProgressOpt.isPresent()) {
-            final var bookProgress = bookProgressOpt.get();
-            bookProgress.setBookState(null);
-            bookProgress.setProgressPage(null);
-            bookProgressRepository.save(bookProgress);
-        }
+        bookProgressService.resetProgress(getLoggedUser().getId(), book.getId());
+        return "redirect:/bookdetails/" + book.getId();
+    }
+
+    private String changeState(Book book, BookStateEnum state) {
+        bookProgressService.changeState(getLoggedUser().getId(), book.getId(), state);
         return "redirect:/bookdetails/" + book.getId();
     }
 

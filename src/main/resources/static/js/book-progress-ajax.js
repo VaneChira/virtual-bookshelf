@@ -65,6 +65,27 @@
         return true;
     }
 
+    // Where a form shows why its submit was refused (only the page-number form has one).
+    var FORM_ERROR = '.vb-form-error';
+
+    // The server's reason comes as plain text (BookDetailsViewController#pageNotAccepted);
+    // anything else, such as an error page, gets a general message instead.
+    function showError(form, response) {
+        var $error = $(form).find(FORM_ERROR);
+        if (!$error.length) {
+            return;
+        }
+        var isText = (response.headers.get('Content-Type') || '').indexOf('text/plain') === 0;
+        return (isText ? response.text() : Promise.resolve('')).then(function (reason) {
+            $error.text(reason || 'That could not be saved. Please try again.');
+        });
+    }
+
+    // an earlier reason no longer applies once the value is being changed
+    $(document).on('input', '.ajax-stay-form', function () {
+        $(this).find(FORM_ERROR).text('');
+    });
+
     $(document).on('submit', '.ajax-stay-form', function (event) {
         event.preventDefault();
 
@@ -80,15 +101,17 @@
             $buttons.prop('disabled', false);
         }
 
+        $(form).find(FORM_ERROR).text('');
+
         fetch($(form).attr('action'), {
             method: 'POST',
             body: new FormData(form),
             credentials: 'same-origin'
         }).then(function (response) {
             if (!response.ok && !response.redirected) {
-                // the change was refused; leave the page as it is
+                // the change was refused: leave the page as it is and say why
                 release();
-                return;
+                return showError(form, response);
             }
             return fetchCurrentPage().then(function (freshDoc) {
                 if (!swapContent(freshDoc)) {

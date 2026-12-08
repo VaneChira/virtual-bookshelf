@@ -354,6 +354,10 @@ section.text-center { animation-delay: 0.3s; }
 #bookInfoBlock p { color: var(--vb-body); line-height: 1.7; }
 #bookInfoBlock th { color: var(--vb-muted); font-weight: 500; }
 #bookInfoBlock th strong { font-weight: 500; }
+/* why the page number in "Update progress" was not saved; takes no room while empty */
+.vb-form-error { color: var(--vb-danger); font-size: 13px; line-height: 1.4; margin-bottom: 0.25rem; }
+.vb-form-error:empty { display: none; }
+
 /* a description is a run of paragraphs, some indented (util/DescriptionFormatter): the admin
    form's editor shows them spaced exactly as the book page does */
 .book-description p, #descriptionEditor p { margin-bottom: 1rem; }
