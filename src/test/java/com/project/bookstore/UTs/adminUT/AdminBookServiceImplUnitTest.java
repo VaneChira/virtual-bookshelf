@@ -68,7 +68,7 @@ class AdminBookServiceImplUnitTest {
 
         verify(bookService).saveBook(book);
         assertThat(book.getBookTitle()).isEqualTo("Origin");
-        assertThat(book.getDescription()).isEqualTo("A description");
+        assertThat(book.getDescription()).isEqualTo("<p>A description</p>"); // stored as paragraphs
         assertThat(book.getPages()).isEqualTo(480L);
         assertThat(book.getYear()).isEqualTo(2017);
         assertThat(book.getLanguage()).isEqualTo("English");

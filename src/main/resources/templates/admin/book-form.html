@@ -153,11 +153,7 @@
     </form>
 </div>
 
-<script>
-    document.getElementById('bookForm').addEventListener('submit', function () {
-        document.getElementById('description').value = document.getElementById('descriptionEditor').innerHTML;
-    });
-</script>
+<script th:src="@{/js/description-editor.js}"></script>
 <script th:src="@{/js/author-bios.js}"></script>
 <script th:src="@{/js/author-suggestions.js}"></script>
 

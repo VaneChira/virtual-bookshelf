@@ -3,6 +3,7 @@ package com.project.bookstore.form;
 import com.project.bookstore.model.Author;
 import com.project.bookstore.model.Book;
 import com.project.bookstore.model.Genre;
+import com.project.bookstore.util.DescriptionFormatter;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
@@ -51,6 +52,14 @@ public class BookForm {
     private MultipartFile coverImage;
 
     private String imageUrl;
+
+    /**
+     * Keeps the description in its stored shape (clean paragraphs, see DescriptionFormatter) from the moment
+     * it is bound, so it is validated, shown again and saved in that shape; only empty lines count as blank.
+     */
+    public void setDescription(String description) {
+        this.description = DescriptionFormatter.toHtml(description);
+    }
 
     public static BookForm from(Book book) {
         final var form = new BookForm();

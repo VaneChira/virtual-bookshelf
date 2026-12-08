@@ -1,6 +1,8 @@
 package com.project.bookstore.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.project.bookstore.util.DescriptionFormatter;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -64,6 +66,12 @@ public class Book {
     @NotBlank
     @Column(name = "language")
     private String language;
+
+    /** The description without its paragraph/formatting markup, for places that show only a few lines of it. */
+    @JsonIgnore
+    public String getDescriptionText() {
+        return DescriptionFormatter.toPlainText(description);
+    }
 
     @Override
     public String toString() {
