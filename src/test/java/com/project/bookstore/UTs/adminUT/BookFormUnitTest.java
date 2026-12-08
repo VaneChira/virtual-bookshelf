@@ -32,7 +32,7 @@ class BookFormUnitTest {
 
         assertThat(form.getId()).isEqualTo(42L);
         assertThat(form.getBookTitle()).isEqualTo("Origin");
-        assertThat(form.getDescription()).isEqualTo("A description");
+        assertThat(form.getDescription()).isEqualTo("<p>A description</p>"); // the editor works on paragraphs
         assertThat(form.getPages()).isEqualTo(480L);
         assertThat(form.getYear()).isEqualTo(2017);
         assertThat(form.getLanguage()).isEqualTo("English");

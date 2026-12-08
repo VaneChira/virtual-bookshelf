@@ -190,7 +190,7 @@
                     <td><span class="small text-muted text-uppercase mb-2" th:text="${#strings.listJoin(book.authorInBooks?.![name], ', ')}"></span></td>
                     <!-- same short description as the wishlist (theme.css .wishlist-desc) -->
                     <td>
-                        <div class="wishlist-desc" th:text="${book.description}"></div>
+                        <div class="wishlist-desc" th:text="${book.descriptionText}"></div>
                         <a class="wishlist-more" th:unless="${isAdmin}" th:href="@{'/bookdetails/' + ${book.id}}">Read more</a>
                         <a class="wishlist-more" th:if="${isAdmin}" th:href="@{'/admin/books/' + ${book.id} + '/edit'}">Edit book</a>
                     </td>

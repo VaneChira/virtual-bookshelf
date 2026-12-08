@@ -115,6 +115,8 @@ h6 {
 /* dropdown menus (genres, profile) */
 .dropdown-menu {
   background: var(--vb-surface);
+  /* plain text inside a menu (e.g. the "On page … out of N" labels); style.css sets it near-black */
+  color: var(--vb-ink);
   border: 1px solid var(--vb-line);
   border-radius: 10px;
   animation: vb-fade 0.18s ease both;
@@ -157,7 +159,9 @@ h6 {
   border-radius: 10px;
   animation: vb-fade 0.18s ease both;
 }
-.search-suggestions .search-suggestion-item a:hover { background: var(--vb-chip); }
+/* .active = the suggestion picked with the arrow keys (js/search-suggestions.js) */
+.search-suggestions .search-suggestion-item a:hover,
+.search-suggestions .search-suggestion-item.active a { background: var(--vb-chip); }
 .search-suggestions .search-suggestion-title { color: var(--vb-ink); font-family: var(--vb-serif); }
 .search-suggestions .search-suggestion-author { color: var(--vb-muted); }
 
@@ -350,6 +354,10 @@ section.text-center { animation-delay: 0.3s; }
 #bookInfoBlock p { color: var(--vb-body); line-height: 1.7; }
 #bookInfoBlock th { color: var(--vb-muted); font-weight: 500; }
 #bookInfoBlock th strong { font-weight: 500; }
+/* a description is a run of paragraphs, some indented (util/DescriptionFormatter): the admin
+   form's editor shows them spaced exactly as the book page does */
+.book-description p, #descriptionEditor p { margin-bottom: 1rem; }
+.book-description blockquote, #descriptionEditor blockquote { margin: 0 0 0 2rem; padding: 0; border: 0; }
 .book-description-panel.clipped:not(.expanded)::after {
   background: linear-gradient(to bottom, transparent, var(--vb-bg));
 }

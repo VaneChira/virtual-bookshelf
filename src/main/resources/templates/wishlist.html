@@ -42,7 +42,7 @@
                     <td><span th:text="${#strings.listJoin(book.authorInBooks?.![name], ', ')}"></span></td>
                     <!-- description is cut to a few lines (theme.css .wishlist-desc); the full text is on the book page -->
                     <td>
-                        <div class="wishlist-desc" th:text="${book.description}"></div>
+                        <div class="wishlist-desc" th:text="${book.descriptionText}"></div>
                         <a class="wishlist-more" th:href="@{'/bookdetails/' + ${book.id}}">Read more</a>
                     </td>
                     <td th:text="${book.pages}"/>
