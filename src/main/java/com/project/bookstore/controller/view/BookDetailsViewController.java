@@ -6,16 +6,13 @@ import com.project.bookstore.model.*;
 import com.project.bookstore.repository.BookProgressRepository;
 import com.project.bookstore.repository.BookRepository;
 import com.project.bookstore.repository.FeedbackRepository;
-import com.project.bookstore.repository.UserRepository;
 import com.project.bookstore.service.BookProgressService;
 import com.project.bookstore.service.BookService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import com.project.bookstore.security.RoleName;
+import com.project.bookstore.security.CurrentUser;
 import org.springframework.security.access.AccessDeniedException;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.User;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -44,7 +41,7 @@ public class BookDetailsViewController {
     FeedbackRepository feedbackRepository;
 
     @Autowired
-    UserRepository userRepository;
+    CurrentUser currentUser;
 
     @Autowired
     BookProgressRepository bookProgressRepository;
@@ -57,7 +54,7 @@ public class BookDetailsViewController {
                                @RequestParam(required = false) Boolean preview,
                                Model model) {
         final var book = bookService.findBookById(id);
-        final var userId = getUser().getId();
+        final var userId = currentUser.get().getId();
         final var isPreview = TRUE.equals(preview);
         final var feedbackKey = new FeedbackKey(userId, id);
         final var bookProgress = bookProgressRepository.findById(new BookProgressKey(userId, id));
@@ -97,7 +94,7 @@ public class BookDetailsViewController {
         }
         // the posted key names whose review to delete, so it has to be checked against the
         // caller rather than trusted: the template hides the button, the endpoint enforces it
-        if (!isAdmin() && !user.equals(getUser().getId())) {
+        if (!currentUser.isAdmin() && !user.equals(currentUser.get().getId())) {
             throw new AccessDeniedException("Cannot delete a review belonging to another user");
         }
         final var feedback = feedbackRepository.findById(feedbackKey)
@@ -109,7 +106,7 @@ public class BookDetailsViewController {
     @PostMapping("/addreview")
     public String addReview(@ModelAttribute("newrating") Feedback feedback,
                             @RequestParam("bookId") Long bookId) {
-        final var user = getUser();
+        final var user = currentUser.get();
         feedback.setFeedbackKey(new FeedbackKey(user.getId(), bookId));
         feedback.setBook(bookService.findBookById(bookId));
         feedback.setDate(LocalDate.now());
@@ -127,7 +124,7 @@ public class BookDetailsViewController {
     @PostMapping("/update-pages")
     public String updatePages(@RequestParam("bookId") Long bookId,
                               @RequestParam(value = "progressPage", required = false) String progressPage) {
-        bookProgressService.updatePages(getUser().getId(), bookId, parsePage(progressPage));
+        bookProgressService.updatePages(currentUser.get().getId(), bookId, parsePage(progressPage));
         return "redirect:/bookdetails/" + bookId;
     }
 
@@ -181,21 +178,5 @@ public class BookDetailsViewController {
                 .findFirst()
                 .map(genre -> bookRepository.relatedBooksBasedOnGender(book.getId(), genre.getType()))
                 .orElse(of());
-    }
-
-    /**
-     * Mirrors GlobalModelAttributes#isAdmin, which is what the template's isAdmin
-     * flag comes from.
-     */
-    private boolean isAdmin() {
-        final var authentication = SecurityContextHolder.getContext().getAuthentication();
-        return authentication != null && authentication.getAuthorities().stream()
-                .anyMatch(authority -> authority.getAuthority().equals(RoleName.ROLE_ADMIN));
-    }
-
-    private com.project.bookstore.model.User getUser() {
-        final var authentication = SecurityContextHolder.getContext().getAuthentication();
-        final var user = (User) authentication.getPrincipal(); // user from spring security (not model)
-        return userRepository.findByEmail(user.getUsername());
     }
 }

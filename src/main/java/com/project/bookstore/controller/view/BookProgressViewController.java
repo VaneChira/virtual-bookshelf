@@ -2,11 +2,9 @@ package com.project.bookstore.controller.view;
 
 import com.project.bookstore.model.Book;
 import com.project.bookstore.model.BookStateEnum;
-import com.project.bookstore.repository.UserRepository;
+import com.project.bookstore.security.CurrentUser;
 import com.project.bookstore.service.BookProgressService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.User;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -23,7 +21,7 @@ public class BookProgressViewController {
     BookProgressService bookProgressService;
 
     @Autowired
-    UserRepository userRepository;
+    CurrentUser currentUser;
 
     @PostMapping("/add-to-wishlist")
     public String addToWishlist(@ModelAttribute("book") Book book) {
@@ -42,18 +40,12 @@ public class BookProgressViewController {
 
     @PostMapping("/reset-progress")
     public String resetProgress(@ModelAttribute("book") Book book) {
-        bookProgressService.resetProgress(getLoggedUser().getId(), book.getId());
+        bookProgressService.resetProgress(currentUser.get().getId(), book.getId());
         return "redirect:/bookdetails/" + book.getId();
     }
 
     private String changeState(Book book, BookStateEnum state) {
-        bookProgressService.changeState(getLoggedUser().getId(), book.getId(), state);
+        bookProgressService.changeState(currentUser.get().getId(), book.getId(), state);
         return "redirect:/bookdetails/" + book.getId();
-    }
-
-    private com.project.bookstore.model.User getLoggedUser() {
-        final var authentication = SecurityContextHolder.getContext().getAuthentication();
-        final var user = (User) authentication.getPrincipal(); // user from spring security (not model)
-        return userRepository.findByEmail(user.getUsername());
     }
 }

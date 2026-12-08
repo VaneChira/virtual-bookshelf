@@ -4,10 +4,8 @@ import com.project.bookstore.model.Book;
 import com.project.bookstore.model.BookProgressKey;
 import com.project.bookstore.repository.BookProgressRepository;
 import com.project.bookstore.repository.BookRepository;
-import com.project.bookstore.repository.UserRepository;
+import com.project.bookstore.security.CurrentUser;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.User;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -23,31 +21,22 @@ public class WishListViewController {
     BookProgressRepository bookProgressRepository;
 
     @Autowired
-    UserRepository userRepository;
+    CurrentUser currentUser;
 
     @GetMapping("/wishlist")
     public String wishlist(Model model) {
-        final var wishlistBooks = bookRepository.findAllWishlistByUser(getUser().getId());
+        final var wishlistBooks = bookRepository.findAllWishlistByUser(currentUser.get().getId());
         model.addAttribute("books", wishlistBooks);
 
         return "wishlist";
     }
 
-
     @PostMapping("/wishlist/delete")
     public String delete(@ModelAttribute Book book) {
-        final var bookProgressKey = new BookProgressKey(getUser().getId(), book.getId());
+        final var bookProgressKey = new BookProgressKey(currentUser.get().getId(), book.getId());
         bookProgressRepository.deleteById(bookProgressKey);
 
         return "redirect:/wishlist";
     }
-
-    private com.project.bookstore.model.User getUser() {
-        final var authentication = SecurityContextHolder.getContext().getAuthentication();
-        final var user = (User) authentication.getPrincipal(); // user from spring security (not model)
-        return userRepository.findByEmail(user.getUsername());
-    }
-
-
 }
 
