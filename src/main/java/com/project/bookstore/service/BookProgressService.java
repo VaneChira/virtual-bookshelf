@@ -15,7 +15,22 @@ public interface BookProgressService {
 
     BookProgress save(Long userId, Long bookId, BookStateEnum bookStateEnum);
 
+    /**
+     * Saves the page the user is on. The page must be between 0 and the book's page count
+     * (otherwise a PreconditionFailedException whose message can be shown to the user);
+     * reaching the last page marks the book as read.
+     */
     BookProgress updatePages(Long userId, Long bookId, Long pages);
+
+    /**
+     * Puts the book on the user's Read, Currently reading or Wishlist shelf. The page they were on
+     * is kept through every change, so going back to Currently reading shows the earlier progress;
+     * it starts from 0 only when there was none or the book had been read to its last page.
+     */
+    BookProgress changeState(Long userId, Long bookId, BookStateEnum newState);
+
+    /** Takes the book off the user's shelves and forgets the page they were on. */
+    void resetProgress(Long userId, Long bookId);
 
     /**
      * How far the user is through each book they are currently reading, as a whole

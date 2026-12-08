@@ -89,8 +89,9 @@ public class BookDetailsViewControllerIntegrationTest extends BaseTest {
         mockMvc.perform(get("/bookdetails/" + READ_BOOK_ID))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("bookState", BookStateEnum.READ))
-                // progress_pages is NULL on that row, which has to read as 0, not blow up
-                .andExpect(model().attribute("percentageRead", 0L));
+                // a read book is 100% done whatever page is stored: progress_pages is NULL on that
+                // row (marked read without ever entering a page), which must not blow up either
+                .andExpect(model().attribute("percentageRead", 100L));
     }
 
     @Test

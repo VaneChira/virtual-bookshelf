@@ -10,6 +10,8 @@ import com.project.bookstore.repository.UserRepository;
 import com.project.bookstore.service.BookProgressService;
 import com.project.bookstore.service.BookService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import com.project.bookstore.security.RoleName;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -23,7 +25,10 @@ import java.util.List;
 import java.util.Objects;
 
 import static com.project.bookstore.model.BookStateEnum.NONE;
+import static com.project.bookstore.model.BookStateEnum.READ;
 import static java.lang.Boolean.TRUE;
+import static java.lang.Math.max;
+import static java.util.List.of;
 
 @Controller
 @RequestMapping("/bookdetails")
@@ -67,7 +72,7 @@ public class BookDetailsViewController {
         model.addAttribute("feedbacks", feedbacks);
         model.addAttribute("numberOfRatings", feedbacks.size());
         model.addAttribute("averageRating", averageRating(feedbacks));
-        model.addAttribute("percentageRead", percentageRead(currentPagesRead, book.getPages()));
+        model.addAttribute("percentageRead", bookState == READ ? 100 : percentageRead(currentPagesRead, book.getPages()));
         model.addAttribute("relatedBooks", findRelatedBooks(book));
 
         return isPreview ? "bookdetails :: previewContent" : "bookdetails";
@@ -120,15 +125,33 @@ public class BookDetailsViewController {
     }
 
     @PostMapping("/update-pages")
-    public String updatePages(@ModelAttribute("bookProgress") BookProgress bookProgress,
-                              @RequestParam("bookId") Long bookId) {
-
-        try {
-            bookProgressService.updatePages(getUser().getId(), bookId, bookProgress.getProgressPage());
-        } catch (PreconditionFailedException e) {
-            System.out.println("Pages not set");
-        }
+    public String updatePages(@RequestParam("bookId") Long bookId,
+                              @RequestParam(value = "progressPage", required = false) String progressPage) {
+        bookProgressService.updatePages(getUser().getId(), bookId, parsePage(progressPage));
         return "redirect:/bookdetails/" + bookId;
+    }
+
+    /**
+     * Catches a "page number not accepted" error and turns it into a short text reply the page can show to the reader.
+     * Method called by Spring when PreconditionFailedException happens and only for this controller.
+     */
+    @ExceptionHandler(PreconditionFailedException.class)
+    public ResponseEntity<String> pageNotAccepted(PreconditionFailedException e) {
+        return ResponseEntity.status(e.getHttpStatus())
+                .contentType(MediaType.TEXT_PLAIN)
+                .body(e.getMessage());
+    }
+
+    // the field is read as text so that "abc" or "1e2" gets the same kind of answer as a page out of range
+    private Long parsePage(String progressPage) {
+        if (progressPage == null || progressPage.isBlank()) {
+            return null;
+        }
+        try {
+            return Long.valueOf(progressPage.trim());
+        } catch (NumberFormatException e) {
+            throw new PreconditionFailedException("Enter the page as a whole number.", "Pages error");
+        }
     }
 
     /**
@@ -147,7 +170,7 @@ public class BookDetailsViewController {
 
     private long percentageRead(long pagesRead, Long totalPages) {
         if (totalPages == null || totalPages <= 0) return 0;
-        return pagesRead * 100 / totalPages;
+        return max(0, Math.min(100, pagesRead * 100 / totalPages));
     }
 
     /**
@@ -157,7 +180,7 @@ public class BookDetailsViewController {
         return book.getGenresInBooks().stream()
                 .findFirst()
                 .map(genre -> bookRepository.relatedBooksBasedOnGender(book.getId(), genre.getType()))
-                .orElse(List.of());
+                .orElse(of());
     }
 
     /**

@@ -91,7 +91,6 @@
                     <form class="ajax-stay-form" th:action="@{/book-progress/add-to-read}"
                           method="POST">
                         <input type="hidden" th:value="${book.id}" name="id"/>
-                        <input type="hidden" th:value="${book.pages}" name="pages"/>
                         <button type="submit" class="dropdown-item">Read</button>
                     </form>
 
@@ -130,19 +129,21 @@
 
                         <div class="form-inline mb-1">
                             <label class="form-label mr-1" for="form1Example1">On page</label>
-                            <input class="form-control-sm w-25" id="form1Example1" maxlength="4"
-                                   th:field="*{progressPage}" th:placeholder="${progressPage}" type="number"/>
+                            <!-- the browser refuses an empty field or a page outside the book; the server checks again -->
+                            <input class="form-control-sm w-25" id="form1Example1" required min="0" step="1"
+                                   th:max="${book.pages}" th:field="*{progressPage}" type="number"/>
                             <label class="form-label ml-1" for="form1Example1"
                                    th:text="|out of ${book.pages}|"></label>
                             <input style="display: none" type="submit"/>
                         </div>
+                        <!-- why a page number was not saved (filled in by js/book-progress-ajax.js) -->
+                        <div class="vb-form-error" role="alert"></div>
                     </form>
 
                     <div class="dropdown-divider"></div>
                     <form class="ajax-stay-form" th:action="@{/book-progress/add-to-read}"
                           method="POST">
                         <input type="hidden" th:value="${book.id}" name="id"/>
-                        <input type="hidden" th:value="${book.pages}" name="pages"/>
                         <button type="submit" class="dropdown-item">Finished book?</button>
                     </form>
                 </div>
