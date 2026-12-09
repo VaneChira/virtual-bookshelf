@@ -164,6 +164,48 @@ class BookProgressServiceImplUnitTest {
         verify(bookProgressRepository).save(progress);
     }
 
+    @Test
+    void getBookState_isTheShelfTheBookIsOn() {
+        when(bookProgressRepository.findById(KEY)).thenReturn(Optional.of(existingProgress(300L, 120L, WISHLIST)));
+
+        assertThat(bookProgressService.getBookState(USER_ID, BOOK_ID)).isEqualTo(BookStateEnum.WISHLIST);
+    }
+
+    @Test
+    void getBookState_isNone_forABookTheReaderHasNotTracked() {
+        when(bookProgressRepository.findById(KEY)).thenReturn(Optional.empty());
+
+        assertThat(bookProgressService.getBookState(USER_ID, BOOK_ID)).isEqualTo(BookStateEnum.NONE);
+    }
+
+    @Test
+    void percentRead_ofOneBook_isWorkedOutFromThePageTheReaderIsOn() {
+        when(bookProgressRepository.findById(KEY)).thenReturn(Optional.of(existingProgress(300L, 150L, CURRENTLY_READING)));
+
+        assertThat(bookProgressService.percentRead(USER_ID, BOOK_ID)).isEqualTo(50L);
+    }
+
+    @Test
+    void percentRead_ofOneBook_is100_onceTheBookIsRead_whateverPageWasSaved() {
+        when(bookProgressRepository.findById(KEY)).thenReturn(Optional.of(existingProgress(300L, null, READ)));
+
+        assertThat(bookProgressService.percentRead(USER_ID, BOOK_ID)).isEqualTo(100L);
+    }
+
+    @Test
+    void percentRead_ofOneBook_isZero_forABookTheReaderHasNotTracked() {
+        when(bookProgressRepository.findById(KEY)).thenReturn(Optional.empty());
+
+        assertThat(bookProgressService.percentRead(USER_ID, BOOK_ID)).isZero();
+    }
+
+    @Test
+    void removeFromWishlist_deletesTheReadersShelfEntry() {
+        bookProgressService.removeFromWishlist(USER_ID, BOOK_ID);
+
+        verify(bookProgressRepository).deleteById(KEY);
+    }
+
     private BookProgress changeStateOf(BookProgress existing, BookStateEnum newState) {
         when(bookRepository.findById(BOOK_ID)).thenReturn(Optional.of(existing.getBook()));
         when(bookProgressRepository.findById(KEY)).thenReturn(Optional.of(existing));

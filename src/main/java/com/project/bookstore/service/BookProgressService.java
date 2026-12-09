@@ -38,4 +38,16 @@ public interface BookProgressService {
      * home page and My Books.
      */
     Map<Long, Long> percentReadOfCurrentlyReadingBooks(Long userId);
+
+    /** The shelf the user has put this book on, or NONE when it is on none of them. */
+    BookStateEnum getBookState(Long userId, Long bookId);
+
+    /**
+     * How far the user is through this book, as a whole percentage from 0 to 100. A book on the
+     * Read shelf counts as 100 whatever page was saved; an untracked book is 0.
+     */
+    long percentRead(Long userId, Long bookId);
+
+    /** Takes the book off the user's wishlist (removes their shelf entry for it). */
+    void removeFromWishlist(Long userId, Long bookId);
 }

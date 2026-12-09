@@ -131,6 +131,28 @@ public class BookProgressServiceImpl implements BookProgressService {
                         progress -> percentageRead(progress.getProgressPage(), progress.getBook().getPages())));
     }
 
+    @Override
+    public BookStateEnum getBookState(Long userId, Long bookId) {
+        return bookProgressRepository.findById(new BookProgressKey(userId, bookId))
+                .map(BookProgress::getBookState)
+                .map(BookStateEnum::fromInt)
+                .orElse(BookStateEnum.NONE);
+    }
+
+    @Override
+    public long percentRead(Long userId, Long bookId) {
+        return bookProgressRepository.findById(new BookProgressKey(userId, bookId))
+                .map(progress -> BookStateEnum.fromInt(progress.getBookState()) == BookStateEnum.READ
+                        ? 100L
+                        : percentageRead(progress.getProgressPage(), progress.getBook().getPages()))
+                .orElse(0L);
+    }
+
+    @Override
+    public void removeFromWishlist(Long userId, Long bookId) {
+        bookProgressRepository.deleteById(new BookProgressKey(userId, bookId));
+    }
+
     /**
      * Whole percentage of the book read, kept between 0 and 100. No pages read yet (null)
      * or a book without a page count gives 0.

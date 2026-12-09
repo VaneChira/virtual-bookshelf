@@ -122,4 +122,12 @@ public class BookServiceImpl implements BookService {
         }
         return bookRepository.save(existing);
     }
+
+    @Override
+    public List<Book> findRelatedBooks(Book book) {
+        return book.getGenresInBooks().stream()
+                .findFirst()
+                .map(genre -> bookRepository.relatedBooksBasedOnGender(book.getId(), genre.getType()))
+                .orElse(of());
+    }
 }

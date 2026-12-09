@@ -7,6 +7,7 @@ import com.project.bookstore.repository.AuthorRepository;
 import com.project.bookstore.security.PasswordEncoderConfiguration;
 import com.project.bookstore.security.SecurityConfiguration;
 import com.project.bookstore.security.UserSecurityService;
+import com.project.bookstore.service.AuthorServiceImpl;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -32,13 +33,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /**
  * Web-layer test for AdminAuthorRestController, the author lookups behind the admin book form's
- * scripts (bio autofill and name suggestions), with AuthorRepository mocked. The real
+ * scripts (bio autofill and name suggestions). The real AuthorServiceImpl runs against a mocked
+ * AuthorRepository. The real
  * SecurityConfiguration filter chain is loaded, so the /admin/** admin-only rule applies.
  */
 @WebMvcTest(controllers = AdminAuthorRestController.class,
         excludeFilters = @ComponentScan.Filter(
                 type = FilterType.ASSIGNABLE_TYPE, classes = GlobalModelAttributes.class))
-@Import({PasswordEncoderConfiguration.class, SecurityConfiguration.class})
+@Import({AuthorServiceImpl.class, PasswordEncoderConfiguration.class, SecurityConfiguration.class})
 class AdminAuthorRestControllerIntegrationTest {
 
     @Autowired

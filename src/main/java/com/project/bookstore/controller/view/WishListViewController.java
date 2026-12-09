@@ -1,10 +1,9 @@
 package com.project.bookstore.controller.view;
 
 import com.project.bookstore.model.Book;
-import com.project.bookstore.model.BookProgressKey;
-import com.project.bookstore.repository.BookProgressRepository;
 import com.project.bookstore.repository.BookRepository;
 import com.project.bookstore.security.CurrentUser;
+import com.project.bookstore.service.BookProgressService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -15,14 +14,14 @@ import org.springframework.web.bind.annotation.PostMapping;
 public class WishListViewController {
     private final BookRepository bookRepository;
 
-    private final BookProgressRepository bookProgressRepository;
+    private final BookProgressService bookProgressService;
 
     private final CurrentUser currentUser;
 
-    public WishListViewController(BookRepository bookRepo, BookProgressRepository bookProgressRepo,
+    public WishListViewController(BookRepository bookRepo, BookProgressService bookProgressService,
                                   CurrentUser currentUser) {
         this.bookRepository = bookRepo;
-        this.bookProgressRepository = bookProgressRepo;
+        this.bookProgressService = bookProgressService;
         this.currentUser = currentUser;
     }
 
@@ -36,8 +35,7 @@ public class WishListViewController {
 
     @PostMapping("/wishlist/delete")
     public String delete(@ModelAttribute Book book) {
-        final var bookProgressKey = new BookProgressKey(currentUser.get().getId(), book.getId());
-        bookProgressRepository.deleteById(bookProgressKey);
+        bookProgressService.removeFromWishlist(currentUser.get().getId(), book.getId());
 
         return "redirect:/wishlist";
     }
