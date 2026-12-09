@@ -4,7 +4,6 @@ import com.project.bookstore.model.Genre;
 import com.project.bookstore.repository.BookProgressRepository;
 import com.project.bookstore.repository.GenreRepository;
 import com.project.bookstore.security.CurrentUser;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -27,14 +26,15 @@ import java.util.Set;
 @ControllerAdvice(basePackages = "com.project.bookstore.controller.view")
 public class GlobalModelAttributes {
 
-    @Autowired
-    CurrentUser currentUser;
+    private final CurrentUser currentUser;
+    private final GenreRepository genreRepository;
+    private final BookProgressRepository bookProgressRepository;
 
-    @Autowired
-    GenreRepository genreRepository;
-
-    @Autowired
-    BookProgressRepository bookProgressRepository;
+    public GlobalModelAttributes(CurrentUser currentUser, GenreRepository genreRepo, BookProgressRepository bookProgressRepo) {
+        this.currentUser = currentUser;
+        this.genreRepository = genreRepo;
+        this.bookProgressRepository = bookProgressRepo;
+    }
 
     /**
      * Adds {@code currentUserName}, {@code loggedUserId} and {@code readBooksCount}. They all come

@@ -3,21 +3,21 @@ package com.project.bookstore.controller.view;
 import com.project.bookstore.repository.BookRepository;
 import com.project.bookstore.security.CurrentUser;
 import com.project.bookstore.service.BookProgressService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
 @Controller
 public class MyBooksViewController {
-    @Autowired
-    CurrentUser currentUser;
+    private final CurrentUser currentUser;
+    private final BookRepository bookRepository;
+    private final BookProgressService bookProgressService;
 
-    @Autowired
-    BookRepository bookRepository;
-
-    @Autowired
-    BookProgressService bookProgressService;
+    public MyBooksViewController(CurrentUser currentUser, BookRepository bookRepo, BookProgressService bookProgressService) {
+        this.currentUser = currentUser;
+        this.bookRepository = bookRepo;
+        this.bookProgressService = bookProgressService;
+    }
 
     @GetMapping("/mybooks")
     public String homeBooks(Model model) {

@@ -9,7 +9,6 @@ import com.project.bookstore.model.BookStateEnum;
 import com.project.bookstore.repository.BookProgressRepository;
 import com.project.bookstore.repository.BookRepository;
 import com.project.bookstore.repository.UserRepository;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -19,14 +18,15 @@ import java.util.stream.Collectors;
 
 @Service
 public class BookProgressServiceImpl implements BookProgressService {
-    @Autowired
-    BookProgressRepository bookProgressRepository;
+    private final BookProgressRepository bookProgressRepository;
+    private final UserRepository userRepository;
+    private final BookRepository bookRepository;
 
-    @Autowired
-    UserRepository userRepository;
-
-    @Autowired
-    BookRepository bookRepository;
+    public BookProgressServiceImpl(BookProgressRepository bookProgressRepo, UserRepository userRepo, BookRepository bookRepo) {
+        this.bookProgressRepository = bookProgressRepo;
+        this.userRepository = userRepo;
+        this.bookRepository = bookRepo;
+    }
 
     @Override
     public List<BookProgress> findAll() {

@@ -3,7 +3,6 @@ package com.project.bookstore.service;
 import com.project.bookstore.exception.ResourceNotFoundException;
 import com.project.bookstore.model.Book;
 import com.project.bookstore.repository.BookRepository;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -34,8 +33,11 @@ public class BookServiceImpl implements BookService {
     // How many books the home page's "Recommendations" box shows
     private static final int RECOMMENDATIONS_LIMIT = 12;
 
-    @Autowired
-    private BookRepository bookRepository;
+    private final BookRepository bookRepository;
+
+    public BookServiceImpl(BookRepository bookRepo) {
+        this.bookRepository = bookRepo;
+    }
 
     private List<String> significantWords(String keyword) {
         final var words = Arrays.stream(keyword.trim().split("\\s+"))

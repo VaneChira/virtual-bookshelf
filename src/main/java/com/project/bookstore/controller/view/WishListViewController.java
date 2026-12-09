@@ -5,7 +5,6 @@ import com.project.bookstore.model.BookProgressKey;
 import com.project.bookstore.repository.BookProgressRepository;
 import com.project.bookstore.repository.BookRepository;
 import com.project.bookstore.security.CurrentUser;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,14 +13,18 @@ import org.springframework.web.bind.annotation.PostMapping;
 
 @Controller
 public class WishListViewController {
-    @Autowired
-    BookRepository bookRepository;
+    private final BookRepository bookRepository;
 
-    @Autowired
-    BookProgressRepository bookProgressRepository;
+    private final BookProgressRepository bookProgressRepository;
 
-    @Autowired
-    CurrentUser currentUser;
+    private final CurrentUser currentUser;
+
+    public WishListViewController(BookRepository bookRepo, BookProgressRepository bookProgressRepo,
+                                  CurrentUser currentUser) {
+        this.bookRepository = bookRepo;
+        this.bookProgressRepository = bookProgressRepo;
+        this.currentUser = currentUser;
+    }
 
     @GetMapping("/wishlist")
     public String wishlist(Model model) {
