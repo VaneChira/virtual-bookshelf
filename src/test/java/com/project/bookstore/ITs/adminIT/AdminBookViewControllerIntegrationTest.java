@@ -5,11 +5,11 @@ import com.project.bookstore.controller.view.AdminBookViewController;
 import com.project.bookstore.form.BookForm;
 import com.project.bookstore.model.Author;
 import com.project.bookstore.model.Book;
-import com.project.bookstore.repository.AuthorRepository;
-import com.project.bookstore.repository.GenreRepository;
 import com.project.bookstore.security.PasswordEncoderConfiguration;
 import com.project.bookstore.security.SecurityConfiguration;
 import com.project.bookstore.security.UserSecurityService;
+import com.project.bookstore.service.AuthorService;
+import com.project.bookstore.service.GenreService;
 import com.project.bookstore.service.AdminBookService;
 import com.project.bookstore.service.BookService;
 import com.project.bookstore.validation.BookFormValidator;
@@ -82,10 +82,10 @@ class AdminBookViewControllerIntegrationTest {
 
     // only for the dashboard's author/genre counts
     @MockitoBean
-    private AuthorRepository authorRepository;
+    private AuthorService authorService;
 
     @MockitoBean
-    private GenreRepository genreRepository;
+    private GenreService genreService;
 
     // Security collaborators: the app's UserDetailsService (Spring Security builds the login from it)
     // and the success handler SecurityConfiguration takes as a constructor arg.
@@ -120,8 +120,8 @@ class AdminBookViewControllerIntegrationTest {
         book.setBookTitle("Some Book");
         final Page<Book> page = new PageImpl<>(List.of(book), PageRequest.of(0, 10), 1);
         when(bookService.findAll(any(Pageable.class))).thenReturn(page);
-        when(authorRepository.count()).thenReturn(5L);
-        when(genreRepository.count()).thenReturn(3L);
+        when(authorService.count()).thenReturn(5L);
+        when(genreService.count()).thenReturn(3L);
 
         mockMvc.perform(get("/admin"))
                 .andExpect(status().isOk())

@@ -9,6 +9,8 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
+import static com.project.bookstore.model.BookStateEnum.*;
+
 /**
  * The Set Progress buttons of the book page. Only the book's id is taken from the form:
  * what each button does to the shelf and to the page the user is on is BookProgressService's rule.
@@ -26,17 +28,17 @@ public class BookProgressViewController {
 
     @PostMapping("/add-to-wishlist")
     public String addToWishlist(@ModelAttribute("book") Book book) {
-        return changeState(book, BookStateEnum.WISHLIST);
+        return changeState(book, WISHLIST);
     }
 
     @PostMapping("/add-to-currently-reading")
     public String addToCurrentlyReading(@ModelAttribute("book") Book book) {
-        return changeState(book, BookStateEnum.CURRENTLY_READING);
+        return changeState(book, CURRENTLY_READING);
     }
 
     @PostMapping("/add-to-read")
     public String addToRead(@ModelAttribute("book") Book book) {
-        return changeState(book, BookStateEnum.READ);
+        return changeState(book, READ);
     }
 
     @PostMapping("/reset-progress")

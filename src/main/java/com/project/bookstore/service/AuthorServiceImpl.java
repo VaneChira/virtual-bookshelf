@@ -37,4 +37,9 @@ public class AuthorServiceImpl implements AuthorService {
                 .map(Author::getName)
                 .toList();
     }
+
+    @Override
+    public long count() {
+        return authorRepository.count();
+    }
 }

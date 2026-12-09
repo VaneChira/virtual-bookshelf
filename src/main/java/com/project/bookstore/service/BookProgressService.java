@@ -43,4 +43,7 @@ public interface BookProgressService {
 
     /** Takes the book off the user's wishlist. A book on another shelf is left where it is. */
     void removeFromWishlist(Long userId, Long bookId);
+
+    /** How many books the user has on the Read shelf. */
+    Integer countReadBooks(Long userId);
 }

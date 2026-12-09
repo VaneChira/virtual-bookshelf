@@ -12,4 +12,6 @@ public interface AuthorService {
 
     /** Names of existing authors containing the typed text (any case, A-Z, at most 8). */
     List<String> findNameSuggestions(String typed);
+
+    long count();
 }

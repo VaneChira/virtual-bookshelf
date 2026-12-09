@@ -1,9 +1,9 @@
 package com.project.bookstore.controller.advice;
 
 import com.project.bookstore.model.Genre;
-import com.project.bookstore.repository.BookProgressRepository;
-import com.project.bookstore.repository.GenreRepository;
 import com.project.bookstore.security.CurrentUser;
+import com.project.bookstore.service.BookProgressService;
+import com.project.bookstore.service.GenreService;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -27,13 +27,13 @@ import java.util.Set;
 public class GlobalModelAttributes {
 
     private final CurrentUser currentUser;
-    private final GenreRepository genreRepository;
-    private final BookProgressRepository bookProgressRepository;
+    private final GenreService genreService;
+    private final BookProgressService bookProgressService;
 
-    public GlobalModelAttributes(CurrentUser currentUser, GenreRepository genreRepo, BookProgressRepository bookProgressRepo) {
+    public GlobalModelAttributes(CurrentUser currentUser, GenreService genreService, BookProgressService bookProgressService) {
         this.currentUser = currentUser;
-        this.genreRepository = genreRepo;
-        this.bookProgressRepository = bookProgressRepo;
+        this.genreService = genreService;
+        this.bookProgressService = bookProgressService;
     }
 
     /**
@@ -52,12 +52,12 @@ public class GlobalModelAttributes {
         final var user = loggedIn.get();
         model.addAttribute("currentUserName", user.getName());
         model.addAttribute("loggedUserId", user.getId());
-        model.addAttribute("readBooksCount", bookProgressRepository.getNumberOfReadBooks(user.getId()));
+        model.addAttribute("readBooksCount", bookProgressService.countReadBooks(user.getId()));
     }
 
     @ModelAttribute("usedGenres")
     public Set<Genre> getAllGenres() {
-        return genreRepository.getAllUsedGenres();
+        return genreService.getAllUsedGenres();
     }
 
     @ModelAttribute("isAdmin")
