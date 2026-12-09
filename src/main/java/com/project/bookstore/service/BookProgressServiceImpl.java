@@ -6,15 +6,19 @@ import com.project.bookstore.model.Book;
 import com.project.bookstore.model.BookProgress;
 import com.project.bookstore.model.BookProgressKey;
 import com.project.bookstore.model.BookStateEnum;
+import com.project.bookstore.model.User;
 import com.project.bookstore.repository.BookProgressRepository;
 import com.project.bookstore.repository.BookRepository;
 import com.project.bookstore.repository.UserRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
+
+import static com.project.bookstore.model.BookStateEnum.*;
+import static java.lang.Math.max;
+import static java.lang.Math.min;
+import static java.util.stream.Collectors.toMap;
 
 @Service
 public class BookProgressServiceImpl implements BookProgressService {
@@ -29,87 +33,52 @@ public class BookProgressServiceImpl implements BookProgressService {
     }
 
     @Override
-    public List<BookProgress> findAll() {
-        return bookProgressRepository.findAll();
-    }
-
-    @Override
-    public List<Book> findAllBooksByUserEmail(String email) {
-        final var progresses = bookProgressRepository.findAllByUserEmail(email);
-        final var bookList = new ArrayList<Book>();
-        for (BookProgress bookProgress : progresses) {
-            bookList.add(bookProgress.getBook());
-        }
-        return bookList;
-    }
-
-    @Override
-    public BookProgress save(Long userId, Long bookId, BookStateEnum bookStateEnum) {
-        final var optUser = userRepository.findById(userId);
-        final var optBook = bookRepository.findById(bookId);
-        if (optUser.isPresent() && optBook.isPresent()) {
-            final var bookProgress = BookProgress.builder()
-                    .bookProgressKey(new BookProgressKey(userId, bookId))
-                    .book(optBook.get())
-                    .user(optUser.get())
-                    .bookState(BookStateEnum.fromEnumToInt(bookStateEnum))
-                    .build();
-            return bookProgressRepository.save(bookProgress);
-        } else {
-            throw new PreconditionFailedException("User or book id invalid", "");
-        }
-    }
-
-    @Override
+    @Transactional
     public BookProgress updatePages(Long userId, Long bookId, Long pages) {
-        final var optUser = userRepository.findById(userId);
-        final var optBook = bookRepository.findById(bookId);
-        if (optUser.isPresent() && optBook.isPresent()) {
-            final var totalPages = optBook.get().getPages();
-            if (pages == null) {
-                throw new PreconditionFailedException("Enter the page you are on.", "Pages error");
-            }
-            if (pages < 0 || pages > totalPages) {
-                throw new PreconditionFailedException("Enter a page between 0 and " + totalPages + ".", "Pages error");
-            }
-            // reaching the last page finishes the book (a book without a page count never does that way)
-            final var state = totalPages > 0 && pages.equals(totalPages)
-                    ? BookStateEnum.READ
-                    : BookStateEnum.CURRENTLY_READING;
-            final var bookPagesProgress = BookProgress.builder()
-                    .bookProgressKey(new BookProgressKey(userId, bookId))
-                    .book(optBook.get())
-                    .user(optUser.get())
-                    .progressPage(pages)
-                    .bookState(BookStateEnum.fromEnumToInt(state))
-                    .build();
-            return bookProgressRepository.save(bookPagesProgress);
+        if (pages == null) {
+            throw new PreconditionFailedException("Enter the page you are on.", "Pages error");
         }
-        return null;
+        final var book = findBook(bookId);
+        final var user = findUser(userId);
+        // a book without a page count only has page 0 to accept
+        final var totalPages = book.getPages() == null ? 0L : book.getPages();
+        if (pages < 0 || pages > totalPages) {
+            throw new PreconditionFailedException("Enter a page between 0 and " + totalPages + ".", "Pages error");
+        }
+        // reaching the last page finishes the book (a book without a page count never does that way)
+        final var state = totalPages > 0 && pages.equals(totalPages) ? READ : CURRENTLY_READING;
+        final var bookPagesProgress = BookProgress.builder()
+                .bookProgressKey(new BookProgressKey(userId, bookId))
+                .book(book)
+                .user(user)
+                .progressPage(pages)
+                .bookState(state.getCode())
+                .build();
+        return bookProgressRepository.save(bookPagesProgress);
     }
 
     @Override
+    @Transactional
     public BookProgress changeState(Long userId, Long bookId, BookStateEnum newState) {
-        final var book = bookRepository.findById(bookId)
-                .orElseThrow(() -> new ResourceNotFoundException("Did not find book id - " + bookId, Book.class.getSimpleName()));
+        final var book = findBook(bookId);
         final var key = new BookProgressKey(userId, bookId);
         final var progress = bookProgressRepository.findById(key).orElseGet(() -> BookProgress.builder()
                 .bookProgressKey(key)
                 .book(book)
-                .user(userRepository.findById(userId)
-                        .orElseThrow(() -> new PreconditionFailedException("User id invalid", "")))
+                .user(findUser(userId))
                 .build());
 
-        progress.setBookState(BookStateEnum.fromEnumToInt(newState));
+        progress.setBookState(newState.getCode());
         // the page is kept through Read and Wishlist; reading (again) starts over only when there
         // is no page to go back to, or the book had already been read to the end
-        if (newState == BookStateEnum.CURRENTLY_READING && !isPartWayThrough(progress.getProgressPage(), book.getPages())) {
+        if (newState == CURRENTLY_READING && !isPartWayThrough(progress.getProgressPage(), book.getPages())) {
             progress.setProgressPage(0L);
         }
         return bookProgressRepository.save(progress);
     }
 
     @Override
+    @Transactional
     public void resetProgress(Long userId, Long bookId) {
         bookProgressRepository.findById(new BookProgressKey(userId, bookId)).ifPresent(progress -> {
             progress.setBookState(null);
@@ -124,11 +93,45 @@ public class BookProgressServiceImpl implements BookProgressService {
 
     @Override
     public Map<Long, Long> percentReadOfCurrentlyReadingBooks(Long userId) {
-        final var readingCode = BookStateEnum.fromEnumToInt(BookStateEnum.CURRENTLY_READING);
-        return bookProgressRepository.findAllByUserIdAndBookState(userId, readingCode).stream()
-                .collect(Collectors.toMap(
+        return bookProgressRepository.findAllByUserIdAndBookState(userId, CURRENTLY_READING.getCode()).stream()
+                .collect(toMap(
                         progress -> progress.getBook().getId(),
                         progress -> percentageRead(progress.getProgressPage(), progress.getBook().getPages())));
+    }
+
+    @Override
+    public BookStateEnum getBookState(Long userId, Long bookId) {
+        return bookProgressRepository.findById(new BookProgressKey(userId, bookId))
+                .map(BookProgress::getBookState)
+                .map(BookStateEnum::fromInt)
+                .orElse(NONE);
+    }
+
+    @Override
+    public long percentRead(Long userId, Long bookId) {
+        return bookProgressRepository.findById(new BookProgressKey(userId, bookId))
+                .map(progress -> fromInt(progress.getBookState()) == READ
+                        ? 100L
+                        : percentageRead(progress.getProgressPage(), progress.getBook().getPages()))
+                .orElse(0L);
+    }
+
+    @Override
+    @Transactional
+    public void removeFromWishlist(Long userId, Long bookId) {
+        bookProgressRepository.findById(new BookProgressKey(userId, bookId))
+                .filter(progress -> fromInt(progress.getBookState()) == WISHLIST)
+                .ifPresent(bookProgressRepository::delete);
+    }
+
+    private Book findBook(Long bookId) {
+        return bookRepository.findById(bookId)
+                .orElseThrow(() -> new ResourceNotFoundException("Did not find book id - " + bookId, Book.class.getSimpleName()));
+    }
+
+    private User findUser(Long userId) {
+        return userRepository.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Did not find user id - " + userId, User.class.getSimpleName()));
     }
 
     /**
@@ -139,6 +142,6 @@ public class BookProgressServiceImpl implements BookProgressService {
         if (pagesRead == null || totalPages == null || totalPages <= 0) {
             return 0;
         }
-        return Math.max(0, Math.min(100, pagesRead * 100 / totalPages));
+        return max(0, min(100, pagesRead * 100 / totalPages));
     }
 }

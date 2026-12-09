@@ -23,4 +23,7 @@ public interface BookService {
     Set<Book> findSuggestions(String keyword);
 
     List<Book> getStatelessBooksByUserId(Long userId);
+
+    /** Other books sharing this book's first genre, or an empty list when the book has no genre. */
+    List<Book> findRelatedBooks(Book book);
 }

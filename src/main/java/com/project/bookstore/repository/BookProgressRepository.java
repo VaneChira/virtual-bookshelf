@@ -13,8 +13,6 @@ import java.util.List;
 @Repository
 public interface BookProgressRepository extends JpaRepository<BookProgress, BookProgressKey> {
 
-    List<BookProgress> findAllByUserEmail(String email);
-
     /**
      * The user's progress rows in one state, e.g. every book they are currently reading.
      * {@code bookState} is the state's number in the database (see BookStateEnum's codes).

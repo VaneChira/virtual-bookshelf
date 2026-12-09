@@ -1,8 +1,6 @@
 package com.project.bookstore.controller.rest;
 
-import com.project.bookstore.form.BookForm;
-import com.project.bookstore.model.Author;
-import com.project.bookstore.repository.AuthorRepository;
+import com.project.bookstore.service.AuthorService;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -12,9 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-import static java.util.List.of;
 import static org.springframework.http.ResponseEntity.notFound;
-import static org.springframework.http.ResponseEntity.ok;
 
 /**
  * Author lookups behind the admin book form's scripts: name suggestions while typing in
@@ -25,12 +21,10 @@ import static org.springframework.http.ResponseEntity.ok;
 @RequestMapping("/admin/authors")
 public class AdminAuthorRestController {
 
-    private static final int MIN_SUGGESTION_QUERY_LENGTH = 2;
+    private final AuthorService authorService;
 
-    private final AuthorRepository authorRepository;
-
-    public AdminAuthorRestController(AuthorRepository authorRepository) {
-        this.authorRepository = authorRepository;
+    public AdminAuthorRestController(AuthorService authorService) {
+        this.authorService = authorService;
     }
 
     /**
@@ -39,22 +33,14 @@ public class AdminAuthorRestController {
      */
     @GetMapping(value = "/bio", produces = MediaType.TEXT_PLAIN_VALUE)
     public ResponseEntity<String> authorBio(@RequestParam String name) {
-        final var author = authorRepository.findByName(BookForm.normalizeName(name));
-        if (author == null) {
-            return notFound().build();
-        }
-        return ok(author.getDescription() == null ? "" : author.getDescription());
+        return authorService.findBio(name)
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> notFound().build());
     }
 
     /** Names of existing authors containing the typed text (any case, A-Z, at most 8). */
     @GetMapping(value = "/suggestions", produces = MediaType.APPLICATION_JSON_VALUE)
     public List<String> authorSuggestions(@RequestParam String q) {
-        final var query = BookForm.normalizeName(q);
-        if (query.length() < MIN_SUGGESTION_QUERY_LENGTH) {
-            return of();
-        }
-        return authorRepository.findTop8ByNameContainingIgnoreCaseOrderByNameAsc(query).stream()
-                .map(Author::getName)
-                .toList();
+        return authorService.findNameSuggestions(q);
     }
 }

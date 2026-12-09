@@ -2,6 +2,7 @@ package com.project.bookstore.UTs.bookUT;
 
 import com.project.bookstore.model.Author;
 import com.project.bookstore.model.Book;
+import com.project.bookstore.model.Genre;
 import com.project.bookstore.repository.BookRepository;
 import com.project.bookstore.service.BookServiceImpl;
 import org.junit.jupiter.api.Test;
@@ -198,5 +199,28 @@ class BookServiceImplUnitTest {
         final var book = new Book();
         book.setId(id);
         return book;
+    }
+
+    @Test
+    void findRelatedBooks_looksForOtherBooksOfTheBooksGenre() {
+        final var genre = new Genre();
+        genre.setType("fantasy");
+        final var book = new Book();
+        book.setId(1L);
+        book.setGenresInBooks(Set.of(genre));
+        final var related = List.of(new Book());
+        when(bookRepository.relatedBooksBasedOnGender(1L, "fantasy")).thenReturn(related);
+
+        assertThat(bookService.findRelatedBooks(book)).isSameAs(related);
+    }
+
+    @Test
+    void findRelatedBooks_isEmpty_whenTheBookHasNoGenre() {
+        final var book = new Book();
+        book.setId(1L);
+        book.setGenresInBooks(Set.of());
+
+        assertThat(bookService.findRelatedBooks(book)).isEmpty();
+        verify(bookRepository, never()).relatedBooksBasedOnGender(any(), any());
     }
 }

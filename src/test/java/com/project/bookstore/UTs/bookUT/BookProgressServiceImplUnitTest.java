@@ -2,6 +2,7 @@ package com.project.bookstore.UTs.bookUT;
 
 import com.project.bookstore.model.Book;
 import com.project.bookstore.exception.PreconditionFailedException;
+import com.project.bookstore.exception.ResourceNotFoundException;
 import com.project.bookstore.model.BookProgress;
 import com.project.bookstore.model.BookProgressKey;
 import com.project.bookstore.model.BookStateEnum;
@@ -164,6 +165,98 @@ class BookProgressServiceImplUnitTest {
         verify(bookProgressRepository).save(progress);
     }
 
+    @Test
+    void getBookState_isTheShelfTheBookIsOn() {
+        when(bookProgressRepository.findById(KEY)).thenReturn(Optional.of(existingProgress(300L, 120L, WISHLIST)));
+
+        assertThat(bookProgressService.getBookState(USER_ID, BOOK_ID)).isEqualTo(BookStateEnum.WISHLIST);
+    }
+
+    @Test
+    void getBookState_isNone_forABookTheReaderHasNotTracked() {
+        when(bookProgressRepository.findById(KEY)).thenReturn(Optional.empty());
+
+        assertThat(bookProgressService.getBookState(USER_ID, BOOK_ID)).isEqualTo(BookStateEnum.NONE);
+    }
+
+    @Test
+    void percentRead_ofOneBook_isWorkedOutFromThePageTheReaderIsOn() {
+        when(bookProgressRepository.findById(KEY)).thenReturn(Optional.of(existingProgress(300L, 150L, CURRENTLY_READING)));
+
+        assertThat(bookProgressService.percentRead(USER_ID, BOOK_ID)).isEqualTo(50L);
+    }
+
+    @Test
+    void percentRead_ofOneBook_is100_onceTheBookIsRead_whateverPageWasSaved() {
+        when(bookProgressRepository.findById(KEY)).thenReturn(Optional.of(existingProgress(300L, null, READ)));
+
+        assertThat(bookProgressService.percentRead(USER_ID, BOOK_ID)).isEqualTo(100L);
+    }
+
+    @Test
+    void percentRead_ofOneBook_isZero_forABookTheReaderHasNotTracked() {
+        when(bookProgressRepository.findById(KEY)).thenReturn(Optional.empty());
+
+        assertThat(bookProgressService.percentRead(USER_ID, BOOK_ID)).isZero();
+    }
+
+    @Test
+    void removeFromWishlist_deletesTheReadersShelfEntry() {
+        final var progress = existingProgress(300L, null, WISHLIST);
+        when(bookProgressRepository.findById(KEY)).thenReturn(Optional.of(progress));
+
+        bookProgressService.removeFromWishlist(USER_ID, BOOK_ID);
+
+        verify(bookProgressRepository).delete(progress);
+    }
+
+    @Test
+    void removeFromWishlist_leavesABookOnAnotherShelfAlone() {
+        when(bookProgressRepository.findById(KEY)).thenReturn(Optional.of(existingProgress(300L, 120L, CURRENTLY_READING)));
+
+        bookProgressService.removeFromWishlist(USER_ID, BOOK_ID);
+
+        verify(bookProgressRepository, never()).delete(any());
+    }
+
+    @Test
+    void updatePages_acceptsOnlyPageZero_forABookWithoutAPageCount() {
+        assertThat(updatePagesOfABookWith(null, 0L).getBookState()).isEqualTo(CURRENTLY_READING);
+        assertThatThrownBy(() -> updatePagesOfABookWith(null, 5L))
+                .isInstanceOf(PreconditionFailedException.class)
+                .hasMessage("Enter a page between 0 and 0.");
+    }
+
+    @Test
+    void updatePages_failsForABookThatDoesNotExist() {
+        when(bookRepository.findById(BOOK_ID)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> bookProgressService.updatePages(USER_ID, BOOK_ID, 10L))
+                .isInstanceOf(ResourceNotFoundException.class);
+        verify(bookProgressRepository, never()).save(any());
+    }
+
+    @Test
+    void updatePages_failsForAUserThatDoesNotExist() {
+        when(bookRepository.findById(BOOK_ID)).thenReturn(Optional.of(book(300L)));
+        when(userRepository.findById(USER_ID)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> bookProgressService.updatePages(USER_ID, BOOK_ID, 10L))
+                .isInstanceOf(ResourceNotFoundException.class);
+        verify(bookProgressRepository, never()).save(any());
+    }
+
+    @Test
+    void changeState_failsForAUserThatDoesNotExist_whenTheBookIsNotTrackedYet() {
+        when(bookRepository.findById(BOOK_ID)).thenReturn(Optional.of(book(300L)));
+        when(bookProgressRepository.findById(KEY)).thenReturn(Optional.empty());
+        when(userRepository.findById(USER_ID)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> bookProgressService.changeState(USER_ID, BOOK_ID, BookStateEnum.READ))
+                .isInstanceOf(ResourceNotFoundException.class);
+        verify(bookProgressRepository, never()).save(any());
+    }
+
     private BookProgress changeStateOf(BookProgress existing, BookStateEnum newState) {
         when(bookRepository.findById(BOOK_ID)).thenReturn(Optional.of(existing.getBook()));
         when(bookProgressRepository.findById(KEY)).thenReturn(Optional.of(existing));
@@ -192,8 +285,8 @@ class BookProgressServiceImplUnitTest {
         final var book = new Book();
         book.setId(BOOK_ID);
         book.setPages(totalPages);
-        when(userRepository.findById(USER_ID)).thenReturn(Optional.of(new User()));
-        when(bookRepository.findById(BOOK_ID)).thenReturn(Optional.of(book));
+        lenient().when(userRepository.findById(USER_ID)).thenReturn(Optional.of(new User()));
+        lenient().when(bookRepository.findById(BOOK_ID)).thenReturn(Optional.of(book));
         lenient().when(bookProgressRepository.save(any(BookProgress.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         return bookProgressService.updatePages(USER_ID, BOOK_ID, pagesRead);
