@@ -14,11 +14,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Map;
-import java.util.stream.Collectors;
 
 import static com.project.bookstore.model.BookStateEnum.*;
 import static java.lang.Math.max;
 import static java.lang.Math.min;
+import static java.util.stream.Collectors.toMap;
 
 @Service
 public class BookProgressServiceImpl implements BookProgressService {
@@ -94,7 +94,7 @@ public class BookProgressServiceImpl implements BookProgressService {
     @Override
     public Map<Long, Long> percentReadOfCurrentlyReadingBooks(Long userId) {
         return bookProgressRepository.findAllByUserIdAndBookState(userId, CURRENTLY_READING.getCode()).stream()
-                .collect(Collectors.toMap(
+                .collect(toMap(
                         progress -> progress.getBook().getId(),
                         progress -> percentageRead(progress.getProgressPage(), progress.getBook().getPages())));
     }
@@ -110,7 +110,7 @@ public class BookProgressServiceImpl implements BookProgressService {
     @Override
     public long percentRead(Long userId, Long bookId) {
         return bookProgressRepository.findById(new BookProgressKey(userId, bookId))
-                .map(progress -> BookStateEnum.fromInt(progress.getBookState()) == READ
+                .map(progress -> fromInt(progress.getBookState()) == READ
                         ? 100L
                         : percentageRead(progress.getProgressPage(), progress.getBook().getPages()))
                 .orElse(0L);
@@ -120,7 +120,7 @@ public class BookProgressServiceImpl implements BookProgressService {
     @Transactional
     public void removeFromWishlist(Long userId, Long bookId) {
         bookProgressRepository.findById(new BookProgressKey(userId, bookId))
-                .filter(progress -> BookStateEnum.fromInt(progress.getBookState()) == WISHLIST)
+                .filter(progress -> fromInt(progress.getBookState()) == WISHLIST)
                 .ifPresent(bookProgressRepository::delete);
     }
 
