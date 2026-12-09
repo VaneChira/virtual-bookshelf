@@ -1,24 +1,17 @@
 package com.project.bookstore.service;
 
 
-import com.project.bookstore.model.Book;
 import com.project.bookstore.model.BookProgress;
 import com.project.bookstore.model.BookStateEnum;
 
-import java.util.List;
 import java.util.Map;
 
 public interface BookProgressService {
-    List<BookProgress> findAll();
-
-    List<Book> findAllBooksByUserEmail(String email);
-
-    BookProgress save(Long userId, Long bookId, BookStateEnum bookStateEnum);
-
     /**
      * Saves the page the user is on. The page must be between 0 and the book's page count
      * (otherwise a PreconditionFailedException whose message can be shown to the user);
-     * reaching the last page marks the book as read.
+     * reaching the last page marks the book as read. A book without a page count only accepts page 0.
+     * Throws ResourceNotFoundException when the user or the book does not exist.
      */
     BookProgress updatePages(Long userId, Long bookId, Long pages);
 
@@ -48,6 +41,6 @@ public interface BookProgressService {
      */
     long percentRead(Long userId, Long bookId);
 
-    /** Takes the book off the user's wishlist (removes their shelf entry for it). */
+    /** Takes the book off the user's wishlist. A book on another shelf is left where it is. */
     void removeFromWishlist(Long userId, Long bookId);
 }
