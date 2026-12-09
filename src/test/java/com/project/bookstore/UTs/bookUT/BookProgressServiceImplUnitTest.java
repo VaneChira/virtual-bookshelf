@@ -1,7 +1,7 @@
 package com.project.bookstore.UTs.bookUT;
 
 import com.project.bookstore.model.Book;
-import com.project.bookstore.exception.PreconditionFailedException;
+import com.project.bookstore.exception.InvalidInputException;
 import com.project.bookstore.exception.ResourceNotFoundException;
 import com.project.bookstore.model.BookProgress;
 import com.project.bookstore.model.BookProgressKey;
@@ -84,7 +84,7 @@ class BookProgressServiceImplUnitTest {
     @Test
     void updatePages_refusesAnEmptyPage_withAMessageForTheReader() {
         assertThatThrownBy(() -> updatePagesOfABookWith(300L, null))
-                .isInstanceOf(PreconditionFailedException.class)
+                .isInstanceOf(InvalidInputException.class)
                 .hasMessage("Enter the page you are on.");
         verify(bookProgressRepository, never()).save(any());
     }
@@ -92,10 +92,10 @@ class BookProgressServiceImplUnitTest {
     @Test
     void updatePages_refusesAPageOutsideTheBook_withAMessageForTheReader() {
         assertThatThrownBy(() -> updatePagesOfABookWith(300L, 301L))
-                .isInstanceOf(PreconditionFailedException.class)
+                .isInstanceOf(InvalidInputException.class)
                 .hasMessage("Enter a page between 0 and 300.");
         assertThatThrownBy(() -> updatePagesOfABookWith(300L, -1L))
-                .isInstanceOf(PreconditionFailedException.class);
+                .isInstanceOf(InvalidInputException.class);
         verify(bookProgressRepository, never()).save(any());
     }
 
@@ -223,7 +223,7 @@ class BookProgressServiceImplUnitTest {
     void updatePages_acceptsOnlyPageZero_forABookWithoutAPageCount() {
         assertThat(updatePagesOfABookWith(null, 0L).getBookState()).isEqualTo(CURRENTLY_READING);
         assertThatThrownBy(() -> updatePagesOfABookWith(null, 5L))
-                .isInstanceOf(PreconditionFailedException.class)
+                .isInstanceOf(InvalidInputException.class)
                 .hasMessage("Enter a page between 0 and 0.");
     }
 

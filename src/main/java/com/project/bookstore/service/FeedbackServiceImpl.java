@@ -1,7 +1,7 @@
 package com.project.bookstore.service;
 
+import com.project.bookstore.exception.InvalidInputException;
 import com.project.bookstore.exception.ResourceNotFoundException;
-import com.project.bookstore.model.Book;
 import com.project.bookstore.model.Feedback;
 import com.project.bookstore.model.FeedbackKey;
 import com.project.bookstore.model.User;
@@ -58,13 +58,13 @@ public class FeedbackServiceImpl implements FeedbackService {
         final var bookId = feedbackKey.getBookId();
         final var author = feedbackKey.getUserId();
         if (author == null || bookId == null) {
-            throw new ResourceNotFoundException("Book id not set", Book.class.getSimpleName());
+            throw new InvalidInputException("The review to delete was not specified.");
         }
         if (!callerIsAdmin && !author.equals(callerId)) {
             throw new AccessDeniedException("Cannot delete a review belonging to another user");
         }
         final var feedback = feedbackRepository.findById(feedbackKey)
-                .orElseThrow(() -> new ResourceNotFoundException("Error in getting the feedback", Feedback.class.getSimpleName()));
+                .orElseThrow(() -> new ResourceNotFoundException("That review was not found."));
         feedbackRepository.delete(feedback);
     }
 }

@@ -58,7 +58,7 @@ public class BookServiceImpl implements BookService {
         if (result.isPresent()) {
             return result.get();
         } else {
-            throw new ResourceNotFoundException("Did not find book id - " + id, Book.class.getSimpleName());
+            throw new ResourceNotFoundException("Book", id);
         }
     }
 
@@ -100,7 +100,7 @@ public class BookServiceImpl implements BookService {
     @Override
     public void deleteBookById(Long id) {
         if (bookRepository.findById(id).isEmpty()) {
-            throw new ResourceNotFoundException("Did not find book id - " + id, Book.class.getSimpleName());
+            throw new ResourceNotFoundException("Book", id);
         } else {
             bookRepository.deleteById(id);
         }
@@ -109,7 +109,7 @@ public class BookServiceImpl implements BookService {
     @Override
     public Book updateBook(Book book, Long id) {
         var existing = bookRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Did not find book id - " + id, Book.class.getSimpleName()));
+                .orElseThrow(() -> new ResourceNotFoundException("Book", id));
         existing.setBookTitle(book.getBookTitle());
         existing.setDescription(book.getDescription());
         existing.setPages(book.getPages());

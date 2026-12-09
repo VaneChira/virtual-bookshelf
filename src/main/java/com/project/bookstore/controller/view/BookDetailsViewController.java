@@ -1,6 +1,6 @@
 package com.project.bookstore.controller.view;
 
-import com.project.bookstore.exception.PreconditionFailedException;
+import com.project.bookstore.exception.InvalidInputException;
 import com.project.bookstore.model.BookProgress;
 import com.project.bookstore.model.Feedback;
 import com.project.bookstore.model.FeedbackKey;
@@ -93,10 +93,10 @@ public class BookDetailsViewController {
 
     /**
      * Catches a "page number not accepted" error and turns it into a short text reply the page can show to the reader.
-     * Method called by Spring when PreconditionFailedException happens and only for this controller.
+     * Method called by Spring when InvalidInputException happens and only for this controller.
      */
-    @ExceptionHandler(PreconditionFailedException.class)
-    public ResponseEntity<String> pageNotAccepted(PreconditionFailedException e) {
+    @ExceptionHandler(InvalidInputException.class)
+    public ResponseEntity<String> pageNotAccepted(InvalidInputException e) {
         return ResponseEntity.status(e.getHttpStatus())
                 .contentType(MediaType.TEXT_PLAIN)
                 .body(e.getMessage());
@@ -110,7 +110,7 @@ public class BookDetailsViewController {
         try {
             return Long.valueOf(progressPage.trim());
         } catch (NumberFormatException e) {
-            throw new PreconditionFailedException("Enter the page as a whole number.", "Pages error");
+            throw new InvalidInputException("Enter the page as a whole number.");
         }
     }
 }
