@@ -4,7 +4,6 @@ import com.project.bookstore.model.BookStateEnum;
 import com.project.bookstore.repository.BookProgressRepository;
 import com.project.bookstore.repository.projection.GenreCount;
 import com.project.bookstore.repository.projection.ReaderCount;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -21,8 +20,11 @@ public class UserServiceImpl implements UserService {
     /** How many genres a profile page lists under "has read most in". */
     private static final int MOST_READ_GENRES_LIMIT = 5;
 
-    @Autowired
-    private BookProgressRepository bookProgressRepository;
+    private final BookProgressRepository bookProgressRepository;
+
+    public UserServiceImpl(BookProgressRepository bookProgressRepo) {
+        this.bookProgressRepository = bookProgressRepo;
+    }
 
     @Override
     public List<GenreCount> getMostReadGenres(Long userId) {

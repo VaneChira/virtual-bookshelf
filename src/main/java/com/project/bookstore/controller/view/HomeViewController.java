@@ -4,7 +4,6 @@ import com.project.bookstore.repository.BookRepository;
 import com.project.bookstore.service.BookProgressService;
 import com.project.bookstore.service.BookService;
 import com.project.bookstore.service.UserService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,17 +13,18 @@ import org.springframework.web.bind.annotation.RequestParam;
 @Controller
 public class HomeViewController {
 
-    @Autowired
-    BookService bookService;
+    private final BookService bookService;
+    private final UserService userService;
+    private final BookProgressService bookProgressService;
+    private final BookRepository bookRepository;
 
-    @Autowired
-    UserService userService;
-
-    @Autowired
-    BookProgressService bookProgressService;
-
-    @Autowired
-    BookRepository bookRepository;
+    public HomeViewController(BookService bookService, UserService userService, BookProgressService bookProgressService,
+                              BookRepository bookRepo) {
+        this.bookService = bookService;
+        this.userService = userService;
+        this.bookProgressService = bookProgressService;
+        this.bookRepository = bookRepo;
+    }
 
     @GetMapping("/login")
     public String login() {

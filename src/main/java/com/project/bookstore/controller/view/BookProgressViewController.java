@@ -4,7 +4,6 @@ import com.project.bookstore.model.Book;
 import com.project.bookstore.model.BookStateEnum;
 import com.project.bookstore.security.CurrentUser;
 import com.project.bookstore.service.BookProgressService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -17,11 +16,13 @@ import org.springframework.web.bind.annotation.RequestMapping;
 @Controller
 @RequestMapping("book-progress")
 public class BookProgressViewController {
-    @Autowired
-    BookProgressService bookProgressService;
+    private final BookProgressService bookProgressService;
+    private final CurrentUser currentUser;
 
-    @Autowired
-    CurrentUser currentUser;
+    public BookProgressViewController(BookProgressService bookProgressService, CurrentUser currentUser) {
+        this.bookProgressService = bookProgressService;
+        this.currentUser = currentUser;
+    }
 
     @PostMapping("/add-to-wishlist")
     public String addToWishlist(@ModelAttribute("book") Book book) {

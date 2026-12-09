@@ -3,7 +3,6 @@ package com.project.bookstore.controller.view;
 import com.project.bookstore.repository.BookRepository;
 import com.project.bookstore.repository.UserRepository;
 import com.project.bookstore.service.UserService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -13,14 +12,15 @@ import org.springframework.web.bind.annotation.RequestMapping;
 @Controller
 @RequestMapping("/user")
 public class UserViewController {
-    @Autowired
-    UserRepository userRepository;
+    private final UserRepository userRepository;
+    private final UserService userService;
+    private final BookRepository bookRepository;
 
-    @Autowired
-    UserService userService;
-
-    @Autowired
-    BookRepository bookRepository;
+    public UserViewController(UserRepository userRepo, UserService userService, BookRepository bookRepo) {
+        this.userRepository = userRepo;
+        this.userService = userService;
+        this.bookRepository = bookRepo;
+    }
 
     @GetMapping("/{id}")
     public String userProfile(@PathVariable("id") Long userId, Model model) {

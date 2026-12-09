@@ -8,7 +8,6 @@ import com.project.bookstore.repository.BookRepository;
 import com.project.bookstore.repository.FeedbackRepository;
 import com.project.bookstore.service.BookProgressService;
 import com.project.bookstore.service.BookService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import com.project.bookstore.security.CurrentUser;
@@ -31,23 +30,22 @@ import static java.util.List.of;
 @RequestMapping("/bookdetails")
 public class BookDetailsViewController {
 
-    @Autowired
-    BookService bookService;
+    private final BookService bookService;
+    private final BookRepository bookRepository;
+    private final FeedbackRepository feedbackRepository;
+    private final CurrentUser currentUser;
+    private final BookProgressRepository bookProgressRepository;
+    private final BookProgressService bookProgressService;
 
-    @Autowired
-    BookRepository bookRepository;
-
-    @Autowired
-    FeedbackRepository feedbackRepository;
-
-    @Autowired
-    CurrentUser currentUser;
-
-    @Autowired
-    BookProgressRepository bookProgressRepository;
-
-    @Autowired
-    BookProgressService bookProgressService;
+    public BookDetailsViewController(BookService bookService, BookRepository bookRepo, FeedbackRepository feedbackRepo,
+                                     CurrentUser currentUser, BookProgressRepository bookProgressRepo, BookProgressService bookProgressService) {
+        this.bookService = bookService;
+        this.bookRepository = bookRepo;
+        this.feedbackRepository = feedbackRepo;
+        this.currentUser = currentUser;
+        this.bookProgressRepository = bookProgressRepo;
+        this.bookProgressService = bookProgressService;
+    }
 
     @GetMapping("/{id}")
     public String bookDetails(@PathVariable("id") Long id,
