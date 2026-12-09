@@ -1,7 +1,6 @@
 package com.project.bookstore.UTs.homeUT;
 
 import com.project.bookstore.controller.view.HomeViewController;
-import com.project.bookstore.repository.BookRepository;
 import com.project.bookstore.repository.projection.ReaderCount;
 import com.project.bookstore.service.BookProgressService;
 import com.project.bookstore.service.BookService;
@@ -42,9 +41,6 @@ class HomeViewControllerUnitTest {
     @Mock
     private BookProgressService bookProgressService;
 
-    @Mock
-    private BookRepository bookRepository;
-
     @InjectMocks
     private HomeViewController controller;
 
@@ -71,8 +67,8 @@ class HomeViewControllerUnitTest {
         assertThat(view).isEqualTo("index");
         assertThat(model.getAttribute("keyword")).isEqualTo("Origin");
         verify(bookService).listAll("Origin");
-        verify(bookRepository).findAllWishlistByUser(USER_ID);
-        verify(bookRepository).findAllCurrentlyReadingByUser(USER_ID);
+        verify(bookService).findWishlistByUser(USER_ID);
+        verify(bookService).findCurrentlyReadingByUser(USER_ID);
         verify(bookProgressService).percentReadOfCurrentlyReadingBooks(USER_ID);
         verify(bookService).getStatelessBooksByUserId(USER_ID);
         assertThat(model.asMap()).containsKeys("books", "wishlistBooks", "readingbooks",

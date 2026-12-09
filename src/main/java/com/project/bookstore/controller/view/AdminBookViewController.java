@@ -1,10 +1,10 @@
 package com.project.bookstore.controller.view;
 
 import com.project.bookstore.form.BookForm;
-import com.project.bookstore.repository.AuthorRepository;
-import com.project.bookstore.repository.GenreRepository;
 import com.project.bookstore.service.AdminBookService;
+import com.project.bookstore.service.AuthorService;
 import com.project.bookstore.service.BookService;
+import com.project.bookstore.service.GenreService;
 import com.project.bookstore.validation.BookFormValidator;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -33,17 +33,17 @@ public class AdminBookViewController {
     private final BookService bookService;
     private final AdminBookService adminBookService;
     private final BookFormValidator bookFormValidator;
-    private final AuthorRepository authorRepository;
-    private final GenreRepository genreRepository;
+    private final AuthorService authorService;
+    private final GenreService genreService;
 
     public AdminBookViewController(BookService bookService, AdminBookService adminBookService,
-                                   BookFormValidator bookFormValidator, AuthorRepository authorRepository,
-                                   GenreRepository genreRepository) {
+                                   BookFormValidator bookFormValidator, AuthorService authorService,
+                                   GenreService genreService) {
         this.bookService = bookService;
         this.adminBookService = adminBookService;
         this.bookFormValidator = bookFormValidator;
-        this.authorRepository = authorRepository;
-        this.genreRepository = genreRepository;
+        this.authorService = authorService;
+        this.genreService = genreService;
     }
 
     // @Valid on the "book" form runs BookForm's annotations and this validator together
@@ -61,8 +61,8 @@ public class AdminBookViewController {
         model.addAttribute("books", books);
         model.addAttribute("sort", sort);
         model.addAttribute("totalBooks", books.getTotalElements());
-        model.addAttribute("totalAuthors", authorRepository.count());
-        model.addAttribute("totalGenres", genreRepository.count());
+        model.addAttribute("totalAuthors", authorService.count());
+        model.addAttribute("totalGenres", genreService.count());
         return "admin/dashboard";
     }
 

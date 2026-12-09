@@ -144,4 +144,9 @@ public class BookProgressServiceImpl implements BookProgressService {
         }
         return max(0, min(100, pagesRead * 100 / totalPages));
     }
+
+    @Override
+    public Integer countReadBooks(Long userId) {
+        return bookProgressRepository.getNumberOfReadBooks(userId);
+    }
 }

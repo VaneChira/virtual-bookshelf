@@ -1,7 +1,6 @@
 package com.project.bookstore.controller.view;
 
-import com.project.bookstore.repository.BookRepository;
-import com.project.bookstore.repository.UserRepository;
+import com.project.bookstore.service.BookService;
 import com.project.bookstore.service.UserService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -12,28 +11,26 @@ import org.springframework.web.bind.annotation.RequestMapping;
 @Controller
 @RequestMapping("/user")
 public class UserViewController {
-    private final UserRepository userRepository;
     private final UserService userService;
-    private final BookRepository bookRepository;
+    private final BookService bookService;
 
-    public UserViewController(UserRepository userRepo, UserService userService, BookRepository bookRepo) {
-        this.userRepository = userRepo;
+    public UserViewController(UserService userService, BookService bookService) {
         this.userService = userService;
-        this.bookRepository = bookRepo;
+        this.bookService = bookService;
     }
 
     @GetMapping("/{id}")
     public String userProfile(@PathVariable("id") Long userId, Model model) {
-        final var userOpt = userRepository.findById(userId);
+        final var userOpt = userService.findById(userId);
         if (userOpt.isEmpty()) {
             return "redirect:/";
         }
 
-        final var readBooks = bookRepository.findAllReadByUser(userId);
-        final var currentlyReadingBooks = bookRepository.findAllCurrentlyReadingByUser(userId);
+        final var readBooks = bookService.findReadByUser(userId);
+        final var currentlyReadingBooks = bookService.findCurrentlyReadingByUser(userId);
 
         model.addAttribute("user", userOpt.get());
-        model.addAttribute("numberOfWishlist", userRepository.getWishlistCountByUserId(userId));
+        model.addAttribute("numberOfWishlist", userService.getWishlistCount(userId));
         model.addAttribute("numberOfCurrentlyReading", currentlyReadingBooks.size());
         model.addAttribute("numberOfRead", readBooks.size());
         model.addAttribute("mostReadGenres", userService.getMostReadGenres(userId));

@@ -26,4 +26,12 @@ public interface BookService {
 
     /** Other books sharing this book's first genre, or an empty list when the book has no genre. */
     List<Book> findRelatedBooks(Book book);
+
+    List<Book> findWishlistByUser(Long userId);
+
+    List<Book> findCurrentlyReadingByUser(Long userId);
+
+    List<Book> findReadByUser(Long userId);
+
+    List<Book> findCurrentlyReadingAndReadByUser(Long userId);
 }
