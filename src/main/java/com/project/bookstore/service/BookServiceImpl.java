@@ -3,6 +3,7 @@ package com.project.bookstore.service;
 import com.project.bookstore.exception.ResourceNotFoundException;
 import com.project.bookstore.model.Book;
 import com.project.bookstore.repository.BookRepository;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -16,6 +17,7 @@ import java.util.stream.Collectors;
 import static com.project.bookstore.model.BookStateEnum.*;
 import static java.util.List.of;
 
+@Slf4j
 @Service
 public class BookServiceImpl implements BookService {
     // Common filler words that shouldn't be treated as search terms on their own
@@ -103,6 +105,7 @@ public class BookServiceImpl implements BookService {
             throw new ResourceNotFoundException("Book", id);
         } else {
             bookRepository.deleteById(id);
+            log.info("Book {} deleted", id);
         }
     }
 

@@ -6,6 +6,7 @@ import com.project.bookstore.model.Book;
 import com.project.bookstore.model.Genre;
 import com.project.bookstore.repository.AuthorRepository;
 import com.project.bookstore.repository.GenreRepository;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -14,6 +15,7 @@ import java.io.IOException;
 import java.util.HashSet;
 import java.util.Set;
 
+@Slf4j
 @Service
 public class AdminBookServiceImpl implements AdminBookService {
 
@@ -35,13 +37,16 @@ public class AdminBookServiceImpl implements AdminBookService {
     public Book createBook(BookForm bookForm) throws IOException {
         final var book = toBook(bookForm);
         bookService.saveBook(book);
+        log.info("Book {} \"{}\" created", book.getId(), book.getBookTitle());
         return book;
     }
 
     @Override
     @Transactional
     public Book updateBook(Long id, BookForm bookForm) throws IOException {
-        return bookService.updateBook(toBook(bookForm), id);
+        final var book = bookService.updateBook(toBook(bookForm), id);
+        log.info("Book {} \"{}\" updated", id, book.getBookTitle());
+        return book;
     }
 
     /**
