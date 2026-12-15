@@ -28,7 +28,6 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class FeedbackRepositoryIntegrationTest extends BaseTest {
 
-    private static final long ORIGIN = 1;
     private static final long SILK_ROADS = 2;
 
     private static final long FIRST_TEST_USER_ID = 9101;
@@ -61,20 +60,6 @@ class FeedbackRepositoryIntegrationTest extends BaseTest {
     void removeTestRows() {
         jdbcTemplate.update("DELETE FROM feedback WHERE user_id >= ?", FIRST_TEST_USER_ID);
         jdbcTemplate.update("DELETE FROM user WHERE id >= ?", FIRST_TEST_USER_ID);
-    }
-
-    @Test
-    void findAllByBookId_returnsTheBooksReviews() {
-        assertThat(feedbackRepository.findAllByBookId(SILK_ROADS))
-                .extracting(review -> review.getUser().getId())
-                .contains(RATED_4_IN_JANUARY, UNRATED_IN_MARCH, RATED_1_IN_FEBRUARY, RATED_4_IN_FEBRUARY, RATED_5_IN_FEBRUARY);
-    }
-
-    @Test
-    void findAllByBookId_leavesOutOtherBooksReviews() {
-        assertThat(feedbackRepository.findAllByBookId(ORIGIN))
-                .extracting(review -> review.getUser().getId())
-                .doesNotContain(RATED_4_IN_JANUARY, UNRATED_IN_MARCH, RATED_1_IN_FEBRUARY, RATED_4_IN_FEBRUARY, RATED_5_IN_FEBRUARY);
     }
 
     @Test

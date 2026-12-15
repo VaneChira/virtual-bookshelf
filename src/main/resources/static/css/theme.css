@@ -413,6 +413,23 @@ section.text-center { animation-delay: 0.3s; }
 .tab-pane .media img { border-radius: 50%; }
 .tab-pane .media p { color: var(--vb-body); }
 
+/* Book page reviews: the viewer's own review is pinned above the others (fragments/reviews.html). */
+.vb-review-pinned {
+  background: var(--vb-panel);
+  border-left: 3px solid var(--vb-brass);
+  border-radius: 4px;
+  padding: 14px 16px;
+}
+.tab-pane .media p.vb-review-pin {
+  color: var(--vb-brass);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.vb-review-pin .fa { margin-right: 4px; transform: rotate(-30deg); }
+.vb-reviews-empty { color: var(--vb-muted); }
+
 /* star rating */
 .rating:not(:checked) > label { color: var(--vb-star-empty, var(--vb-line)); }
 .rating > input:checked ~ label { color: var(--vb-brass); }

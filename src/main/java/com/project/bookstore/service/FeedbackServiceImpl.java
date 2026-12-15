@@ -15,8 +15,6 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
-import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 
 import static java.lang.Math.max;
@@ -35,11 +33,6 @@ public class FeedbackServiceImpl implements FeedbackService {
     public FeedbackServiceImpl(FeedbackRepository feedbackRepo, BookService bookService) {
         this.feedbackRepository = feedbackRepo;
         this.bookService = bookService;
-    }
-
-    @Override
-    public List<Feedback> getFeedbacksByBook(Long bookId) {
-        return feedbackRepository.findAllByBookId(bookId);
     }
 
     @Override
@@ -76,16 +69,6 @@ public class FeedbackServiceImpl implements FeedbackService {
     @Override
     public Optional<Feedback> findReview(Long userId, Long bookId) {
         return feedbackRepository.findById(new FeedbackKey(userId, bookId));
-    }
-
-    @Override
-    public Double averageRating(List<Feedback> feedbacks) {
-        final var average = feedbacks.stream()
-                .map(Feedback::getRating)
-                .filter(Objects::nonNull)
-                .mapToInt(Integer::intValue)
-                .average();
-        return average.isPresent() ? average.getAsDouble() : null;
     }
 
     @Override

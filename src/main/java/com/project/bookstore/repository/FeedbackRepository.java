@@ -7,11 +7,7 @@ import org.springframework.data.domain.Slice;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
-import java.util.List;
-
 public interface FeedbackRepository extends JpaRepository<Feedback, FeedbackKey> {
-    List<Feedback> findAllByBookId(Long bookId);
-
     /**
      * One page of the book's reviews, leaving out the review of {@code userId} (the book page
      * shows the viewer's own review pinned above the list). The order comes with the page request.

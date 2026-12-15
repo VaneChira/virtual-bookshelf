@@ -14,6 +14,7 @@ import com.project.bookstore.repository.FeedbackRepository;
 import com.project.bookstore.repository.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Slice;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
@@ -25,6 +26,7 @@ import static org.hamcrest.Matchers.closeTo;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasProperty;
 import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -455,15 +457,15 @@ public class BookDetailsViewControllerIntegrationTest extends BaseTest {
         }
     }
 
-    // --- review summary: the count and the average come from the reviews list the page
-    // --- already loads, not from separate COUNT/AVG queries
+    // --- review summary: the page lists only 5 reviews at a time, so the count and the
+    // --- average come from COUNT and AVG over all of the book's reviews
 
     @Test
     @WithMockUser(username = READER_EMAIL)
     void when_bookHasNoReviews_then_countIsZeroAndAverageIsNull() throws Exception {
         mockMvc.perform(get("/bookdetails/" + UNTRACKED_BOOK_ID))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("numberOfRatings", 0))
+                .andExpect(model().attribute("numberOfRatings", 0L))
                 .andExpect(model().attribute("averageRating", nullValue()))
                 .andExpect(content().string(containsString("No ratings yet")));
     }
@@ -483,7 +485,7 @@ public class BookDetailsViewControllerIntegrationTest extends BaseTest {
         try {
             mockMvc.perform(get("/bookdetails/" + UNTRACKED_BOOK_ID))
                     .andExpect(status().isOk())
-                    .andExpect(model().attribute("numberOfRatings", 3))
+                    .andExpect(model().attribute("numberOfRatings", 3L))
                     .andExpect(model().attribute("averageRating", 4.5))
                     .andExpect(content().string(containsString("4.5 / 5")))
                     .andExpect(content().string(containsString("Reviews (3)")));
@@ -514,6 +516,38 @@ public class BookDetailsViewControllerIntegrationTest extends BaseTest {
             keys.forEach(key -> feedbackRepository.findById(key).ifPresent(feedbackRepository::delete));
             userRepository.delete(thirdReviewer);
         }
+    }
+
+    /** The viewer's own review is shown pinned (existingReview) and is not listed a second time. */
+    @Test
+    @WithMockUser(username = READER_EMAIL)
+    void when_viewerHasReviewedTheBook_then_theirReviewIsPinned_andLeftOutOfTheList() throws Exception {
+        final var keys = List.of(
+                seedReviewFor(READER_ID, UNTRACKED_BOOK_ID, COMMENT, 5),
+                seedReviewFor(OTHER_USER_ID, UNTRACKED_BOOK_ID, COMMENT, 4));
+        try {
+            final var result = mockMvc.perform(get("/bookdetails/" + UNTRACKED_BOOK_ID))
+                    .andExpect(status().isOk())
+                    .andExpect(content().string(containsString("vb-review-pinned")))
+                    .andReturn();
+
+            final var model = result.getModelAndView().getModel();
+            assertThat(((Feedback) model.get("existingReview")).getUser().getId()).isEqualTo(READER_ID);
+            assertThat(((Slice<?>) model.get("reviews")).getContent())
+                    .extracting(review -> ((Feedback) review).getUser().getId())
+                    .containsExactly(OTHER_USER_ID);
+        } finally {
+            keys.forEach(key -> feedbackRepository.findById(key).ifPresent(feedbackRepository::delete));
+        }
+    }
+
+    @Test
+    @WithMockUser(username = READER_EMAIL)
+    void when_bookHasNoReviewsAtAll_then_pageSaysSo() throws Exception {
+        mockMvc.perform(get("/bookdetails/" + UNTRACKED_BOOK_ID))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("No reviews yet")))
+                .andExpect(content().string(not(containsString("vb-review-pinned"))));
     }
 
     private FeedbackKey seedReviewFor(Long userId, Long bookId) {

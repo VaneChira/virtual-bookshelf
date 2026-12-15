@@ -35,7 +35,7 @@ import static org.mockito.Mockito.when;
 
 /**
  * Pure unit test for {@link FeedbackServiceImpl}: who may delete a review, what a new review is
- * filled in with, and how the average rating is worked out. Repositories are mocked.
+ * filled in with, and which page and order of reviews is asked for. Repositories are mocked.
  */
 @ExtendWith(MockitoExtension.class)
 class FeedbackServiceImplUnitTest {
@@ -115,25 +115,6 @@ class FeedbackServiceImplUnitTest {
         assertThat(saved.getBook()).isSameAs(book);
         assertThat(saved.getDate()).isEqualTo(LocalDate.now());
         assertThat(saved.getRating()).isEqualTo(4);
-    }
-
-    @Test
-    void averageRating_leavesOutReviewsWithoutARating() {
-        final var average = feedbackService.averageRating(List.of(rated(5), rated(2), rated(null)));
-
-        assertThat(average).isEqualTo(3.5);
-    }
-
-    @Test
-    void averageRating_isNull_whenNothingIsRated() {
-        assertThat(feedbackService.averageRating(List.of())).isNull();
-        assertThat(feedbackService.averageRating(List.of(rated(null)))).isNull();
-    }
-
-    private static Feedback rated(Integer rating) {
-        final var feedback = new Feedback();
-        feedback.setRating(rating);
-        return feedback;
     }
 
     @Test
