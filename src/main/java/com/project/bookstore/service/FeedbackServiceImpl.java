@@ -28,7 +28,7 @@ public class FeedbackServiceImpl implements FeedbackService {
 
     @Override
     public List<Feedback> getFeedbacksByBook(Long bookId) {
-        return feedbackRepository.getFeedbacksByBook(bookId);
+        return feedbackRepository.findAllByBookId(bookId);
     }
 
     @Override
