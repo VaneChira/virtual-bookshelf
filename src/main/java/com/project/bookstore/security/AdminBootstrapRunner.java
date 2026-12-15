@@ -40,7 +40,7 @@ public class AdminBootstrapRunner implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        if (userRepository.findByEmail(adminEmail) != null) {
+        if (userRepository.findByEmail(adminEmail).isPresent()) {
             log.debug("Admin account already exists, nothing to create");
             return;
         }

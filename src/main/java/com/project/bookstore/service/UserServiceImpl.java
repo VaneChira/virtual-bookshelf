@@ -45,9 +45,4 @@ public class UserServiceImpl implements UserService {
     public Optional<User> findById(Long userId) {
         return userRepository.findById(userId);
     }
-
-    @Override
-    public Long getWishlistCount(Long userId) {
-        return userRepository.getWishlistCountByUserId(userId);
-    }
 }

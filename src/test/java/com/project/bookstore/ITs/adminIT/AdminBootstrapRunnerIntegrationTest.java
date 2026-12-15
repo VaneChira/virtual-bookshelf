@@ -39,18 +39,14 @@ public class AdminBootstrapRunnerIntegrationTest extends BaseTest {
 
         try {
             runner.run();
-            final var createdAdmin = userRepository.findByEmail(ADMIN_EMAIL);
-            assertThat(createdAdmin).isNotNull();
+            final var createdAdmin = userRepository.findByEmail(ADMIN_EMAIL).orElseThrow();
             assertThat(createdAdmin.getRoles().iterator().next().getName()).isEqualTo(RoleName.ROLE_ADMIN);
 
             runner.run();
-            final var afterSecondRun = userRepository.findByEmail(ADMIN_EMAIL);
+            final var afterSecondRun = userRepository.findByEmail(ADMIN_EMAIL).orElseThrow();
             assertThat(afterSecondRun.getId()).isEqualTo(createdAdmin.getId());
         } finally {
-            final var admin = userRepository.findByEmail(ADMIN_EMAIL);
-            if (admin != null) {
-                userRepository.deleteById(admin.getId());
-            }
+            userRepository.findByEmail(ADMIN_EMAIL).ifPresent(admin -> userRepository.deleteById(admin.getId()));
         }
     }
 }

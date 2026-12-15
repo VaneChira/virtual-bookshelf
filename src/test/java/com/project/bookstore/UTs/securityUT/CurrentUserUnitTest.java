@@ -21,6 +21,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import java.util.Optional;
 
 /**
  * CurrentUser turns Spring Security's logged-in user into the application's User, and answers
@@ -46,7 +47,7 @@ class CurrentUserUnitTest {
     void get_returnsTheUserWithTheLoggedInEmail() {
         final var user = new User();
         logInAs(EMAIL, "ROLE_USER");
-        when(userRepository.findByEmail(EMAIL)).thenReturn(user);
+        when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(user));
 
         assertThat(currentUser.get()).isSameAs(user);
         assertThat(currentUser.find()).containsSame(user);

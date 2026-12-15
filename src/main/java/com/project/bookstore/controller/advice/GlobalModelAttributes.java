@@ -46,7 +46,7 @@ public class GlobalModelAttributes {
         if (loggedIn.isEmpty()) {
             model.addAttribute("currentUserName", null);
             model.addAttribute("loggedUserId", 0L);
-            model.addAttribute("readBooksCount", 0);
+            model.addAttribute("readBooksCount", 0L);
             return;
         }
         final var user = loggedIn.get();

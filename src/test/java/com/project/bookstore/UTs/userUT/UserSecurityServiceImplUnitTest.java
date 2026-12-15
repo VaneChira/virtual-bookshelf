@@ -22,6 +22,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import java.util.Optional;
 
 /**
  * Pure unit test for {@link UserSecurityServiceImpl}: repositories and the password
@@ -83,7 +84,7 @@ class UserSecurityServiceImplUnitTest {
     void save_throwsDuplicateEmailException_whenEmailAlreadyExists() {
         final var existingUser = new User();
         existingUser.setEmail("jane.doe@example.com");
-        when(userRepository.findByEmail("jane.doe@example.com")).thenReturn(existingUser);
+        when(userRepository.findByEmail("jane.doe@example.com")).thenReturn(Optional.of(existingUser));
 
         assertThatThrownBy(() -> userSecurityService.save(form))
                 .isInstanceOf(DuplicateEmailException.class);

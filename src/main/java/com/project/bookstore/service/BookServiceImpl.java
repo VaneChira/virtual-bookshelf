@@ -130,27 +130,27 @@ public class BookServiceImpl implements BookService {
     public List<Book> findRelatedBooks(Book book) {
         return book.getGenresInBooks().stream()
                 .findFirst()
-                .map(genre -> bookRepository.relatedBooksBasedOnGender(book.getId(), genre.getType()))
+                .map(genre -> bookRepository.relatedBooksBasedOnGenre(book.getId(), genre.getType()))
                 .orElse(of());
     }
 
     @Override
     public List<Book> findWishlistByUser(Long userId) {
-        return bookRepository.findAllWishlistByUser(userId);
+        return bookRepository.findAllByUserAndStates(userId, of(WISHLIST.getCode()));
     }
 
     @Override
     public List<Book> findCurrentlyReadingByUser(Long userId) {
-        return bookRepository.findAllCurrentlyReadingByUser(userId);
+        return bookRepository.findAllByUserAndStates(userId, of(CURRENTLY_READING.getCode()));
     }
 
     @Override
     public List<Book> findReadByUser(Long userId) {
-        return bookRepository.findAllReadByUser(userId);
+        return bookRepository.findAllByUserAndStates(userId, of(READ.getCode()));
     }
 
     @Override
     public List<Book> findCurrentlyReadingAndReadByUser(Long userId) {
-        return bookRepository.findAllCurrentlyReadingAndReadByUser(userId);
+        return bookRepository.findAllByUserAndStates(userId, of(CURRENTLY_READING.getCode(), READ.getCode()));
     }
 }

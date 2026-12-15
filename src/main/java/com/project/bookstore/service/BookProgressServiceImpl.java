@@ -146,7 +146,12 @@ public class BookProgressServiceImpl implements BookProgressService {
     }
 
     @Override
-    public Integer countReadBooks(Long userId) {
-        return bookProgressRepository.getNumberOfReadBooks(userId);
+    public long countReadBooks(Long userId) {
+        return bookProgressRepository.countByUserIdAndBookState(userId, READ.getCode());
+    }
+
+    @Override
+    public long countWishlistBooks(Long userId) {
+        return bookProgressRepository.countByUserIdAndBookState(userId, WISHLIST.getCode());
     }
 }

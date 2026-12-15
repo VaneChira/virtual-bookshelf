@@ -12,7 +12,6 @@ import java.util.Optional;
 
 import static com.project.bookstore.security.RoleName.ROLE_ADMIN;
 import static java.util.Optional.empty;
-import static java.util.Optional.ofNullable;
 
 /**
  * Who is making the current request: the one place that reads Spring Security's logged-in
@@ -40,7 +39,7 @@ public class CurrentUser {
             return empty();
         }
         // the name Spring Security logs a user in under is their email
-        return ofNullable(userRepository.findByEmail(authentication.getName()));
+        return userRepository.findByEmail(authentication.getName());
     }
 
     public boolean isAdmin() {

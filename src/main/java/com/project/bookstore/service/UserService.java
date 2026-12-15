@@ -13,7 +13,4 @@ public interface UserService {
     List<ReaderCount> getTopUsers();
 
     Optional<User> findById(Long userId);
-
-    /** How many books the user has on their wishlist. */
-    Long getWishlistCount(Long userId);
 }

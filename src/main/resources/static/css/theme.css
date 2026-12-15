@@ -554,7 +554,7 @@ body > section.mb-5 > .row > .col-md-6:last-child {
 }
 
 /* Book details "Related books": five per row instead of four (BookRepository's
-   relatedBooksBasedOnGender now returns up to 5). Covers keep their 160x224 size. */
+   relatedBooksBasedOnGenre now returns up to 5). Covers keep their 160x224 size. */
 body > section.text-center > .row > [class*="col-"] { flex: 0 0 20%; max-width: 20%; }
 /* Related books covers: one fixed 160x245 box each,
    cropped with object-fit so every cover is the same height whatever the image's shape. */

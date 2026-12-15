@@ -34,7 +34,7 @@ public class UserSecurityServiceImpl implements UserSecurityService {
 
     @Override
     public User save(UserRegistrationFormEntity userRegistrationFormEntity) {
-        if (userRepository.findByEmail(userRegistrationFormEntity.getEmail()) != null) {
+        if (userRepository.findByEmail(userRegistrationFormEntity.getEmail()).isPresent()) {
             throw new DuplicateEmailException(userRegistrationFormEntity.getEmail());
         }
         final var user = new User();
@@ -51,10 +51,8 @@ public class UserSecurityServiceImpl implements UserSecurityService {
 
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
-        final var user = userRepository.findByEmail(email);
-        if (user == null) {
-            throw new UsernameNotFoundException("Invalid email or password.");
-        }
+        final var user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new UsernameNotFoundException("Invalid email or password."));
         return new org.springframework.security.core.userdetails.User(user.getEmail(), user.getPassword(), mapRolesToAuthorities(user.getRoles()));
     }
 

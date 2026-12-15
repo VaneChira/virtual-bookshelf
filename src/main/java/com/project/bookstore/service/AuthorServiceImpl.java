@@ -9,7 +9,6 @@ import java.util.List;
 import java.util.Optional;
 
 import static java.util.List.of;
-import static java.util.Optional.ofNullable;
 
 @Service
 public class AuthorServiceImpl implements AuthorService {
@@ -23,7 +22,7 @@ public class AuthorServiceImpl implements AuthorService {
 
     @Override
     public Optional<String> findBio(String name) {
-        return ofNullable(authorRepository.findByName(BookForm.normalizeName(name)))
+        return authorRepository.findByName(BookForm.normalizeName(name))
                 .map(author -> author.getDescription() == null ? "" : author.getDescription());
     }
 
