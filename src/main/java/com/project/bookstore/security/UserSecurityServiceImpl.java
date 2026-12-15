@@ -4,6 +4,7 @@ import com.project.bookstore.model.Role;
 import com.project.bookstore.model.User;
 import com.project.bookstore.repository.RoleRepository;
 import com.project.bookstore.repository.UserRepository;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -17,6 +18,7 @@ import java.util.stream.Collectors;
 
 import static java.util.List.of;
 
+@Slf4j
 @Service
 public class UserSecurityServiceImpl implements UserSecurityService {
     private final UserRepository userRepository;
@@ -42,7 +44,9 @@ public class UserSecurityServiceImpl implements UserSecurityService {
         user.setPassword(passwordEncoder.encode(userRegistrationFormEntity.getPassword()));
         user.setRoles(of(roleRepository.findByName(RoleName.ROLE_USER)));
 
-        return userRepository.save(user);
+        final var saved = userRepository.save(user);
+        log.info("New account registered (user id {})", saved.getId());
+        return saved;
     }
 
     @Override

@@ -1,6 +1,6 @@
 package com.project.bookstore.service;
 
-import com.project.bookstore.exception.PreconditionFailedException;
+import com.project.bookstore.exception.InvalidInputException;
 import com.project.bookstore.exception.ResourceNotFoundException;
 import com.project.bookstore.model.Book;
 import com.project.bookstore.model.BookProgress;
@@ -36,14 +36,14 @@ public class BookProgressServiceImpl implements BookProgressService {
     @Transactional
     public BookProgress updatePages(Long userId, Long bookId, Long pages) {
         if (pages == null) {
-            throw new PreconditionFailedException("Enter the page you are on.", "Pages error");
+            throw new InvalidInputException("Enter the page you are on.");
         }
         final var book = findBook(bookId);
         final var user = findUser(userId);
         // a book without a page count only has page 0 to accept
         final var totalPages = book.getPages() == null ? 0L : book.getPages();
         if (pages < 0 || pages > totalPages) {
-            throw new PreconditionFailedException("Enter a page between 0 and " + totalPages + ".", "Pages error");
+            throw new InvalidInputException("Enter a page between 0 and " + totalPages + ".");
         }
         // reaching the last page finishes the book (a book without a page count never does that way)
         final var state = totalPages > 0 && pages.equals(totalPages) ? READ : CURRENTLY_READING;
@@ -126,12 +126,12 @@ public class BookProgressServiceImpl implements BookProgressService {
 
     private Book findBook(Long bookId) {
         return bookRepository.findById(bookId)
-                .orElseThrow(() -> new ResourceNotFoundException("Did not find book id - " + bookId, Book.class.getSimpleName()));
+                .orElseThrow(() -> new ResourceNotFoundException("Book", bookId));
     }
 
     private User findUser(Long userId) {
         return userRepository.findById(userId)
-                .orElseThrow(() -> new ResourceNotFoundException("Did not find user id - " + userId, User.class.getSimpleName()));
+                .orElseThrow(() -> new ResourceNotFoundException("User", userId));
     }
 
     /**

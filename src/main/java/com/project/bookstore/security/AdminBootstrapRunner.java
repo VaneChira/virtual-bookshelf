@@ -3,6 +3,7 @@ package com.project.bookstore.security;
 import com.project.bookstore.model.User;
 import com.project.bookstore.repository.RoleRepository;
 import com.project.bookstore.repository.UserRepository;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Profile;
@@ -18,6 +19,7 @@ import static java.util.List.of;
  * email already exists, nothing happens, so it's safe to run on every restart.
  * Excluded from the "test" profile, which has no admin.bootstrap.* properties.
  */
+@Slf4j
 @Component
 @Profile("!test")
 public class AdminBootstrapRunner implements CommandLineRunner {
@@ -39,6 +41,7 @@ public class AdminBootstrapRunner implements CommandLineRunner {
     @Override
     public void run(String... args) {
         if (userRepository.findByEmail(adminEmail) != null) {
+            log.debug("Admin account already exists, nothing to create");
             return;
         }
 
@@ -50,5 +53,6 @@ public class AdminBootstrapRunner implements CommandLineRunner {
         admin.setRoles(of(roleRepository.findByName(RoleName.ROLE_ADMIN)));
 
         userRepository.save(admin);
+        log.info("Admin account created at startup (user id {})", admin.getId());
     }
 }

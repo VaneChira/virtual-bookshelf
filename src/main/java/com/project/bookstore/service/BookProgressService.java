@@ -9,7 +9,7 @@ import java.util.Map;
 public interface BookProgressService {
     /**
      * Saves the page the user is on. The page must be between 0 and the book's page count
-     * (otherwise a PreconditionFailedException whose message can be shown to the user);
+     * (otherwise an InvalidInputException whose message can be shown to the user);
      * reaching the last page marks the book as read. A book without a page count only accepts page 0.
      * Throws ResourceNotFoundException when the user or the book does not exist.
      */

@@ -3,6 +3,7 @@ package com.project.bookstore.service;
 import com.project.bookstore.exception.ResourceNotFoundException;
 import com.project.bookstore.model.Book;
 import com.project.bookstore.repository.BookRepository;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -16,6 +17,7 @@ import java.util.stream.Collectors;
 import static com.project.bookstore.model.BookStateEnum.*;
 import static java.util.List.of;
 
+@Slf4j
 @Service
 public class BookServiceImpl implements BookService {
     // Common filler words that shouldn't be treated as search terms on their own
@@ -58,7 +60,7 @@ public class BookServiceImpl implements BookService {
         if (result.isPresent()) {
             return result.get();
         } else {
-            throw new ResourceNotFoundException("Did not find book id - " + id, Book.class.getSimpleName());
+            throw new ResourceNotFoundException("Book", id);
         }
     }
 
@@ -100,16 +102,17 @@ public class BookServiceImpl implements BookService {
     @Override
     public void deleteBookById(Long id) {
         if (bookRepository.findById(id).isEmpty()) {
-            throw new ResourceNotFoundException("Did not find book id - " + id, Book.class.getSimpleName());
+            throw new ResourceNotFoundException("Book", id);
         } else {
             bookRepository.deleteById(id);
+            log.info("Book {} deleted", id);
         }
     }
 
     @Override
     public Book updateBook(Book book, Long id) {
         var existing = bookRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Did not find book id - " + id, Book.class.getSimpleName()));
+                .orElseThrow(() -> new ResourceNotFoundException("Book", id));
         existing.setBookTitle(book.getBookTitle());
         existing.setDescription(book.getDescription());
         existing.setPages(book.getPages());

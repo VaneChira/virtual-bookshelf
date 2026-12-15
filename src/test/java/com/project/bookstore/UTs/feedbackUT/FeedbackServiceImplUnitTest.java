@@ -1,5 +1,6 @@
 package com.project.bookstore.UTs.feedbackUT;
 
+import com.project.bookstore.exception.InvalidInputException;
 import com.project.bookstore.exception.ResourceNotFoundException;
 import com.project.bookstore.model.Book;
 import com.project.bookstore.model.Feedback;
@@ -77,7 +78,7 @@ class FeedbackServiceImplUnitTest {
     @Test
     void deleteReview_failsWhenTheKeyIsIncomplete() {
         assertThatThrownBy(() -> feedbackService.deleteReview(new FeedbackKey(AUTHOR_ID, null), AUTHOR_ID, false))
-                .isInstanceOf(ResourceNotFoundException.class);
+                .isInstanceOf(InvalidInputException.class);
         verify(feedbackRepository, never()).delete(any());
     }
 

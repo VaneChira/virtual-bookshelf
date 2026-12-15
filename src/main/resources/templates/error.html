@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns="http://www.w3.org/1999/html">
+<head>
+    <th:block th:replace="~{fragments/head :: assets}"></th:block>
+    <title th:text="${error} + ' · Virtual Bookshelf'">Error · Virtual Bookshelf</title>
+</head>
+<body>
+<div th:insert="~{fragments/header :: header}"></div>
+<br>
+<br>
+
+<main class="container page-body">
+    <h1 th:text="${error}">Error</h1>
+
+    <hr>
+
+    <p class="pt-1" th:text="${message}">Something went wrong on our side. Please try again.</p>
+
+    <br>
+
+    <a class="btn btn-primary" th:href="@{/}">Back to home</a>
+
+    <br> <br>
+</main>
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>
