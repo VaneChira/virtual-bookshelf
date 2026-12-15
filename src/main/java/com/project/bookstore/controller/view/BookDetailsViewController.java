@@ -4,6 +4,7 @@ import com.project.bookstore.exception.InvalidInputException;
 import com.project.bookstore.model.BookProgress;
 import com.project.bookstore.model.Feedback;
 import com.project.bookstore.model.FeedbackKey;
+import com.project.bookstore.model.ReviewSort;
 import com.project.bookstore.security.CurrentUser;
 import com.project.bookstore.service.BookProgressService;
 import com.project.bookstore.service.BookService;
@@ -36,23 +37,41 @@ public class BookDetailsViewController {
     @GetMapping("/{id}")
     public String bookDetails(@PathVariable("id") Long id,
                                @RequestParam(required = false) Boolean preview,
+                               @RequestParam(required = false) String reviewSort,
                                Model model) {
         final var book = bookService.findBookById(id);
         final var userId = currentUser.get().getId();
         final var isPreview = TRUE.equals(preview);
-        final var feedbacks = feedbackService.getFeedbacksByBook(id);
+        final var sort = ReviewSort.fromParam(reviewSort);
 
         model.addAttribute("isPreview", isPreview);
         model.addAttribute("bookState", bookProgressService.getBookState(userId, id));
+        // the viewer's own review is shown pinned above the others, so the list leaves it out
         model.addAttribute("existingReview", feedbackService.findReview(userId, id).orElse(null));
         model.addAttribute("book", book);
-        model.addAttribute("feedbacks", feedbacks);
-        model.addAttribute("numberOfRatings", feedbacks.size());
-        model.addAttribute("averageRating", feedbackService.averageRating(feedbacks));
+        model.addAttribute("reviews", feedbackService.findOtherReviews(id, userId, sort, 0));
+        model.addAttribute("reviewSort", sort);
+        model.addAttribute("reviewSorts", ReviewSort.values());
+        model.addAttribute("numberOfRatings", feedbackService.countReviews(id));
+        model.addAttribute("averageRating", feedbackService.averageRating(id));
         model.addAttribute("percentageRead", bookProgressService.percentRead(userId, id));
         model.addAttribute("relatedBooks", bookService.findRelatedBooks(book));
 
         return isPreview ? "bookdetails :: previewContent" : "bookdetails";
+    }
+
+    /**
+     * One more page of the book's reviews, as HTML for the reviews tab: "Show more" asks for the
+     * next page, and choosing an order in the "Sort" menu asks for page 0 again.
+     */
+    @GetMapping("/{id}/reviews")
+    public String reviewsPage(@PathVariable("id") Long id,
+                              @RequestParam(required = false) String sort,
+                              @RequestParam(defaultValue = "0") int page,
+                              Model model) {
+        final var userId = currentUser.get().getId();
+        model.addAttribute("reviews", feedbackService.findOtherReviews(id, userId, ReviewSort.fromParam(sort), page));
+        return "fragments/reviews :: reviewItems";
     }
 
     @ModelAttribute("newrating")

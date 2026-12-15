@@ -183,36 +183,36 @@
         </div>
 
         <div class="tab-pane fade" id="reviews" role="tabpanel" aria-labelledby="reviews-tab">
-            <h5><span>Reviews for <span th:text="${book.bookTitle}"/></span></h5>
-            <div class="media mt-3 mb-4" th:each="feedback:${feedbacks}">
-                <img class="d-flex mr-3 z-depth-1"
-                     th:src="@{/img/avatar.svg}"
-                     width="62" alt="">
-                <div class="media-body">
-                    <div class="d-sm-flex justify-content-between">
-                        <p class="mt-1 mb-2">
-                            <a th:href="@{'/user/' + ${feedback.user.id}}">
-                                <strong th:text="|${feedback.user.name} ${feedback.user.lastName}|"></strong>
-                            </a>
-                            <span th:if="${feedback.rating}"><span> rated: </span>
-                                <span th:text="|${feedback.rating} / 5|"></span></span>
-                            <span> on </span><span th:text="${feedback.date}"></span>
-                        </p>
-                        <div th:if="${isAdmin or (loggedUserId==feedback.user.id)}">
-                            <form class="ajax-stay-form" method="POST" th:action="@{/bookdetails/deletereview}">
-                                <input name="userId" th:value="${feedback.user.id}" type="hidden"/>
-                                <input name="bookId" th:value="${feedback.book.id}" type="hidden"/>
-                                <button class="btn btn-danger btn-sm" type="submit">Delete review
-                                </button>
-                            </form>
-                        </div>
-
+            <div class="vb-reviews-head">
+                <h5 class="mb-0"><span>Reviews for <span th:text="${book.bookTitle}"/></span></h5>
+                <!-- sorting only matters once there is more than one other review -->
+                <div class="dropdown" th:if="${reviews.hasNext() or reviews.content.size() > 1}">
+                    <button class="btn btn-outline-dark btn-sm dropdown-toggle" type="button" id="reviewSortDropdown"
+                            data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        Sort: <span id="reviewSortLabel" th:text="${reviewSort.label}">Newest</span>
+                    </button>
+                    <!-- real links, so the menu still works without JavaScript; js/book-reviews.js
+                         loads the chosen order into the list instead of reloading the page -->
+                    <div class="dropdown-menu dropdown-menu-right" aria-labelledby="reviewSortDropdown">
+                        <a class="dropdown-item vb-review-sort-option" th:each="option : ${reviewSorts}"
+                           th:href="@{'/bookdetails/' + ${book.id}(reviewSort=${option.urlValue})}"
+                           th:attr="data-sort=${option.urlValue}"
+                           th:classappend="${option == reviewSort} ? 'active'"
+                           th:text="${option.label}"></a>
                     </div>
-
-                    <p class="mb-0" th:text="${feedback.comment}"></p>
-
                 </div>
             </div>
+            <!-- the viewer's own review, pinned above everyone else's -->
+            <th:block th:if="${existingReview != null}">
+                <div th:replace="~{fragments/reviews :: reviewCard(${existingReview}, true)}"></div>
+            </th:block>
+
+            <div id="reviewList" th:attr="data-reviews-url=@{'/bookdetails/' + ${book.id} + '/reviews'},data-sort=${reviewSort.urlValue}">
+                <th:block th:replace="~{fragments/reviews :: reviewItems}"></th:block>
+            </div>
+            <p class="vb-reviews-empty" th:if="${existingReview == null and reviews.content.isEmpty()}">
+                No reviews yet. Be the first to share your thoughts.
+            </p>
 
             <hr>
             <h5 class="mt-4">Add a review and rating</h5>
@@ -276,6 +276,7 @@
 
 <script th:src="@{/js/book-progress-ajax.js}"></script>
 <script th:src="@{/js/book-description-toggle.js}"></script>
+<script th:src="@{/js/book-reviews.js}"></script>
 
 <div th:replace="~{fragments/footer :: footer}"></div>
 </body>

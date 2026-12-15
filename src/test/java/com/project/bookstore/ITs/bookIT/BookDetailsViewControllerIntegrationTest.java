@@ -6,6 +6,7 @@ import com.project.bookstore.model.BookProgress;
 import com.project.bookstore.model.BookProgressKey;
 import com.project.bookstore.model.BookStateEnum;
 import com.project.bookstore.model.Feedback;
+import com.project.bookstore.model.ReviewSort;
 import com.project.bookstore.model.FeedbackKey;
 import com.project.bookstore.model.User;
 import com.project.bookstore.repository.BookProgressRepository;
@@ -14,17 +15,20 @@ import com.project.bookstore.repository.FeedbackRepository;
 import com.project.bookstore.repository.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Slice;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
+import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.closeTo;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasProperty;
 import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -455,15 +459,15 @@ public class BookDetailsViewControllerIntegrationTest extends BaseTest {
         }
     }
 
-    // --- review summary: the count and the average come from the reviews list the page
-    // --- already loads, not from separate COUNT/AVG queries
+    // --- review summary: the page lists only 5 reviews at a time, so the count and the
+    // --- average come from COUNT and AVG over all of the book's reviews
 
     @Test
     @WithMockUser(username = READER_EMAIL)
     void when_bookHasNoReviews_then_countIsZeroAndAverageIsNull() throws Exception {
         mockMvc.perform(get("/bookdetails/" + UNTRACKED_BOOK_ID))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("numberOfRatings", 0))
+                .andExpect(model().attribute("numberOfRatings", 0L))
                 .andExpect(model().attribute("averageRating", nullValue()))
                 .andExpect(content().string(containsString("No ratings yet")));
     }
@@ -483,7 +487,7 @@ public class BookDetailsViewControllerIntegrationTest extends BaseTest {
         try {
             mockMvc.perform(get("/bookdetails/" + UNTRACKED_BOOK_ID))
                     .andExpect(status().isOk())
-                    .andExpect(model().attribute("numberOfRatings", 3))
+                    .andExpect(model().attribute("numberOfRatings", 3L))
                     .andExpect(model().attribute("averageRating", 4.5))
                     .andExpect(content().string(containsString("4.5 / 5")))
                     .andExpect(content().string(containsString("Reviews (3)")));
@@ -514,6 +518,99 @@ public class BookDetailsViewControllerIntegrationTest extends BaseTest {
             keys.forEach(key -> feedbackRepository.findById(key).ifPresent(feedbackRepository::delete));
             userRepository.delete(thirdReviewer);
         }
+    }
+
+    /** The viewer's own review is shown pinned (existingReview) and is not listed a second time. */
+    @Test
+    @WithMockUser(username = READER_EMAIL)
+    void when_viewerHasReviewedTheBook_then_theirReviewIsPinned_andLeftOutOfTheList() throws Exception {
+        final var keys = List.of(
+                seedReviewFor(READER_ID, UNTRACKED_BOOK_ID, COMMENT, 5),
+                seedReviewFor(OTHER_USER_ID, UNTRACKED_BOOK_ID, COMMENT, 4));
+        try {
+            final var result = mockMvc.perform(get("/bookdetails/" + UNTRACKED_BOOK_ID))
+                    .andExpect(status().isOk())
+                    .andExpect(content().string(containsString("vb-review-pinned")))
+                    .andReturn();
+
+            final var model = result.getModelAndView().getModel();
+            assertThat(((Feedback) model.get("existingReview")).getUser().getId()).isEqualTo(READER_ID);
+            assertThat(((Slice<?>) model.get("reviews")).getContent())
+                    .extracting(review -> ((Feedback) review).getUser().getId())
+                    .containsExactly(OTHER_USER_ID);
+        } finally {
+            keys.forEach(key -> feedbackRepository.findById(key).ifPresent(feedbackRepository::delete));
+        }
+    }
+
+    @Test
+    @WithMockUser(username = READER_EMAIL)
+    void when_bookHasNoReviewsAtAll_then_pageSaysSo() throws Exception {
+        mockMvc.perform(get("/bookdetails/" + UNTRACKED_BOOK_ID))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("No reviews yet")))
+                .andExpect(content().string(not(containsString("vb-review-pinned"))));
+    }
+
+    // --- paging and sorting: the tab lists 5 reviews, "Show more" fetches the next 5 from
+    // --- /bookdetails/{id}/reviews, and ?reviewSort= picks the order
+
+    /** Six other readers' reviews: the first page has 5 and a "Show more" button, the second the last one. */
+    @Test
+    @WithMockUser(username = READER_EMAIL)
+    void when_moreThanFiveReviews_then_theyComeFiveAtATime() throws Exception {
+        final var reviewers = saveTestReviewers(6);
+        final var keys = reviewers.stream()
+                .map(reviewer -> seedReviewFor(reviewer.getId(), UNTRACKED_BOOK_ID, COMMENT, 3))
+                .toList();
+        try {
+            final var bookPage = mockMvc.perform(get("/bookdetails/" + UNTRACKED_BOOK_ID))
+                    .andExpect(status().isOk())
+                    .andExpect(content().string(containsString("Show more reviews")))
+                    .andReturn();
+            assertThat(((Slice<?>) bookPage.getModelAndView().getModel().get("reviews")).getContent()).hasSize(5);
+
+            final var secondPage = mockMvc.perform(get("/bookdetails/" + UNTRACKED_BOOK_ID + "/reviews")
+                            .param("page", "1"))
+                    .andExpect(status().isOk())
+                    .andExpect(content().string(not(containsString("Show more reviews"))))
+                    .andReturn().getResponse().getContentAsString();
+            assertThat(secondPage.split("class=\"media mt-3 mb-4 vb-review\"", -1)).hasSize(2);
+        } finally {
+            keys.forEach(key -> feedbackRepository.findById(key).ifPresent(feedbackRepository::delete));
+            userRepository.deleteAll(reviewers);
+        }
+    }
+
+    @Test
+    @WithMockUser(username = READER_EMAIL)
+    void when_reviewSortIsGiven_then_reviewsComeInThatOrder() throws Exception {
+        final var keys = List.of(
+                seedReviewFor(OTHER_USER_ID, UNTRACKED_BOOK_ID, COMMENT, 5),
+                seedReviewFor(saveTestReviewer().getId(), UNTRACKED_BOOK_ID, COMMENT, 2));
+        try {
+            final var result = mockMvc.perform(get("/bookdetails/" + UNTRACKED_BOOK_ID).param("reviewSort", "lowest"))
+                    .andExpect(status().isOk())
+                    .andExpect(model().attribute("reviewSort", ReviewSort.LOWEST))
+                    .andReturn();
+            assertThat(((Slice<?>) result.getModelAndView().getModel().get("reviews")).getContent())
+                    .extracting(review -> ((Feedback) review).getRating())
+                    .containsExactly(2, 5);
+        } finally {
+            keys.forEach(key -> feedbackRepository.findById(key).ifPresent(feedbackRepository::delete));
+            userRepository.findByEmail("third.reviewer@example.com").ifPresent(userRepository::delete);
+        }
+    }
+
+    private List<User> saveTestReviewers(int count) {
+        return IntStream.rangeClosed(1, count).mapToObj(i -> {
+            final var reviewer = new User();
+            reviewer.setName("Reviewer");
+            reviewer.setLastName(String.valueOf(i));
+            reviewer.setEmail("paging.reviewer" + i + "@example.test");
+            reviewer.setPassword("password");
+            return userRepository.save(reviewer);
+        }).toList();
     }
 
     private FeedbackKey seedReviewFor(Long userId, Long bookId) {

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- One review on the book page. pinned marks the viewer's own review, shown above the others. -->
+<div th:fragment="reviewCard(feedback, pinned)" class="media mt-3 mb-4 vb-review"
+     th:classappend="${pinned} ? 'vb-review-pinned'">
+    <img class="d-flex mr-3 z-depth-1"
+         th:src="@{/img/avatar.svg}"
+         width="62" alt="">
+    <div class="media-body">
+        <p class="vb-review-pin mb-1" th:if="${pinned}">
+            <i class="fa fa-thumb-tack" aria-hidden="true"></i> Your review
+        </p>
+        <div class="d-sm-flex justify-content-between">
+            <p class="mt-1 mb-2">
+                <a th:href="@{'/user/' + ${feedback.user.id}}">
+                    <strong th:text="|${feedback.user.name} ${feedback.user.lastName}|"></strong>
+                </a>
+                <span th:if="${feedback.rating}"><span> rated: </span>
+                    <span th:text="|${feedback.rating} / 5|"></span></span>
+                <span> on </span><span th:text="${feedback.date}"></span>
+            </p>
+            <div th:if="${isAdmin or (loggedUserId==feedback.user.id)}">
+                <form class="ajax-stay-form" method="POST" th:action="@{/bookdetails/deletereview}">
+                    <input name="userId" th:value="${feedback.user.id}" type="hidden"/>
+                    <input name="bookId" th:value="${feedback.book.id}" type="hidden"/>
+                    <button class="btn btn-danger btn-sm" type="submit">Delete review
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <p class="mb-0" th:text="${feedback.comment}"></p>
+    </div>
+</div>
+
+<!-- One page of the other readers' reviews (reviews is a Slice of 5). The book page shows the
+     first; BookDetailsViewController#reviewsPage sends the next ones when "Show more" is clicked,
+     and js/book-reviews.js puts them where the button was. -->
+<th:block th:fragment="reviewItems">
+    <th:block th:each="feedback : ${reviews.content}">
+        <div th:replace="~{:: reviewCard(${feedback}, false)}"></div>
+    </th:block>
+    <div class="vb-reviews-more-row" th:if="${reviews.hasNext()}">
+        <button type="button" class="btn btn-outline-dark btn-sm vb-reviews-more"
+                th:attr="data-next-page=${reviews.number + 1}">Show more reviews</button>
+    </div>
+</th:block>
+
+</body>
+</html>
