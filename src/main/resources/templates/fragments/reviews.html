@@ -35,11 +35,17 @@
     </div>
 </div>
 
-<!-- One page of the other readers' reviews (reviews is a Slice of 5). -->
+<!-- One page of the other readers' reviews (reviews is a Slice of 5). The book page shows the
+     first; BookDetailsViewController#reviewsPage sends the next ones when "Show more" is clicked,
+     and js/book-reviews.js puts them where the button was. -->
 <th:block th:fragment="reviewItems">
     <th:block th:each="feedback : ${reviews.content}">
         <div th:replace="~{:: reviewCard(${feedback}, false)}"></div>
     </th:block>
+    <div class="vb-reviews-more-row" th:if="${reviews.hasNext()}">
+        <button type="button" class="btn btn-outline-dark btn-sm vb-reviews-more"
+                th:attr="data-next-page=${reviews.number + 1}">Show more reviews</button>
+    </div>
 </th:block>
 
 </body>

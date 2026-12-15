@@ -183,13 +183,31 @@
         </div>
 
         <div class="tab-pane fade" id="reviews" role="tabpanel" aria-labelledby="reviews-tab">
-            <h5><span>Reviews for <span th:text="${book.bookTitle}"/></span></h5>
+            <div class="vb-reviews-head">
+                <h5 class="mb-0"><span>Reviews for <span th:text="${book.bookTitle}"/></span></h5>
+                <!-- sorting only matters once there is more than one other review -->
+                <div class="dropdown" th:if="${reviews.hasNext() or reviews.content.size() > 1}">
+                    <button class="btn btn-outline-dark btn-sm dropdown-toggle" type="button" id="reviewSortDropdown"
+                            data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        Sort: <span id="reviewSortLabel" th:text="${reviewSort.label}">Newest</span>
+                    </button>
+                    <!-- real links, so the menu still works without JavaScript; js/book-reviews.js
+                         loads the chosen order into the list instead of reloading the page -->
+                    <div class="dropdown-menu dropdown-menu-right" aria-labelledby="reviewSortDropdown">
+                        <a class="dropdown-item vb-review-sort-option" th:each="option : ${reviewSorts}"
+                           th:href="@{'/bookdetails/' + ${book.id}(reviewSort=${option.urlValue})}"
+                           th:attr="data-sort=${option.urlValue}"
+                           th:classappend="${option == reviewSort} ? 'active'"
+                           th:text="${option.label}"></a>
+                    </div>
+                </div>
+            </div>
             <!-- the viewer's own review, pinned above everyone else's -->
             <th:block th:if="${existingReview != null}">
                 <div th:replace="~{fragments/reviews :: reviewCard(${existingReview}, true)}"></div>
             </th:block>
 
-            <div id="reviewList">
+            <div id="reviewList" th:attr="data-reviews-url=@{'/bookdetails/' + ${book.id} + '/reviews'},data-sort=${reviewSort.urlValue}">
                 <th:block th:replace="~{fragments/reviews :: reviewItems}"></th:block>
             </div>
             <p class="vb-reviews-empty" th:if="${existingReview == null and reviews.content.isEmpty()}">
@@ -258,6 +276,7 @@
 
 <script th:src="@{/js/book-progress-ajax.js}"></script>
 <script th:src="@{/js/book-description-toggle.js}"></script>
+<script th:src="@{/js/book-reviews.js}"></script>
 
 <div th:replace="~{fragments/footer :: footer}"></div>
 </body>

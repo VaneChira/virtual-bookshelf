@@ -6,7 +6,7 @@ import java.util.Arrays;
 
 /**
  * The orders a book's reviews can be listed in, as offered by the "Sort" menu on the book page.
- * {@code param} is how the order is written in the URL (e.g. {@code ?reviewSort=lowest}).
+ * {@code urlValue} is how the order is written in the URL (e.g. {@code ?reviewSort=lowest}).
  */
 @Getter
 public enum ReviewSort {
@@ -15,18 +15,18 @@ public enum ReviewSort {
     HIGHEST("highest", "Highest rating"),
     LOWEST("lowest", "Lowest rating");
 
-    private final String param;
+    private final String urlValue;
     private final String label;
 
-    ReviewSort(String param, String label) {
-        this.param = param;
+    ReviewSort(String urlValue, String label) {
+        this.urlValue = urlValue;
         this.label = label;
     }
 
     /** The order a URL asks for; newest first when it asks for none or for one that does not exist. */
     public static ReviewSort fromParam(String param) {
         return Arrays.stream(values())
-                .filter(sort -> sort.param.equalsIgnoreCase(param == null ? "" : param.trim()))
+                .filter(sort -> sort.urlValue.equalsIgnoreCase(param == null ? "" : param.trim()))
                 .findFirst()
                 .orElse(NEWEST);
     }

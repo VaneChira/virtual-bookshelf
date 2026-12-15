@@ -429,6 +429,19 @@ section.text-center { animation-delay: 0.3s; }
 }
 .vb-review-pin .fa { margin-right: 4px; transform: rotate(-30deg); }
 .vb-reviews-empty { color: var(--vb-muted); }
+/* the heading with the "Sort" menu beside it, and the "Show more reviews" button under the list */
+.vb-reviews-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.dropdown-item.vb-review-sort-option.active,
+.dropdown-item.vb-review-sort-option:active {
+  background: var(--vb-chip);
+  color: var(--vb-ink);
+}
+.vb-reviews-more-row { text-align: center; margin: 4px 0 20px; }
 
 /* star rating */
 .rating:not(:checked) > label { color: var(--vb-star-empty, var(--vb-line)); }
