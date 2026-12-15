@@ -209,7 +209,7 @@ class BookServiceImplUnitTest {
         book.setId(1L);
         book.setGenresInBooks(Set.of(genre));
         final var related = List.of(new Book());
-        when(bookRepository.relatedBooksBasedOnGender(1L, "fantasy")).thenReturn(related);
+        when(bookRepository.relatedBooksBasedOnGenre(1L, "fantasy")).thenReturn(related);
 
         assertThat(bookService.findRelatedBooks(book)).isSameAs(related);
     }
@@ -221,6 +221,6 @@ class BookServiceImplUnitTest {
         book.setGenresInBooks(Set.of());
 
         assertThat(bookService.findRelatedBooks(book)).isEmpty();
-        verify(bookRepository, never()).relatedBooksBasedOnGender(any(), any());
+        verify(bookRepository, never()).relatedBooksBasedOnGenre(any(), any());
     }
 }

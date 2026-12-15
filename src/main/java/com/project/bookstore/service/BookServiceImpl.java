@@ -130,7 +130,7 @@ public class BookServiceImpl implements BookService {
     public List<Book> findRelatedBooks(Book book) {
         return book.getGenresInBooks().stream()
                 .findFirst()
-                .map(genre -> bookRepository.relatedBooksBasedOnGender(book.getId(), genre.getType()))
+                .map(genre -> bookRepository.relatedBooksBasedOnGenre(book.getId(), genre.getType()))
                 .orElse(of());
     }
 
