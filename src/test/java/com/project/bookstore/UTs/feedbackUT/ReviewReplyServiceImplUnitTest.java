@@ -159,6 +159,19 @@ class ReviewReplyServiceImplUnitTest {
         assertThat(replyService.canEdit(reply(AUTHOR_ID, NOW.minusMinutes(16)), AUTHOR_ID)).isFalse();
     }
 
+    @Test
+    void findEditableIds_keepsOnlyTheViewersRecentReplies() {
+        final var recentOwn = reply(AUTHOR_ID, NOW.minusMinutes(1));
+        recentOwn.setId(1L);
+        final var oldOwn = reply(AUTHOR_ID, NOW.minusHours(1));
+        oldOwn.setId(2L);
+        final var recentOther = reply(OTHER_USER_ID, NOW.minusMinutes(1));
+        recentOther.setId(3L);
+
+        assertThat(replyService.findEditableIds(List.of(recentOwn, oldOwn, recentOther), AUTHOR_ID))
+                .containsExactly(1L);
+    }
+
     // --- deleting: the author or an admin
 
     @Test

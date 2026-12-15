@@ -6,6 +6,7 @@ import com.project.bookstore.model.User;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 public interface ReviewReplyService {
 
@@ -32,4 +33,7 @@ public interface ReviewReplyService {
 
     /** Whether the viewer may still change this reply: they wrote it and the edit window is open. */
     boolean canEdit(ReviewReply reply, Long viewerId);
+
+    /** The ids of those replies the viewer may still edit (see {@link #canEdit}). */
+    Set<Long> findEditableIds(Collection<ReviewReply> replies, Long viewerId);
 }

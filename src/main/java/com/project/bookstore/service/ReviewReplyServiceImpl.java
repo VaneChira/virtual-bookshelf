@@ -16,6 +16,8 @@ import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import static com.project.bookstore.model.ReviewReply.EDIT_WINDOW;
 import static com.project.bookstore.model.ReviewReply.MAX_LENGTH;
@@ -98,6 +100,14 @@ public class ReviewReplyServiceImpl implements ReviewReplyService {
     @Override
     public boolean canEdit(ReviewReply reply, Long viewerId) {
         return reply.getAuthor().getId().equals(viewerId) && isWithinEditWindow(reply);
+    }
+
+    @Override
+    public Set<Long> findEditableIds(Collection<ReviewReply> replies, Long viewerId) {
+        return replies.stream()
+                .filter(reply -> canEdit(reply, viewerId))
+                .map(ReviewReply::getId)
+                .collect(Collectors.toSet());
     }
 
     private ReviewReply findReply(Long replyId) {
