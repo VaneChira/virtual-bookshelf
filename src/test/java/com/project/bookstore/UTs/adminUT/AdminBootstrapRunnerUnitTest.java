@@ -20,6 +20,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import java.util.Optional;
 
 /**
  * Pure unit test for {@link AdminBootstrapRunner}: repositories and the password
@@ -50,7 +51,7 @@ class AdminBootstrapRunnerUnitTest {
     void run_createsAdminUser_whenNoUserWithThatEmailExists() {
         final var adminRole = new Role(RoleName.ROLE_ADMIN);
         adminRole.setId(2L);
-        when(userRepository.findByEmail("admin@example.com")).thenReturn(null);
+        when(userRepository.findByEmail("admin@example.com")).thenReturn(Optional.empty());
         when(roleRepository.findByName(RoleName.ROLE_ADMIN)).thenReturn(adminRole);
         when(passwordEncoder.encode("raw-password")).thenReturn("encoded-password");
 
@@ -68,7 +69,7 @@ class AdminBootstrapRunnerUnitTest {
     void run_doesNothing_whenAnAdminUserAlreadyExists() {
         final var existingAdmin = new User();
         existingAdmin.setEmail("admin@example.com");
-        when(userRepository.findByEmail("admin@example.com")).thenReturn(existingAdmin);
+        when(userRepository.findByEmail("admin@example.com")).thenReturn(Optional.of(existingAdmin));
 
         adminBootstrapRunner.run();
 

@@ -83,11 +83,12 @@ public class AdminBookServiceImpl implements AdminBookService {
         final var bios = form.getAuthorBios();
         final var authors = new HashSet<Author>();
         for (int i = 0; i < names.size(); i++) {
-            var author = authorRepository.findByName(names.get(i));
-            if (author == null) {
-                author = new Author();
-                author.setName(names.get(i));
-            }
+            final var name = names.get(i);
+            final var author = authorRepository.findByName(name).orElseGet(() -> {
+                final var newAuthor = new Author();
+                newAuthor.setName(name);
+                return newAuthor;
+            });
             author.setDescription(bios.get(i).trim());
             authors.add(authorRepository.save(author));
         }
@@ -97,14 +98,11 @@ public class AdminBookServiceImpl implements AdminBookService {
     private Set<Genre> resolveGenres(BookForm form) {
         final var genres = new HashSet<Genre>();
         for (String type : form.genreNameList()) {
-            final var existing = genreRepository.findByType(type);
-            if (existing != null) {
-                genres.add(existing);
-            } else {
+            genres.add(genreRepository.findByType(type).orElseGet(() -> {
                 final var newGenre = new Genre();
                 newGenre.setType(type);
-                genres.add(genreRepository.save(newGenre));
-            }
+                return genreRepository.save(newGenre);
+            }));
         }
         return genres;
     }

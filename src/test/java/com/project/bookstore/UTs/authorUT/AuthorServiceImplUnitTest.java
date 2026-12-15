@@ -16,6 +16,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import java.util.Optional;
 
 /**
  * Pure unit test for {@link AuthorServiceImpl}, the lookups behind the admin book form:
@@ -32,21 +33,21 @@ class AuthorServiceImplUnitTest {
 
     @Test
     void findBio_looksUpTheNormalizedName() {
-        when(authorRepository.findByName("Jane Doe")).thenReturn(author("Jane Doe", "Writes novels."));
+        when(authorRepository.findByName("Jane Doe")).thenReturn(Optional.of(author("Jane Doe", "Writes novels.")));
 
         assertThat(authorService.findBio("  Jane   Doe ")).contains("Writes novels.");
     }
 
     @Test
     void findBio_isAnEmptyString_whenTheAuthorHasNoBio() {
-        when(authorRepository.findByName("Jane Doe")).thenReturn(author("Jane Doe", null));
+        when(authorRepository.findByName("Jane Doe")).thenReturn(Optional.of(author("Jane Doe", null)));
 
         assertThat(authorService.findBio("Jane Doe")).contains("");
     }
 
     @Test
     void findBio_isEmpty_whenNoAuthorHasThatName() {
-        when(authorRepository.findByName("Nobody")).thenReturn(null);
+        when(authorRepository.findByName("Nobody")).thenReturn(Optional.empty());
 
         assertThat(authorService.findBio("Nobody")).isEmpty();
     }

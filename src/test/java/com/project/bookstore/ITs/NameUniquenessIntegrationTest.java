@@ -58,7 +58,7 @@ class NameUniquenessIntegrationTest extends BaseTest {
     void findByName_findsTheAuthor_inAnyCase() {
         authorRepository.saveAndFlush(author(TEST_NAME));
 
-        assertThat(authorRepository.findByName(TEST_NAME.toLowerCase())).isNotNull();
+        assertThat(authorRepository.findByName(TEST_NAME.toLowerCase())).isPresent();
     }
 
     private static Author author(String name) {

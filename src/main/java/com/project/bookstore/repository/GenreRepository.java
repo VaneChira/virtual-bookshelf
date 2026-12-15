@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
+import java.util.Optional;
 import java.util.Set;
 
 @Repository
@@ -17,5 +18,5 @@ public interface GenreRepository extends JpaRepository<Genre, Long> {
             "ON b.id = gib.book_id", nativeQuery = true)
     Set<Genre> getAllUsedGenres();
 
-    Genre findByType(String type);
+    Optional<Genre> findByType(String type);
 }

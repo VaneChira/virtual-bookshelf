@@ -31,6 +31,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import java.util.Optional;
 
 /**
  * AdminBookServiceImpl turns a validated BookForm into a saved Book: existing authors/genres are
@@ -89,7 +90,7 @@ class AdminBookServiceImplUnitTest {
         existing.setId(3L);
         existing.setName("Dan Brown");
         existing.setDescription("Old bio.");
-        when(authorRepository.findByName("Dan Brown")).thenReturn(existing);
+        when(authorRepository.findByName("Dan Brown")).thenReturn(Optional.of(existing));
 
         final var book = adminBookService.createBook(form("Dan Brown", "Some Genre", "New bio."));
 
@@ -113,7 +114,7 @@ class AdminBookServiceImplUnitTest {
         final var history = new Genre();
         history.setId(1L);
         history.setType("History");
-        when(genreRepository.findByType("History")).thenReturn(history);
+        when(genreRepository.findByType("History")).thenReturn(Optional.of(history));
 
         final var book = adminBookService.createBook(form("Dan Brown", "History, Brand New Genre", "A bio."));
 

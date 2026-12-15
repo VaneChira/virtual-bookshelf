@@ -30,6 +30,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import java.util.Optional;
 
 /**
  * Web-layer test for AdminAuthorRestController, the author lookups behind the admin book form's
@@ -65,7 +66,7 @@ class AdminAuthorRestControllerIntegrationTest {
         final var author = new Author();
         author.setName("Dan Brown");
         author.setDescription("Author of Origin.");
-        when(authorRepository.findByName("Dan Brown")).thenReturn(author);
+        when(authorRepository.findByName("Dan Brown")).thenReturn(Optional.of(author));
 
         // the name is normalized like on save: trimmed, double spaces collapsed
         mockMvc.perform(get("/admin/authors/bio").param("name", "  Dan   Brown "))
@@ -79,7 +80,7 @@ class AdminAuthorRestControllerIntegrationTest {
     void authorBio_returnsAnEmptyPlainTextBody_whenTheAuthorHasNoBio() throws Exception {
         final var author = new Author();
         author.setName("Dan Brown");
-        when(authorRepository.findByName("Dan Brown")).thenReturn(author);
+        when(authorRepository.findByName("Dan Brown")).thenReturn(Optional.of(author));
 
         mockMvc.perform(get("/admin/authors/bio").param("name", "Dan Brown"))
                 .andExpect(status().isOk())
@@ -90,7 +91,7 @@ class AdminAuthorRestControllerIntegrationTest {
     @Test
     @WithMockUser(authorities = "ROLE_ADMIN")
     void authorBio_returns404_whenNoAuthorHasThatName() throws Exception {
-        when(authorRepository.findByName("Nobody")).thenReturn(null);
+        when(authorRepository.findByName("Nobody")).thenReturn(Optional.empty());
 
         mockMvc.perform(get("/admin/authors/bio").param("name", "Nobody"))
                 .andExpect(status().isNotFound());
