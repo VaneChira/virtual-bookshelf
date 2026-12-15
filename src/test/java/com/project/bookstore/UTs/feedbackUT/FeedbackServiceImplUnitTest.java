@@ -5,15 +5,20 @@ import com.project.bookstore.exception.ResourceNotFoundException;
 import com.project.bookstore.model.Book;
 import com.project.bookstore.model.Feedback;
 import com.project.bookstore.model.FeedbackKey;
+import com.project.bookstore.model.ReviewSort;
 import com.project.bookstore.model.User;
 import com.project.bookstore.repository.FeedbackRepository;
 import com.project.bookstore.service.BookService;
 import com.project.bookstore.service.FeedbackServiceImpl;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.SliceImpl;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.access.AccessDeniedException;
 
 import java.time.LocalDate;
@@ -23,6 +28,7 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -128,5 +134,59 @@ class FeedbackServiceImplUnitTest {
         final var feedback = new Feedback();
         feedback.setRating(rating);
         return feedback;
+    }
+
+    @Test
+    void findOtherReviews_asksForFiveReviews_leavingOutTheViewersOwn() {
+        final var pageable = requestedPage(ReviewSort.NEWEST, 2);
+
+        assertThat(pageable.getPageNumber()).isEqualTo(2);
+        assertThat(pageable.getPageSize()).isEqualTo(5);
+    }
+
+    @Test
+    void findOtherReviews_startsAtTheFirstPage_whenANegativePageIsAskedFor() {
+        assertThat(requestedPage(ReviewSort.NEWEST, -3).getPageNumber()).isZero();
+    }
+
+    @Test
+    void findOtherReviews_sortsNewestFirst_thenByReviewer() {
+        assertThat(orders(ReviewSort.NEWEST)).containsExactly(
+                Sort.Order.desc("date"), Sort.Order.asc("feedbackKey.userId"));
+    }
+
+    @Test
+    void findOtherReviews_sortsOldestFirst_thenByReviewer() {
+        assertThat(orders(ReviewSort.OLDEST)).containsExactly(
+                Sort.Order.asc("date"), Sort.Order.asc("feedbackKey.userId"));
+    }
+
+    @Test
+    void findOtherReviews_sortsHighestRatingFirst_withUnratedReviewsLast() {
+        assertThat(orders(ReviewSort.HIGHEST)).containsExactly(
+                Sort.Order.desc("rating").nullsLast(), Sort.Order.desc("date"), Sort.Order.asc("feedbackKey.userId"));
+    }
+
+    @Test
+    void findOtherReviews_sortsLowestRatingFirst_withUnratedReviewsLast() {
+        assertThat(orders(ReviewSort.LOWEST)).containsExactly(
+                Sort.Order.asc("rating").nullsLast(), Sort.Order.desc("date"), Sort.Order.asc("feedbackKey.userId"));
+    }
+
+    /** The page request findOtherReviews hands to the repository for the viewer AUTHOR_ID. */
+    private Pageable requestedPage(ReviewSort sort, int page) {
+        final var captor = ArgumentCaptor.forClass(Pageable.class);
+        when(feedbackRepository.findByBookIdAndUserIdNot(any(), any(), any()))
+                .thenReturn(new SliceImpl<>(List.of()));
+
+        feedbackService.findOtherReviews(BOOK_ID, AUTHOR_ID, sort, page);
+
+        verify(feedbackRepository).findByBookIdAndUserIdNot(eq(BOOK_ID),
+                eq(AUTHOR_ID), captor.capture());
+        return captor.getValue();
+    }
+
+    private List<Sort.Order> orders(ReviewSort sort) {
+        return requestedPage(sort, 0).getSort().toList();
     }
 }
