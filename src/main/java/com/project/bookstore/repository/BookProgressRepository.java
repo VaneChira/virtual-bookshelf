@@ -17,8 +17,8 @@ public interface BookProgressRepository extends JpaRepository<BookProgress, Book
      */
     List<BookProgress> findAllByUserIdAndBookState(Long userId, Integer bookState);
 
-    @Query(value = "SELECT COUNT(*) FROM user_book WHERE book_state = 3 AND user_id = :userId", nativeQuery = true)
-    Integer getNumberOfReadBooks(Long userId);
+    /** How many books the user has in one state; {@code bookState} as in findAllByUserIdAndBookState. */
+    long countByUserIdAndBookState(Long userId, Integer bookState);
 
     @Query(value = """
             SELECT u.id AS id, u.name AS name, COUNT(*) AS booksRead

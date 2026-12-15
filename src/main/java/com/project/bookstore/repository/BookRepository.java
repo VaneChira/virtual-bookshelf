@@ -4,6 +4,7 @@ import com.project.bookstore.model.Book;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 
@@ -34,33 +35,12 @@ public interface BookRepository extends JpaRepository<Book, Long> {
             """, nativeQuery = true)
     List<Book> relatedBooksBasedOnGenre(Long bookId, String genre);
 
-    @Query(value = """
-            SELECT b.* FROM book b
-            INNER JOIN user_book ub ON b.id = ub.book_id
-            WHERE ub.book_state = 1 AND ub.user_id = :userId
-            """, nativeQuery = true)
-    List<Book> findAllWishlistByUser(Long userId);
-
-    @Query(value = """
-            SELECT b.* FROM book b
-            INNER JOIN user_book ub ON b.id = ub.book_id
-            WHERE ub.book_state = 2 AND ub.user_id = :userId
-            """, nativeQuery = true)
-    List<Book> findAllCurrentlyReadingByUser(Long userId);
-
-    @Query(value = """
-            SELECT b.* FROM book b
-            INNER JOIN user_book ub ON b.id = ub.book_id
-            WHERE ub.book_state = 3 AND ub.user_id = :userId
-            """, nativeQuery = true)
-    List<Book> findAllReadByUser(Long userId);
-
-    @Query(value = """
-            SELECT b.* FROM book b
-            INNER JOIN user_book ub ON b.id = ub.book_id
-            WHERE ub.book_state IN (2, 3) AND ub.user_id = :userId
-            """, nativeQuery = true)
-    List<Book> findAllCurrentlyReadingAndReadByUser(Long userId);
+    /**
+     * The books the user has in any of the given states, e.g. their wishlist.
+     * {@code states} are the states' numbers in the database (see BookStateEnum's codes).
+     */
+    @Query("SELECT bp.book FROM BookProgress bp WHERE bp.user.id = :userId AND bp.bookState IN :states")
+    List<Book> findAllByUserAndStates(Long userId, Collection<Integer> states);
 
     // books the user does not have on shelf, the "stateless ones"
     @Query(value = """

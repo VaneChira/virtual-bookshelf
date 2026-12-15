@@ -1,5 +1,6 @@
 package com.project.bookstore.controller.view;
 
+import com.project.bookstore.service.BookProgressService;
 import com.project.bookstore.service.BookService;
 import com.project.bookstore.service.UserService;
 import org.springframework.stereotype.Controller;
@@ -13,10 +14,13 @@ import org.springframework.web.bind.annotation.RequestMapping;
 public class UserViewController {
     private final UserService userService;
     private final BookService bookService;
+    private final BookProgressService bookProgressService;
 
-    public UserViewController(UserService userService, BookService bookService) {
+    public UserViewController(UserService userService, BookService bookService,
+                              BookProgressService bookProgressService) {
         this.userService = userService;
         this.bookService = bookService;
+        this.bookProgressService = bookProgressService;
     }
 
     @GetMapping("/{id}")
@@ -30,7 +34,7 @@ public class UserViewController {
         final var currentlyReadingBooks = bookService.findCurrentlyReadingByUser(userId);
 
         model.addAttribute("user", userOpt.get());
-        model.addAttribute("numberOfWishlist", userService.getWishlistCount(userId));
+        model.addAttribute("numberOfWishlist", bookProgressService.countWishlistBooks(userId));
         model.addAttribute("numberOfCurrentlyReading", currentlyReadingBooks.size());
         model.addAttribute("numberOfRead", readBooks.size());
         model.addAttribute("mostReadGenres", userService.getMostReadGenres(userId));

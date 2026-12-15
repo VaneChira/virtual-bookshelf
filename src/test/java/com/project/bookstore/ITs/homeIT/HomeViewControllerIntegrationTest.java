@@ -84,7 +84,7 @@ public class HomeViewControllerIntegrationTest extends BaseTest {
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("wishlistBooks", empty()))
                 .andExpect(model().attribute("readingbooks", empty()))
-                .andExpect(model().attribute("readBooksCount", 1))
+                .andExpect(model().attribute("readBooksCount", 1L))
                 .andExpect(content().string(containsString("Nothing on the go yet")))
                 .andReturn().getResponse().getContentAsString();
 

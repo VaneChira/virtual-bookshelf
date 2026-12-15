@@ -45,5 +45,8 @@ public interface BookProgressService {
     void removeFromWishlist(Long userId, Long bookId);
 
     /** How many books the user has on the Read shelf. */
-    Integer countReadBooks(Long userId);
+    long countReadBooks(Long userId);
+
+    /** How many books the user has on their wishlist. */
+    long countWishlistBooks(Long userId);
 }
