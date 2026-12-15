@@ -443,6 +443,37 @@ section.text-center { animation-delay: 0.3s; }
 }
 .vb-reviews-more-row { text-align: center; margin: 4px 0 20px; }
 
+/* Replies under a review (fragments/reviews.html): hidden until opened, indented with a thin
+   line so they read as part of the review they answer. */
+.vb-replies { margin-top: 6px; }
+.vb-replies .btn-link {
+  color: var(--vb-accent);
+  font-size: 13px;
+  padding: 0;
+  margin-right: 10px;
+}
+.vb-replies .btn-link:hover { color: var(--vb-accent-dark); }
+.vb-replies-body { display: none; }
+.vb-replies.open .vb-replies-body {
+  display: block;
+  border-left: 2px solid var(--vb-line);
+  margin-top: 8px;
+  padding-left: 14px;
+}
+.vb-reply { margin-bottom: 12px; }
+.tab-pane .media p.vb-reply-meta { font-size: 13px; color: var(--vb-muted); }
+.vb-reply-date { color: var(--vb-muted); margin-left: 4px; }
+.tab-pane .media p.vb-reply-text { font-size: 14px; white-space: pre-line; }
+.vb-reply-actions .vb-form-error { margin-left: 4px; }
+/* "Edit" swaps the text for a small form until Save or Cancel */
+.vb-reply-edit-form { display: none; }
+.vb-reply.editing .vb-reply-edit-form { display: block; }
+.vb-reply.editing .vb-reply-text,
+.vb-reply.editing .vb-reply-actions { display: none; }
+.vb-reply-form textarea { font-size: 14px; resize: vertical; }
+.vb-reply-buttons { margin-top: 6px; }
+.vb-reply-buttons .btn-link { margin-left: 8px; }
+
 /* star rating */
 .rating:not(:checked) > label { color: var(--vb-star-empty, var(--vb-line)); }
 .rating > input:checked ~ label { color: var(--vb-brass); }

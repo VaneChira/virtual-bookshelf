@@ -2,8 +2,8 @@
 --
 -- Contains: all table definitions, and the data of
 --   roles, author, genres, book, books_author, genres_in_books
--- Does NOT contain user accounts, reading progress or reviews (user, user_role, user_book,
--- feedback are created empty). Register again after importing; the admin account is
+-- Does NOT contain user accounts, reading progress, reviews or replies (user, user_role, user_book,
+-- feedback, review_reply are created empty). Register again after importing; the admin account is
 -- created by the app on startup from application-local.properties.
 --
 -- Import (replaces these tables if they already exist):
@@ -133,6 +133,29 @@ CREATE TABLE `genres_in_books` (
   KEY `book_id` (`book_id`),
   CONSTRAINT `genres_in_books_ibfk_1` FOREIGN KEY (`genre_id`) REFERENCES `genres` (`id`),
   CONSTRAINT `genres_in_books_ibfk_2` FOREIGN KEY (`book_id`) REFERENCES `book` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `review_reply`
+--
+
+DROP TABLE IF EXISTS `review_reply`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `review_reply` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `review_user_id` int NOT NULL,
+  `review_book_id` int NOT NULL,
+  `user_id` int NOT NULL,
+  `text` varchar(1000) NOT NULL,
+  `created_at` datetime NOT NULL,
+  `edited_at` datetime DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `review` (`review_user_id`,`review_book_id`),
+  KEY `user_id` (`user_id`),
+  CONSTRAINT `review_reply_ibfk_1` FOREIGN KEY (`review_user_id`, `review_book_id`) REFERENCES `feedback` (`user_id`, `book_id`) ON DELETE CASCADE,
+  CONSTRAINT `review_reply_ibfk_2` FOREIGN KEY (`user_id`) REFERENCES `user` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 

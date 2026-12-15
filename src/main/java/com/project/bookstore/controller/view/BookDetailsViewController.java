@@ -9,11 +9,16 @@ import com.project.bookstore.security.CurrentUser;
 import com.project.bookstore.service.BookProgressService;
 import com.project.bookstore.service.BookService;
 import com.project.bookstore.service.FeedbackService;
+import com.project.bookstore.service.ReviewReplyService;
+import org.springframework.data.domain.Slice;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import static java.lang.Boolean.TRUE;
 
@@ -24,13 +29,16 @@ public class BookDetailsViewController {
     private final BookService bookService;
     private final FeedbackService feedbackService;
     private final BookProgressService bookProgressService;
+    private final ReviewReplyService reviewReplyService;
     private final CurrentUser currentUser;
 
     public BookDetailsViewController(BookService bookService, FeedbackService feedbackService,
-                                     BookProgressService bookProgressService, CurrentUser currentUser) {
+                                     BookProgressService bookProgressService, ReviewReplyService reviewReplyService,
+                                     CurrentUser currentUser) {
         this.bookService = bookService;
         this.feedbackService = feedbackService;
         this.bookProgressService = bookProgressService;
+        this.reviewReplyService = reviewReplyService;
         this.currentUser = currentUser;
     }
 
@@ -47,9 +55,12 @@ public class BookDetailsViewController {
         model.addAttribute("isPreview", isPreview);
         model.addAttribute("bookState", bookProgressService.getBookState(userId, id));
         // the viewer's own review is shown pinned above the others, so the list leaves it out
-        model.addAttribute("existingReview", feedbackService.findReview(userId, id).orElse(null));
+        final var existingReview = feedbackService.findReview(userId, id).orElse(null);
+        final var reviews = feedbackService.findOtherReviews(id, userId, sort, 0);
+        model.addAttribute("existingReview", existingReview);
         model.addAttribute("book", book);
-        model.addAttribute("reviews", feedbackService.findOtherReviews(id, userId, sort, 0));
+        model.addAttribute("reviews", reviews);
+        addReplies(model, id, userId, reviews, existingReview);
         model.addAttribute("reviewSort", sort);
         model.addAttribute("reviewSorts", ReviewSort.values());
         model.addAttribute("numberOfRatings", feedbackService.countReviews(id));
@@ -70,8 +81,26 @@ public class BookDetailsViewController {
                               @RequestParam(defaultValue = "0") int page,
                               Model model) {
         final var userId = currentUser.get().getId();
-        model.addAttribute("reviews", feedbackService.findOtherReviews(id, userId, ReviewSort.fromParam(sort), page));
+        final var reviews = feedbackService.findOtherReviews(id, userId, ReviewSort.fromParam(sort), page);
+        model.addAttribute("reviews", reviews);
+        addReplies(model, id, userId, reviews, null);
         return "fragments/reviews :: reviewItems";
+    }
+
+    /**
+     * The replies to every review on screen, fetched together, and which of them the viewer may
+     * still edit (their own, within 15 minutes), for fragments/reviews.html.
+     */
+    private void addReplies(Model model, Long bookId, Long viewerId, Slice<Feedback> reviews, Feedback pinnedReview) {
+        final var reviewerIds = new ArrayList<Long>();
+        reviews.forEach(review -> reviewerIds.add(review.getUser().getId()));
+        if (pinnedReview != null) {
+            reviewerIds.add(pinnedReview.getUser().getId());
+        }
+        final var repliesByReviewer = reviewReplyService.findRepliesByReviewer(bookId, reviewerIds);
+        model.addAttribute("repliesByReviewer", repliesByReviewer);
+        model.addAttribute("editableReplyIds", reviewReplyService.findEditableIds(
+                repliesByReviewer.values().stream().flatMap(List::stream).toList(), viewerId));
     }
 
     @ModelAttribute("newrating")

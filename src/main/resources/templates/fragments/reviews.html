@@ -32,8 +32,73 @@
         </div>
 
         <p class="mb-0" th:text="${feedback.comment}"></p>
+
+        <div th:replace="~{:: repliesSection(${feedback}, ${repliesByReviewer[feedback.user.id]}, false)}"></div>
     </div>
 </div>
+
+<!-- The replies under a review: hidden until "Show N replies" (or "Reply" when there are none) is
+     clicked. open shows them straight away, as after posting, editing or deleting a reply.
+     js/book-reviews.js opens and closes it, and swaps in a fresh copy from ReviewReplyController. -->
+<div th:fragment="repliesSection(review, replies, open)" class="vb-replies"
+     th:classappend="${open} ? 'open'" th:attr="data-count=${replies.size()}">
+    <button type="button" class="btn btn-link btn-sm vb-replies-toggle"
+            th:text="${open} ? 'Hide replies' : (${replies.isEmpty()} ? 'Reply'
+                     : (${replies.size() == 1} ? 'Show 1 reply' : |Show ${replies.size()} replies|))">Reply</button>
+
+    <div class="vb-replies-body">
+        <div class="vb-reply" th:each="reply : ${replies}">
+            <p class="vb-reply-meta mb-1">
+                <a th:href="@{'/user/' + ${reply.author.id}}">
+                    <strong th:text="|${reply.author.name} ${reply.author.lastName}|"></strong>
+                </a>
+                <span class="vb-reply-date" th:text="${#temporals.format(reply.createdAt, 'yyyy-MM-dd HH:mm')}"></span>
+                <span class="vb-reply-date" th:if="${reply.editedAt != null}">(edited)</span>
+            </p>
+            <p class="vb-reply-text mb-1" th:text="${reply.text}"></p>
+
+            <div class="vb-reply-actions">
+                <button type="button" class="btn btn-link btn-sm vb-reply-edit-toggle"
+                        th:if="${editableReplyIds.contains(reply.id)}">Edit</button>
+                <form class="vb-reply-form d-inline" method="POST"
+                      th:if="${isAdmin or loggedUserId == reply.author.id}"
+                      th:action="@{'/bookdetails/replies/' + ${reply.id} + '/delete'}">
+                    <button type="submit" class="btn btn-link btn-sm vb-reply-delete">Delete</button>
+                    <span class="vb-form-error"></span>
+                </form>
+            </div>
+
+            <!-- only offered within 15 minutes of posting; the server checks the time again -->
+            <form class="vb-reply-form vb-reply-edit-form" method="POST"
+                  th:if="${editableReplyIds.contains(reply.id)}"
+                  th:action="@{'/bookdetails/replies/' + ${reply.id} + '/edit'}">
+                <textarea name="text" class="form-control form-control-sm" rows="2" maxlength="1000"
+                          th:text="${reply.text}"></textarea>
+                <div class="vb-reply-buttons">
+                    <button type="submit" class="btn btn-outline-dark btn-sm">Save</button>
+                    <button type="button" class="btn btn-link btn-sm vb-reply-edit-cancel">Cancel</button>
+                </div>
+                <p class="vb-form-error"></p>
+            </form>
+        </div>
+
+        <form class="vb-reply-form vb-reply-add-form" method="POST" th:action="@{/bookdetails/replies}">
+            <input type="hidden" name="reviewerId" th:value="${review.user.id}"/>
+            <input type="hidden" name="bookId" th:value="${review.book.id}"/>
+            <textarea name="text" class="form-control form-control-sm" rows="2" maxlength="1000"
+                      th:placeholder="|Reply to ${review.user.name}...|"></textarea>
+            <div class="vb-reply-buttons">
+                <button type="submit" class="btn btn-outline-dark btn-sm">Post reply</button>
+            </div>
+            <p class="vb-form-error"></p>
+        </form>
+    </div>
+</div>
+
+<!-- What ReviewReplyController answers with: one review's replies section, open. -->
+<th:block th:fragment="repliesFromModel">
+    <div th:replace="~{:: repliesSection(${review}, ${replies}, true)}"></div>
+</th:block>
 
 <!-- One page of the other readers' reviews (reviews is a Slice of 5). The book page shows the
      first; BookDetailsViewController#reviewsPage sends the next ones when "Show more" is clicked,

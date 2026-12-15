@@ -82,6 +82,21 @@ CREATE TABLE `feedback` (
   CONSTRAINT `feedback_ibfk_2` FOREIGN KEY (`book_id`) REFERENCES `book` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+CREATE TABLE `review_reply` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `review_user_id` int NOT NULL,
+  `review_book_id` int NOT NULL,
+  `user_id` int NOT NULL,
+  `text` varchar(1000) NOT NULL,
+  `created_at` datetime NOT NULL,
+  `edited_at` datetime DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `review` (`review_user_id`,`review_book_id`),
+  KEY `user_id` (`user_id`),
+  CONSTRAINT `review_reply_ibfk_1` FOREIGN KEY (`review_user_id`, `review_book_id`) REFERENCES `feedback` (`user_id`, `book_id`) ON DELETE CASCADE,
+  CONSTRAINT `review_reply_ibfk_2` FOREIGN KEY (`user_id`) REFERENCES `user` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 CREATE TABLE `genres_in_books` (
   `genre_id` int NOT NULL,
   `book_id` int NOT NULL,
