@@ -7,6 +7,7 @@ import com.project.bookstore.model.FeedbackKey;
 import com.project.bookstore.model.ReviewSort;
 import com.project.bookstore.model.User;
 import com.project.bookstore.repository.FeedbackRepository;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Slice;
@@ -23,17 +24,13 @@ import static org.springframework.data.domain.Sort.Order.desc;
 
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class FeedbackServiceImpl implements FeedbackService {
     /** How many reviews the book page shows at a time. */
     private static final int REVIEWS_PAGE_SIZE = 5;
 
     private final FeedbackRepository feedbackRepository;
     private final BookService bookService;
-
-    public FeedbackServiceImpl(FeedbackRepository feedbackRepo, BookService bookService) {
-        this.feedbackRepository = feedbackRepo;
-        this.bookService = bookService;
-    }
 
     @Override
     public Slice<Feedback> findOtherReviews(Long bookId, Long viewerId, ReviewSort sort, int page) {

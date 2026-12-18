@@ -3,6 +3,7 @@ package com.project.bookstore.service;
 import com.project.bookstore.exception.ResourceNotFoundException;
 import com.project.bookstore.model.Book;
 import com.project.bookstore.repository.BookRepository;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -19,6 +20,7 @@ import static java.util.List.of;
 
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class BookServiceImpl implements BookService {
     // Common filler words that shouldn't be treated as search terms on their own
     private static final Set<String> STOPWORDS = Set.of(
@@ -36,10 +38,6 @@ public class BookServiceImpl implements BookService {
     private static final int RECOMMENDATIONS_LIMIT = 12;
 
     private final BookRepository bookRepository;
-
-    public BookServiceImpl(BookRepository bookRepo) {
-        this.bookRepository = bookRepo;
-    }
 
     private List<String> significantWords(String keyword) {
         final var words = Arrays.stream(keyword.trim().split("\\s+"))

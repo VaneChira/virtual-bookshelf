@@ -10,6 +10,7 @@ import com.project.bookstore.model.User;
 import com.project.bookstore.repository.BookProgressRepository;
 import com.project.bookstore.repository.BookRepository;
 import com.project.bookstore.repository.UserRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,16 +22,11 @@ import static java.lang.Math.min;
 import static java.util.stream.Collectors.toMap;
 
 @Service
+@RequiredArgsConstructor
 public class BookProgressServiceImpl implements BookProgressService {
     private final BookProgressRepository bookProgressRepository;
     private final UserRepository userRepository;
     private final BookRepository bookRepository;
-
-    public BookProgressServiceImpl(BookProgressRepository bookProgressRepo, UserRepository userRepo, BookRepository bookRepo) {
-        this.bookProgressRepository = bookProgressRepo;
-        this.userRepository = userRepo;
-        this.bookRepository = bookRepo;
-    }
 
     @Override
     @Transactional

@@ -5,6 +5,7 @@ import com.project.bookstore.exception.ResourceNotFoundException;
 import com.project.bookstore.model.ReviewReply;
 import com.project.bookstore.model.User;
 import com.project.bookstore.repository.ReviewReplyRepository;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
@@ -24,18 +25,12 @@ import static com.project.bookstore.model.ReviewReply.MAX_LENGTH;
 
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class ReviewReplyServiceImpl implements ReviewReplyService {
 
     private final ReviewReplyRepository reviewReplyRepository;
     private final FeedbackService feedbackService;
     private final Clock clock;
-
-    public ReviewReplyServiceImpl(ReviewReplyRepository reviewReplyRepository, FeedbackService feedbackService,
-                                  Clock clock) {
-        this.reviewReplyRepository = reviewReplyRepository;
-        this.feedbackService = feedbackService;
-        this.clock = clock;
-    }
 
     @Override
     public Map<Long, List<ReviewReply>> findRepliesByReviewer(Long bookId, Collection<Long> reviewerIds) {
