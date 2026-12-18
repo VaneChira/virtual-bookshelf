@@ -8,12 +8,15 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.util.Objects;
+
+import static com.project.bookstore.security.RoleName.ROLE_ADMIN;
 
 @Component
 public class RoleBasedAuthentificationSuccessHandler implements AuthenticationSuccessHandler {
     @Override
     public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response, Authentication authentication) throws IOException, ServletException {
-        if (authentication != null && authentication.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals(RoleName.ROLE_ADMIN))) {
+        if (authentication.getAuthorities().stream().anyMatch(a -> Objects.equals(a.getAuthority(), ROLE_ADMIN))) {
             response.sendRedirect("/admin");
         } else {
             response.sendRedirect("/");

@@ -14,9 +14,9 @@ import org.springframework.stereotype.Service;
 import com.project.bookstore.exception.DuplicateEmailException;
 
 import java.util.Collection;
-import java.util.stream.Collectors;
 
 import static java.util.List.of;
+import static java.util.stream.Collectors.toList;
 
 @Slf4j
 @Service
@@ -56,9 +56,9 @@ public class UserSecurityServiceImpl implements UserSecurityService {
         return new org.springframework.security.core.userdetails.User(user.getEmail(), user.getPassword(), mapRolesToAuthorities(user.getRoles()));
     }
 
-    private Collection<? extends GrantedAuthority>
-    mapRolesToAuthorities(Collection<Role> roles) {
-        return roles.stream().map(role -> new
-                SimpleGrantedAuthority(role.getName())).collect(Collectors.toList());
+    private Collection<? extends GrantedAuthority> mapRolesToAuthorities(Collection<Role> roles) {
+        return roles.stream()
+                .map(role -> new SimpleGrantedAuthority(role.getName()))
+                .collect(toList());
     }
 }
