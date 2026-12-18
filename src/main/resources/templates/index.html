@@ -162,6 +162,8 @@
 
 
 <div class="container container-search" th:if="${keyword}" th:unless="${books.empty}">
+    <!-- some words of the search found nothing: the books below match only the others -->
+    <h5 class="search-partial" th:if="${someWordsNotFound}">No results for "<span th:text="${keyword}"/>"</h5>
     <h3>Results</h3>
 
     <div class="row">

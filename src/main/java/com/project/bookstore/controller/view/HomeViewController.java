@@ -30,7 +30,9 @@ public class HomeViewController {
     @GetMapping("/")
     public String viewInHomePage(Model model, @RequestParam(required = false) String keyword,
                                  @ModelAttribute("loggedUserId") Long userId) {
-        model.addAttribute("books", bookService.listAll(keyword));
+        final var searchResult = bookService.search(keyword);
+        model.addAttribute("books", searchResult.books());
+        model.addAttribute("someWordsNotFound", searchResult.someWordsNotFound());
         model.addAttribute("keyword", keyword);
         model.addAttribute("wishlistBooks", bookService.findWishlistByUser(userId));
         model.addAttribute("readingbooks", bookService.findCurrentlyReadingByUser(userId));

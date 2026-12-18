@@ -59,13 +59,13 @@ public class BookServiceImpl implements BookService {
     }
 
     @Override
-    public List<Book> listAll(String keyword) {
+    public BookSearchResult search(String keyword) {
         return searchRanked(keyword);
     }
 
     @Override
     public List<Book> findSuggestions(String keyword) {
-        return searchRanked(keyword).stream().limit(MAX_SUGGESTIONS).toList();
+        return searchRanked(keyword).books().stream().limit(MAX_SUGGESTIONS).toList();
     }
 
     @Override
@@ -131,19 +131,24 @@ public class BookServiceImpl implements BookService {
     /**
      * Books matching any significant word of the search, those matching the most words first;
      * books matching as many words are sorted by title, so the order is the same on every search.
+     * Also tells whether some words found no book at all.
      */
-    private List<Book> searchRanked(String keyword) {
+    private BookSearchResult searchRanked(String keyword) {
         if (keyword == null || keyword.isBlank()) {
-            return of();
+            return BookSearchResult.NOTHING;
         }
         final var matchedWords = new HashMap<Book, Integer>();
+        var someWordsNotFound = false;
         for (String word : significantWords(keyword)) {
-            bookRepository.search(word).forEach(book -> matchedWords.merge(book, 1, Integer::sum));
+            final var found = bookRepository.search(word);
+            someWordsNotFound |= found.isEmpty();
+            found.forEach(book -> matchedWords.merge(book, 1, Integer::sum));
         }
-        return matchedWords.entrySet().stream()
+        final var books = matchedWords.entrySet().stream()
                 .sorted(MOST_MATCHED_WORDS_FIRST)
                 .map(Map.Entry::getKey)
                 .toList();
+        return new BookSearchResult(books, someWordsNotFound && !books.isEmpty());
     }
 
     /** The search's words without filler words, each once; the whole search when only filler words are left. */

@@ -591,6 +591,8 @@ body > * { flex-shrink: 0; }
 
 /* Home page: "No results found" message after an empty search */
 .search-empty { padding-top: 24px; padding-bottom: 24px; }
+/* "No results for ..." above the results when some words of the search found nothing */
+.search-partial { margin-bottom: 24px; }
 
 /* Wishlist and genre pages: content now sits in the centred 1200px column (.container) */
 .page-body h1 { margin-bottom: 8px; }
