@@ -18,15 +18,6 @@ public interface BookRepository extends JpaRepository<Book, Long> {
     Set<Book> search(String keyword);
 
     @Query(value = """
-            SELECT DISTINCT b.* FROM book b
-            LEFT JOIN books_author ba ON b.id = ba.book_id
-            LEFT JOIN author a ON ba.author_id = a.id
-            WHERE b.book_title LIKE %:keyword% OR a.name LIKE %:keyword%
-            LIMIT 5
-            """, nativeQuery = true)
-    Set<Book> findSuggestions(String keyword);
-
-    @Query(value = """
             SELECT b.* FROM book b
             INNER JOIN genres_in_books gib ON b.id = gib.book_id
             INNER JOIN genres g ON gib.genre_id = g.id

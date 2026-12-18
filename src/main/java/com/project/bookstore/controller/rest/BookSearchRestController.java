@@ -5,7 +5,7 @@ import com.project.bookstore.model.Book;
 import com.project.bookstore.service.BookService;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Set;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/books")
@@ -18,7 +18,7 @@ public class BookSearchRestController {
     }
 
     @GetMapping("/suggestions")
-    public Set<Book> suggestions(@RequestParam String keyword) {
+    public List<Book> suggestions(@RequestParam String keyword) {
         return bookService.findSuggestions(keyword);
     }
 }

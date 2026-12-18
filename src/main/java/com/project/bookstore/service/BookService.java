@@ -5,7 +5,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
 import java.util.List;
-import java.util.Set;
 
 public interface BookService {
     Page<Book> findAll(Pageable pageable);
@@ -26,12 +25,13 @@ public interface BookService {
 
     /**
      * Books whose title or author matches any word of the search, filler words like "the" left out
-     * (unless the search has nothing else). Empty for a blank search.
+     * (unless the search has nothing else). Books matching more of the words come first, then by
+     * title. Empty for a blank search.
      */
-    Set<Book> listAll(String keyword);
+    List<Book> listAll(String keyword);
 
-    /** Like {@link #listAll}, but at most 5 books, for the search box's suggestions. */
-    Set<Book> findSuggestions(String keyword);
+    /** The first 5 books {@link #listAll} would give, for the search box's suggestions. */
+    List<Book> findSuggestions(String keyword);
 
     /** Up to 12 books the user has on none of their shelves, for the home page's Recommendations. */
     List<Book> getStatelessBooksByUserId(Long userId);
