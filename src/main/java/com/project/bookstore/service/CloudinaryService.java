@@ -15,17 +15,16 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class CloudinaryService {
 
+    /** The Cloudinary folder book covers are uploaded to. */
+    private static final String COVERS_FOLDER = "book_covers";
+
     private final Cloudinary cloudinary;
 
+    /** Uploads the image to Cloudinary and returns its public (https) CDN URL. */
     public String uploadImage(MultipartFile file) throws IOException {
-        // Uploads image to Cloudinary and returns the public CDN URL
         try {
-            Map uploadResult = cloudinary.uploader().upload(
-                    file.getBytes(),
-                    ObjectUtils.asMap(
-                            "folder", "book_covers" // Optional folder name inside Cloudinary
-                    )
-            );
+            final Map<?, ?> uploadResult = cloudinary.uploader().upload(
+                    file.getBytes(), ObjectUtils.asMap("folder", COVERS_FOLDER));
             final var url = uploadResult.get("secure_url").toString();
             log.debug("Cover \"{}\" uploaded to {}", file.getOriginalFilename(), url);
             return url;

@@ -67,7 +67,7 @@ public class ReviewReplyServiceImpl implements ReviewReplyService {
     @Override
     public ReviewReply editReply(Long replyId, Long callerId, String text) {
         final var reply = findReply(replyId);
-        if (!reply.getAuthor().getId().equals(callerId)) {
+        if (!isAuthor(reply, callerId)) {
             log.warn("User {} tried to edit reply {} of user {}", callerId, replyId, reply.getAuthor().getId());
             throw new AccessDeniedException("Cannot edit a reply belonging to another user");
         }
@@ -83,7 +83,7 @@ public class ReviewReplyServiceImpl implements ReviewReplyService {
     @Override
     public ReviewReply deleteReply(Long replyId, Long callerId, boolean callerIsAdmin) {
         final var reply = findReply(replyId);
-        if (!callerIsAdmin && !reply.getAuthor().getId().equals(callerId)) {
+        if (!callerIsAdmin && !isAuthor(reply, callerId)) {
             log.warn("User {} tried to delete reply {} of user {}", callerId, replyId, reply.getAuthor().getId());
             throw new AccessDeniedException("Cannot delete a reply belonging to another user");
         }
@@ -94,7 +94,7 @@ public class ReviewReplyServiceImpl implements ReviewReplyService {
 
     @Override
     public boolean canEdit(ReviewReply reply, Long viewerId) {
-        return reply.getAuthor().getId().equals(viewerId) && isWithinEditWindow(reply);
+        return isAuthor(reply, viewerId) && isWithinEditWindow(reply);
     }
 
     @Override
@@ -108,6 +108,10 @@ public class ReviewReplyServiceImpl implements ReviewReplyService {
     private ReviewReply findReply(Long replyId) {
         return reviewReplyRepository.findById(replyId)
                 .orElseThrow(() -> new ResourceNotFoundException("That reply was not found."));
+    }
+
+    private static boolean isAuthor(ReviewReply reply, Long userId) {
+        return reply.getAuthor().getId().equals(userId);
     }
 
     private boolean isWithinEditWindow(ReviewReply reply) {
