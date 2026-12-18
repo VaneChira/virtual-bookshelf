@@ -1,5 +1,6 @@
 package com.project.bookstore.UTs.bookUT;
 
+import com.project.bookstore.exception.ResourceNotFoundException;
 import com.project.bookstore.model.Author;
 import com.project.bookstore.model.Book;
 import com.project.bookstore.model.Genre;
@@ -12,11 +13,13 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -222,5 +225,41 @@ class BookServiceImplUnitTest {
 
         assertThat(bookService.findRelatedBooks(book)).isEmpty();
         verify(bookRepository, never()).relatedBooksBasedOnGenre(any(), any());
+    }
+
+    @Test
+    void findBookById_returnsTheBook_whenItExists() {
+        final var book = book(1L);
+        when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
+
+        assertThat(bookService.findBookById(1L)).isSameAs(book);
+    }
+
+    @Test
+    void findBookById_throwsResourceNotFound_whenNoBookHasThatId() {
+        when(bookRepository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> bookService.findBookById(99L))
+                .isInstanceOf(ResourceNotFoundException.class);
+    }
+
+    @Test
+    void deleteBookById_deletesTheBook_whenItExists() {
+        final var book = book(1L);
+        when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
+
+        bookService.deleteBookById(1L);
+
+        verify(bookRepository).delete(book);
+    }
+
+    @Test
+    void deleteBookById_throwsResourceNotFound_andDeletesNothing_whenNoBookHasThatId() {
+        when(bookRepository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> bookService.deleteBookById(99L))
+                .isInstanceOf(ResourceNotFoundException.class);
+        verify(bookRepository, never()).delete(any());
+        verify(bookRepository, never()).deleteById(any());
     }
 }
