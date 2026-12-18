@@ -6,6 +6,7 @@ import com.project.bookstore.model.Book;
 import com.project.bookstore.model.Genre;
 import com.project.bookstore.repository.AuthorRepository;
 import com.project.bookstore.repository.GenreRepository;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,20 +18,13 @@ import java.util.Set;
 
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class AdminBookServiceImpl implements AdminBookService {
 
     private final BookService bookService;
     private final AuthorRepository authorRepository;
     private final GenreRepository genreRepository;
     private final CloudinaryService cloudinaryService;
-
-    public AdminBookServiceImpl(BookService bookService, AuthorRepository authorRepository,
-                                GenreRepository genreRepository, CloudinaryService cloudinaryService) {
-        this.bookService = bookService;
-        this.authorRepository = authorRepository;
-        this.genreRepository = genreRepository;
-        this.cloudinaryService = cloudinaryService;
-    }
 
     @Override
     @Transactional

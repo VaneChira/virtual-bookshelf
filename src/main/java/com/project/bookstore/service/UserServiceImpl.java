@@ -6,12 +6,14 @@ import com.project.bookstore.repository.BookProgressRepository;
 import com.project.bookstore.repository.UserRepository;
 import com.project.bookstore.repository.projection.GenreCount;
 import com.project.bookstore.repository.projection.ReaderCount;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
 
 @Service
+@RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
 
     /** Only finished books count towards the rankings below. */
@@ -25,11 +27,6 @@ public class UserServiceImpl implements UserService {
 
     private final BookProgressRepository bookProgressRepository;
     private final UserRepository userRepository;
-
-    public UserServiceImpl(BookProgressRepository bookProgressRepo, UserRepository userRepo) {
-        this.bookProgressRepository = bookProgressRepo;
-        this.userRepository = userRepo;
-    }
 
     @Override
     public List<GenreCount> getMostReadGenres(Long userId) {

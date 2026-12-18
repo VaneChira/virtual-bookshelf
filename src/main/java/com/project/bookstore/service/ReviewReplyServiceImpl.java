@@ -5,6 +5,7 @@ import com.project.bookstore.exception.ResourceNotFoundException;
 import com.project.bookstore.model.ReviewReply;
 import com.project.bookstore.model.User;
 import com.project.bookstore.repository.ReviewReplyRepository;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
@@ -24,18 +25,12 @@ import static com.project.bookstore.model.ReviewReply.MAX_LENGTH;
 
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class ReviewReplyServiceImpl implements ReviewReplyService {
 
     private final ReviewReplyRepository reviewReplyRepository;
     private final FeedbackService feedbackService;
     private final Clock clock;
-
-    public ReviewReplyServiceImpl(ReviewReplyRepository reviewReplyRepository, FeedbackService feedbackService,
-                                  Clock clock) {
-        this.reviewReplyRepository = reviewReplyRepository;
-        this.feedbackService = feedbackService;
-        this.clock = clock;
-    }
 
     @Override
     public Map<Long, List<ReviewReply>> findRepliesByReviewer(Long bookId, Collection<Long> reviewerIds) {
@@ -72,7 +67,7 @@ public class ReviewReplyServiceImpl implements ReviewReplyService {
     @Override
     public ReviewReply editReply(Long replyId, Long callerId, String text) {
         final var reply = findReply(replyId);
-        if (!reply.getAuthor().getId().equals(callerId)) {
+        if (!isAuthor(reply, callerId)) {
             log.warn("User {} tried to edit reply {} of user {}", callerId, replyId, reply.getAuthor().getId());
             throw new AccessDeniedException("Cannot edit a reply belonging to another user");
         }
@@ -88,7 +83,7 @@ public class ReviewReplyServiceImpl implements ReviewReplyService {
     @Override
     public ReviewReply deleteReply(Long replyId, Long callerId, boolean callerIsAdmin) {
         final var reply = findReply(replyId);
-        if (!callerIsAdmin && !reply.getAuthor().getId().equals(callerId)) {
+        if (!callerIsAdmin && !isAuthor(reply, callerId)) {
             log.warn("User {} tried to delete reply {} of user {}", callerId, replyId, reply.getAuthor().getId());
             throw new AccessDeniedException("Cannot delete a reply belonging to another user");
         }
@@ -99,7 +94,7 @@ public class ReviewReplyServiceImpl implements ReviewReplyService {
 
     @Override
     public boolean canEdit(ReviewReply reply, Long viewerId) {
-        return reply.getAuthor().getId().equals(viewerId) && isWithinEditWindow(reply);
+        return isAuthor(reply, viewerId) && isWithinEditWindow(reply);
     }
 
     @Override
@@ -113,6 +108,10 @@ public class ReviewReplyServiceImpl implements ReviewReplyService {
     private ReviewReply findReply(Long replyId) {
         return reviewReplyRepository.findById(replyId)
                 .orElseThrow(() -> new ResourceNotFoundException("That reply was not found."));
+    }
+
+    private static boolean isAuthor(ReviewReply reply, Long userId) {
+        return reply.getAuthor().getId().equals(userId);
     }
 
     private boolean isWithinEditWindow(ReviewReply reply) {

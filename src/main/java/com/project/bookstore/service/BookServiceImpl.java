@@ -3,6 +3,7 @@ package com.project.bookstore.service;
 import com.project.bookstore.exception.ResourceNotFoundException;
 import com.project.bookstore.model.Book;
 import com.project.bookstore.repository.BookRepository;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -19,6 +20,7 @@ import static java.util.List.of;
 
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class BookServiceImpl implements BookService {
     // Common filler words that shouldn't be treated as search terms on their own
     private static final Set<String> STOPWORDS = Set.of(
@@ -37,31 +39,15 @@ public class BookServiceImpl implements BookService {
 
     private final BookRepository bookRepository;
 
-    public BookServiceImpl(BookRepository bookRepo) {
-        this.bookRepository = bookRepo;
-    }
-
-    private List<String> significantWords(String keyword) {
-        final var words = Arrays.stream(keyword.trim().split("\\s+"))
-                .filter(word -> !STOPWORDS.contains(word.toLowerCase()))
-                .collect(Collectors.toList());
-        return words.isEmpty() ? of(keyword.trim()) : words;
-    }
-
     @Override
     public Page<Book> findAll(Pageable pageable) {
         return bookRepository.findAll(pageable);
     }
 
-
     @Override
     public Book findBookById(Long id) {
-        final var result = bookRepository.findById(id);
-        if (result.isPresent()) {
-            return result.get();
-        } else {
-            throw new ResourceNotFoundException("Book", id);
-        }
+        return bookRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Book", id));
     }
 
     @Override
@@ -96,23 +82,17 @@ public class BookServiceImpl implements BookService {
     @Override
     public void saveBook(Book book) {
         bookRepository.save(book);
-
     }
 
     @Override
     public void deleteBookById(Long id) {
-        if (bookRepository.findById(id).isEmpty()) {
-            throw new ResourceNotFoundException("Book", id);
-        } else {
-            bookRepository.deleteById(id);
-            log.info("Book {} deleted", id);
-        }
+        bookRepository.delete(findBookById(id));
+        log.info("Book {} deleted", id);
     }
 
     @Override
     public Book updateBook(Book book, Long id) {
-        var existing = bookRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Book", id));
+        final var existing = findBookById(id);
         existing.setBookTitle(book.getBookTitle());
         existing.setDescription(book.getDescription());
         existing.setPages(book.getPages());
@@ -152,5 +132,12 @@ public class BookServiceImpl implements BookService {
     @Override
     public List<Book> findCurrentlyReadingAndReadByUser(Long userId) {
         return bookRepository.findAllByUserAndStates(userId, of(CURRENTLY_READING.getCode(), READ.getCode()));
+    }
+
+    private static List<String> significantWords(String keyword) {
+        final var words = Arrays.stream(keyword.trim().split("\\s+"))
+                .filter(word -> !STOPWORDS.contains(word.toLowerCase()))
+                .toList();
+        return words.isEmpty() ? of(keyword.trim()) : words;
     }
 }
