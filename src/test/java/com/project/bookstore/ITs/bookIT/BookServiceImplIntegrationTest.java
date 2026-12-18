@@ -63,4 +63,20 @@ public class BookServiceImplIntegrationTest extends BaseTest {
         // show up here just as noise, unrelated to what was actually searched for.
         assertThat(results).extracting("bookTitle").containsExactly("Origin");
     }
+
+    @Test
+    void listAll_putsTheBookMatchingMoreWordsFirst_acrossSeparateQueries() {
+        // each word is its own query returning its own Book objects: Origin is found by both
+        // "dan" and "brown" and must be counted as one book matching two words
+        final var results = bookService.listAll("silk dan brown");
+
+        assertThat(results).extracting("bookTitle").containsExactly("Origin", "The Silk Roads");
+    }
+
+    @Test
+    void findSuggestions_sortsBooksMatchingAsManyWordsByTitle() {
+        final var suggestions = bookService.findSuggestions("silk origin");
+
+        assertThat(suggestions).extracting("bookTitle").containsExactly("Origin", "The Silk Roads");
+    }
 }

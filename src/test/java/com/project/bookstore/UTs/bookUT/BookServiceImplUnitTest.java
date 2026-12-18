@@ -93,7 +93,7 @@ class BookServiceImplUnitTest {
     }
 
     @Test
-    void listAll_returnsEmptySet_whenKeywordIsBlank_withoutQueryingRepository() {
+    void listAll_returnsEmptyList_whenKeywordIsBlank_withoutQueryingRepository() {
         final var result = bookService.listAll("   ");
 
         assertThat(result).isEmpty();
@@ -102,7 +102,7 @@ class BookServiceImplUnitTest {
     }
 
     @Test
-    void listAll_returnsEmptySet_whenKeywordIsNull_withoutQueryingRepository() {
+    void listAll_returnsEmptyList_whenKeywordIsNull_withoutQueryingRepository() {
         final var result = bookService.listAll(null);
 
         assertThat(result).isEmpty();
@@ -115,12 +115,12 @@ class BookServiceImplUnitTest {
         final var book = new Book();
         book.setId(5L);
         book.setBookTitle("The Hobbit");
-        when(bookRepository.findSuggestions("Hobbit")).thenReturn(Set.of(book));
+        when(bookRepository.search("Hobbit")).thenReturn(Set.of(book));
 
         final var result = bookService.findSuggestions("Hobbit");
 
         assertThat(result).containsExactly(book);
-        verify(bookRepository).findSuggestions("Hobbit");
+        verify(bookRepository).search("Hobbit");
     }
 
     @Test
@@ -128,13 +128,13 @@ class BookServiceImplUnitTest {
         final var book = new Book();
         book.setId(6L);
         book.setBookTitle("Origin");
-        when(bookRepository.findSuggestions("origin")).thenReturn(Set.of(book));
+        when(bookRepository.search("origin")).thenReturn(Set.of(book));
 
         final var result = bookService.findSuggestions("the origin");
 
         assertThat(result).containsExactly(book);
-        verify(bookRepository).findSuggestions("origin");
-        verify(bookRepository, never()).findSuggestions("the");
+        verify(bookRepository).search("origin");
+        verify(bookRepository, never()).search("the");
     }
 
     @Test
@@ -147,7 +147,7 @@ class BookServiceImplUnitTest {
                     return book;
                 })
                 .collect(Collectors.toSet());
-        when(bookRepository.findSuggestions("book")).thenReturn(books);
+        when(bookRepository.search("book")).thenReturn(books);
 
         final var result = bookService.findSuggestions("book");
 
@@ -155,19 +155,19 @@ class BookServiceImplUnitTest {
     }
 
     @Test
-    void findSuggestions_returnsEmptySet_whenKeywordIsBlank_withoutQueryingRepository() {
+    void findSuggestions_returnsEmptyList_whenKeywordIsBlank_withoutQueryingRepository() {
         final var result = bookService.findSuggestions("   ");
 
         assertThat(result).isEmpty();
-        verify(bookRepository, never()).findSuggestions(any());
+        verify(bookRepository, never()).search(any());
     }
 
     @Test
-    void findSuggestions_returnsEmptySet_whenKeywordIsNull_withoutQueryingRepository() {
+    void findSuggestions_returnsEmptyList_whenKeywordIsNull_withoutQueryingRepository() {
         final var result = bookService.findSuggestions(null);
 
         assertThat(result).isEmpty();
-        verify(bookRepository, never()).findSuggestions(any());
+        verify(bookRepository, never()).search(any());
     }
 
     /**
@@ -225,6 +225,57 @@ class BookServiceImplUnitTest {
 
         assertThat(bookService.findRelatedBooks(book)).isEmpty();
         verify(bookRepository, never()).relatedBooksBasedOnGenre(any(), any());
+    }
+
+    @Test
+    void listAll_putsBooksMatchingMoreOfTheWordsFirst() {
+        final var inferno = book(1L, "Inferno");
+        final var origin = book(2L, "Origin");
+        when(bookRepository.search("dan")).thenReturn(Set.of(inferno, origin));
+        when(bookRepository.search("brown")).thenReturn(Set.of(inferno, origin));
+        when(bookRepository.search("origin")).thenReturn(Set.of(origin));
+
+        assertThat(bookService.listAll("dan brown origin")).containsExactly(origin, inferno);
+    }
+
+    @Test
+    void listAll_sortsBooksMatchingAsManyWordsByTitle_ignoringCase() {
+        final var zebra = book(1L, "Zebra");
+        final var apple = book(2L, "apple");
+        final var mango = book(3L, "Mango");
+        when(bookRepository.search("fruit")).thenReturn(Set.of(zebra, apple, mango));
+
+        assertThat(bookService.listAll("fruit")).containsExactly(apple, mango, zebra);
+    }
+
+    @Test
+    void listAll_searchesARepeatedWordOnce_soItDoesNotCountTwice() {
+        when(bookRepository.search("Dune")).thenReturn(Set.of(book(1L, "Dune")));
+
+        bookService.listAll("Dune dune");
+
+        verify(bookRepository).search("Dune");
+        verify(bookRepository, never()).search("dune");
+    }
+
+    @Test
+    void findSuggestions_keepsTheBooksMatchingTheMostWords_whenMoreThanFiveMatch() {
+        final var books = IntStream.rangeClosed(1, 7)
+                .mapToObj(i -> book((long) i, "Book " + i))
+                .collect(Collectors.toSet());
+        final var bestMatch = book(7L, "Book 7");
+        when(bookRepository.search("book")).thenReturn(books);
+        when(bookRepository.search("seven")).thenReturn(Set.of(bestMatch));
+
+        final var result = bookService.findSuggestions("book seven");
+
+        assertThat(result).hasSize(5).first().isEqualTo(bestMatch);
+    }
+
+    private static Book book(Long id, String title) {
+        final var book = book(id);
+        book.setBookTitle(title);
+        return book;
     }
 
     @Test

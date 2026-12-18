@@ -9,11 +9,13 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import java.util.Arrays;
-import java.util.HashSet;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 import static com.project.bookstore.model.BookStateEnum.*;
 import static java.util.List.of;
@@ -27,6 +29,12 @@ public class BookServiceImpl implements BookService {
             "a", "an", "the", "of", "and", "or", "in", "on", "at", "to", "for", "with", "by");
 
     private static final int MAX_SUGGESTIONS = 5;
+
+    // Search results: books matching more of the search's words first, then by title
+    private static final Comparator<Map.Entry<Book, Integer>> MOST_MATCHED_WORDS_FIRST =
+            Map.Entry.<Book, Integer>comparingByValue().reversed()
+                    .thenComparing(entry -> entry.getKey().getBookTitle(),
+                            Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
 
     // A book is "on a shelf" in any of these states; NONE, or NULL after "Reset progress", is not
     private static final List<Integer> TRACKED_STATES = of(
@@ -51,27 +59,13 @@ public class BookServiceImpl implements BookService {
     }
 
     @Override
-    public Set<Book> listAll(String keyword) {
-        if (keyword == null || keyword.isBlank()) {
-            return Set.of();
-        }
-        final var results = new HashSet<Book>();
-        for (String word : significantWords(keyword)) {
-            results.addAll(bookRepository.search(word));
-        }
-        return results;
+    public List<Book> listAll(String keyword) {
+        return searchRanked(keyword);
     }
 
     @Override
-    public Set<Book> findSuggestions(String keyword) {
-        if (keyword == null || keyword.isBlank()) {
-            return Set.of();
-        }
-        final var suggestions = new HashSet<Book>();
-        for (String word : significantWords(keyword)) {
-            suggestions.addAll(bookRepository.findSuggestions(word));
-        }
-        return suggestions.stream().limit(MAX_SUGGESTIONS).collect(Collectors.toSet());
+    public List<Book> findSuggestions(String keyword) {
+        return searchRanked(keyword).stream().limit(MAX_SUGGESTIONS).toList();
     }
 
     @Override
@@ -134,10 +128,33 @@ public class BookServiceImpl implements BookService {
         return bookRepository.findAllByUserAndStates(userId, of(CURRENTLY_READING.getCode(), READ.getCode()));
     }
 
-    private static List<String> significantWords(String keyword) {
-        final var words = Arrays.stream(keyword.trim().split("\\s+"))
-                .filter(word -> !STOPWORDS.contains(word.toLowerCase()))
+    /**
+     * Books matching any significant word of the search, those matching the most words first;
+     * books matching as many words are sorted by title, so the order is the same on every search.
+     */
+    private List<Book> searchRanked(String keyword) {
+        if (keyword == null || keyword.isBlank()) {
+            return of();
+        }
+        final var matchedWords = new HashMap<Book, Integer>();
+        for (String word : significantWords(keyword)) {
+            bookRepository.search(word).forEach(book -> matchedWords.merge(book, 1, Integer::sum));
+        }
+        return matchedWords.entrySet().stream()
+                .sorted(MOST_MATCHED_WORDS_FIRST)
+                .map(Map.Entry::getKey)
                 .toList();
-        return words.isEmpty() ? of(keyword.trim()) : words;
+    }
+
+    /** The search's words without filler words, each once; the whole search when only filler words are left. */
+    private static List<String> significantWords(String keyword) {
+        final var words = new LinkedHashMap<String, String>(); // lower case -> as typed
+        for (String word : keyword.trim().split("\\s+")) {
+            final var lowerCase = word.toLowerCase(Locale.ROOT);
+            if (!STOPWORDS.contains(lowerCase)) {
+                words.putIfAbsent(lowerCase, word);
+            }
+        }
+        return words.isEmpty() ? of(keyword.trim()) : List.copyOf(words.values());
     }
 }
