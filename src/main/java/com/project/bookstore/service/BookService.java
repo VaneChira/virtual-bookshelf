@@ -26,11 +26,11 @@ public interface BookService {
     /**
      * Books whose title or author matches any word of the search, filler words like "the" left out
      * (unless the search has nothing else). Books matching more of the words come first, then by
-     * title. Empty for a blank search.
+     * title. Also tells whether some words found nothing. Empty for a blank search.
      */
-    List<Book> listAll(String keyword);
+    BookSearchResult search(String keyword);
 
-    /** The first 5 books {@link #listAll} would give, for the search box's suggestions. */
+    /** The first 5 books {@link #search} would give, for the search box's suggestions. */
     List<Book> findSuggestions(String keyword);
 
     /** Up to 12 books the user has on none of their shelves, for the home page's Recommendations. */

@@ -39,20 +39,20 @@ class BookServiceImplUnitTest {
     private BookServiceImpl bookService;
 
     @Test
-    void listAll_returnsBooksMatchingTitle_whenKeywordMatchesABookTitle() {
+    void search_returnsBooksMatchingTitle_whenKeywordMatchesABookTitle() {
         final var book = new Book();
         book.setId(1L);
         book.setBookTitle("The Great Gatsby");
         when(bookRepository.search("Gatsby")).thenReturn(Set.of(book));
 
-        final var result = bookService.listAll("Gatsby");
+        final var result = bookService.search("Gatsby").books();
 
         assertThat(result).containsExactly(book);
         verify(bookRepository).search("Gatsby");
     }
 
     @Test
-    void listAll_returnsBooksMatchingAuthor_whenKeywordMatchesAnAuthorName() {
+    void search_returnsBooksMatchingAuthor_whenKeywordMatchesAnAuthorName() {
         final var author = new Author();
         author.setId(2L);
         author.setName("Agatha Christie");
@@ -62,20 +62,20 @@ class BookServiceImplUnitTest {
         book.setAuthorInBooks(Set.of(author));
         when(bookRepository.search("Agatha")).thenReturn(Set.of(book));
 
-        final var result = bookService.listAll("Agatha");
+        final var result = bookService.search("Agatha").books();
 
         assertThat(result).containsExactly(book);
         verify(bookRepository).search("Agatha");
     }
 
     @Test
-    void listAll_ignoresStopwords_whenKeywordHasMultipleWords() {
+    void search_ignoresStopwords_whenKeywordHasMultipleWords() {
         final var book = new Book();
         book.setId(7L);
         book.setBookTitle("Origin");
         when(bookRepository.search("origin")).thenReturn(Set.of(book));
 
-        final var result = bookService.listAll("the origin");
+        final var result = bookService.search("the origin").books();
 
         assertThat(result).containsExactly(book);
         verify(bookRepository).search("origin");
@@ -83,18 +83,18 @@ class BookServiceImplUnitTest {
     }
 
     @Test
-    void listAll_searchesWholeKeyword_whenEveryWordIsAStopword() {
+    void search_searchesWholeKeyword_whenEveryWordIsAStopword() {
         when(bookRepository.search("the")).thenReturn(Set.of());
 
-        final var result = bookService.listAll("the");
+        final var result = bookService.search("the").books();
 
         assertThat(result).isEmpty();
         verify(bookRepository).search("the");
     }
 
     @Test
-    void listAll_returnsEmptyList_whenKeywordIsBlank_withoutQueryingRepository() {
-        final var result = bookService.listAll("   ");
+    void search_returnsEmptyList_whenKeywordIsBlank_withoutQueryingRepository() {
+        final var result = bookService.search("   ").books();
 
         assertThat(result).isEmpty();
         verify(bookRepository, never()).search(any());
@@ -102,8 +102,8 @@ class BookServiceImplUnitTest {
     }
 
     @Test
-    void listAll_returnsEmptyList_whenKeywordIsNull_withoutQueryingRepository() {
-        final var result = bookService.listAll(null);
+    void search_returnsEmptyList_whenKeywordIsNull_withoutQueryingRepository() {
+        final var result = bookService.search(null).books();
 
         assertThat(result).isEmpty();
         verify(bookRepository, never()).search(any());
@@ -189,11 +189,11 @@ class BookServiceImplUnitTest {
      * do not share a Hibernate session. Only passes because Book#equals compares ids.
      */
     @Test
-    void listAll_returnsABookOnce_whenSeveralWordsFindItAsDifferentObjects() {
+    void search_returnsABookOnce_whenSeveralWordsFindItAsDifferentObjects() {
         when(bookRepository.search("silent")).thenReturn(Set.of(book(4L)));
         when(bookRepository.search("patient")).thenReturn(Set.of(book(4L)));
 
-        final var result = bookService.listAll("the silent patient");
+        final var result = bookService.search("the silent patient").books();
 
         assertThat(result).extracting(Book::getId).containsExactly(4L);
     }
@@ -228,34 +228,72 @@ class BookServiceImplUnitTest {
     }
 
     @Test
-    void listAll_putsBooksMatchingMoreOfTheWordsFirst() {
+    void search_putsBooksMatchingMoreOfTheWordsFirst() {
         final var inferno = book(1L, "Inferno");
         final var origin = book(2L, "Origin");
         when(bookRepository.search("dan")).thenReturn(Set.of(inferno, origin));
         when(bookRepository.search("brown")).thenReturn(Set.of(inferno, origin));
         when(bookRepository.search("origin")).thenReturn(Set.of(origin));
 
-        assertThat(bookService.listAll("dan brown origin")).containsExactly(origin, inferno);
+        assertThat(bookService.search("dan brown origin").books()).containsExactly(origin, inferno);
     }
 
     @Test
-    void listAll_sortsBooksMatchingAsManyWordsByTitle_ignoringCase() {
+    void search_sortsBooksMatchingAsManyWordsByTitle_ignoringCase() {
         final var zebra = book(1L, "Zebra");
         final var apple = book(2L, "apple");
         final var mango = book(3L, "Mango");
         when(bookRepository.search("fruit")).thenReturn(Set.of(zebra, apple, mango));
 
-        assertThat(bookService.listAll("fruit")).containsExactly(apple, mango, zebra);
+        assertThat(bookService.search("fruit").books()).containsExactly(apple, mango, zebra);
     }
 
     @Test
-    void listAll_searchesARepeatedWordOnce_soItDoesNotCountTwice() {
+    void search_searchesARepeatedWordOnce_soItDoesNotCountTwice() {
         when(bookRepository.search("Dune")).thenReturn(Set.of(book(1L, "Dune")));
 
-        bookService.listAll("Dune dune");
+        bookService.search("Dune dune").books();
 
         verify(bookRepository).search("Dune");
         verify(bookRepository, never()).search("dune");
+    }
+
+    @Test
+    void search_saysSomeWordsWereNotFound_whenAWordMatchesNoBook() {
+        final var origin = book(1L, "Origin");
+        when(bookRepository.search("dan")).thenReturn(Set.of(origin));
+        when(bookRepository.search("bitman")).thenReturn(Set.of());
+
+        final var result = bookService.search("dan bitman");
+
+        assertThat(result.books()).containsExactly(origin);
+        assertThat(result.someWordsNotFound()).isTrue();
+    }
+
+    @Test
+    void search_doesNotSaySomeWordsWereNotFound_whenEveryWordMatchesABook() {
+        when(bookRepository.search("dan")).thenReturn(Set.of(book(1L, "Origin")));
+        when(bookRepository.search("fry")).thenReturn(Set.of(book(3L, "Mythos")));
+
+        assertThat(bookService.search("dan fry").someWordsNotFound()).isFalse();
+    }
+
+    @Test
+    void search_doesNotSaySomeWordsWereNotFound_whenNoWordMatchesABook() {
+        // nothing found at all: the page shows its "No results found" message instead
+        when(bookRepository.search("bitman")).thenReturn(Set.of());
+
+        final var result = bookService.search("bitman");
+
+        assertThat(result.books()).isEmpty();
+        assertThat(result.someWordsNotFound()).isFalse();
+    }
+
+    @Test
+    void search_doesNotCountASkippedFillerWordAsNotFound() {
+        when(bookRepository.search("origin")).thenReturn(Set.of(book(1L, "Origin")));
+
+        assertThat(bookService.search("the origin").someWordsNotFound()).isFalse();
     }
 
     @Test
