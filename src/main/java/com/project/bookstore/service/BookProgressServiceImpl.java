@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Map;
+import java.util.Optional;
 
 import static com.project.bookstore.model.BookStateEnum.*;
 import static java.lang.Math.max;
@@ -76,7 +77,7 @@ public class BookProgressServiceImpl implements BookProgressService {
     @Override
     @Transactional
     public void resetProgress(Long userId, Long bookId) {
-        bookProgressRepository.findById(new BookProgressKey(userId, bookId)).ifPresent(progress -> {
+        findProgress(userId, bookId).ifPresent(progress -> {
             progress.setBookState(null);
             progress.setProgressPage(null);
             bookProgressRepository.save(progress);
@@ -97,7 +98,7 @@ public class BookProgressServiceImpl implements BookProgressService {
 
     @Override
     public BookStateEnum getBookState(Long userId, Long bookId) {
-        return bookProgressRepository.findById(new BookProgressKey(userId, bookId))
+        return findProgress(userId, bookId)
                 .map(BookProgress::getBookState)
                 .map(BookStateEnum::fromInt)
                 .orElse(NONE);
@@ -105,7 +106,7 @@ public class BookProgressServiceImpl implements BookProgressService {
 
     @Override
     public long percentRead(Long userId, Long bookId) {
-        return bookProgressRepository.findById(new BookProgressKey(userId, bookId))
+        return findProgress(userId, bookId)
                 .map(progress -> fromInt(progress.getBookState()) == READ
                         ? 100L
                         : percentageRead(progress.getProgressPage(), progress.getBook().getPages()))
@@ -115,9 +116,13 @@ public class BookProgressServiceImpl implements BookProgressService {
     @Override
     @Transactional
     public void removeFromWishlist(Long userId, Long bookId) {
-        bookProgressRepository.findById(new BookProgressKey(userId, bookId))
+        findProgress(userId, bookId)
                 .filter(progress -> fromInt(progress.getBookState()) == WISHLIST)
                 .ifPresent(bookProgressRepository::delete);
+    }
+
+    private Optional<BookProgress> findProgress(Long userId, Long bookId) {
+        return bookProgressRepository.findById(new BookProgressKey(userId, bookId));
     }
 
     private Book findBook(Long bookId) {
